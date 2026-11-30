@@ -22,28 +22,53 @@
 
 #include <vctr_test_utils/vctr_test_common.h>
 
+template <class T, class Result, class Expected>
+void requireMultiplyAccumulateResult (const Result& result, const Expected& expected)
+{
+    if constexpr (vctr::is::realFloatNumber<T>)
+        REQUIRE_THAT (result, vctr::Equals (expected).withEpsilon (0.0001));
+    else
+        REQUIRE_THAT (result, vctr::Equals (expected));
+}
+
 TEMPLATE_PRODUCT_TEST_CASE ("MultiplyAccumulate", "[VCTR][Expressions][multiplyAccumulate]", (PlatformVectorOps, VCTR_NATIVE_SIMD), (float, double) )
 {
     VCTR_TEST_DEFINES (10)
-
-    const vctr::Vector x = filter << vctr::multiplyAccumulate (srcA, srcB, srcC);
 
     vctr::Array<ElementType, 10> xElementWise;
     for (size_t i = 0; i < 10; ++i)
         xElementWise[i] = (srcA[i] * srcB[i]) + srcC[i];
 
-    REQUIRE_THAT (x, vctr::Equals (xElementWise).withEpsilon (0.0001));
+    SECTION ("Container sources")
+    {
+        const vctr::Vector x = filter << vctr::multiplyAccumulate (srcA, srcB, srcC);
+        requireMultiplyAccumulateResult<ElementType> (x, xElementWise);
+    }
+
+    SECTION ("Accumulated source is an expression without SIMD support")
+    {
+        const vctr::Vector x = filter << vctr::multiplyAccumulate (srcA, srcB, vctr::transformedBy ([] (ElementType v) { return v; }) << srcC);
+        requireMultiplyAccumulateResult<ElementType> (x, xElementWise);
+    }
 }
 
 TEMPLATE_PRODUCT_TEST_CASE ("MultiplySubtract", "[VCTR][Expressions][multiplyAccumulate]", (PlatformVectorOps, VCTR_NATIVE_SIMD), (float, double) )
 {
     VCTR_TEST_DEFINES (10)
 
-    const vctr::Vector x = filter << vctr::multiplySubtract (srcA, srcB, srcC);
-
     vctr::Array<ElementType, 10> xElementWise;
     for (size_t i = 0; i < 10; ++i)
         xElementWise[i] = srcC[i] - (srcA[i] * srcB[i]);
 
-    REQUIRE_THAT (x, vctr::Equals (xElementWise).withEpsilon (0.0001));
+    SECTION ("Container sources")
+    {
+        const vctr::Vector x = filter << vctr::multiplySubtract (srcA, srcB, srcC);
+        requireMultiplyAccumulateResult<ElementType> (x, xElementWise);
+    }
+
+    SECTION ("Subtracted-from source is an expression without SIMD support")
+    {
+        const vctr::Vector x = filter << vctr::multiplySubtract (srcA, srcB, vctr::transformedBy ([] (ElementType v) { return v; }) << srcC);
+        requireMultiplyAccumulateResult<ElementType> (x, xElementWise);
+    }
 }
