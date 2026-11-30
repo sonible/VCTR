@@ -70,7 +70,7 @@ public:
     }
 
     NeonRegister<value_type> getNeon (size_t i) const
-    requires is::suitableForAccelerateNeonOp<value_type, SrcBType, SrcBType>
+    requires is::suitableForAccelerateNeonOp<value_type, SrcAType, SrcBType>
     {
         return { vpowf (srcBase.getNeon (i).value, srcExp.getNeon (i).value) };
     }
