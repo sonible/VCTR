@@ -90,3 +90,21 @@ TEMPLATE_PRODUCT_TEST_CASE ("Addition in place", "[VCTR][Expressions][add]", (Pl
         }
     }
 }
+
+TEMPLATE_PRODUCT_TEST_CASE ("Addition of mixed or SIMD-unsupported element types", "[VCTR][Expressions][add]", (VCTR_ALL_EVALUATION_STRATEGIES), (VCTR_ELEMENT_TYPE_PAIRS_WITHOUT_COMMON_SIMD_REGISTER))
+{
+    [[maybe_unused]] constexpr auto& filter = TestType::filter;
+    const auto [a, b] = TestType::ElementType::sources();
+
+    const vctr::Vector filtered = filter << (a + b);
+    const vctr::Vector unfiltered = a + b;
+
+    // The expression keeps the element type, while the reference below is subject to integer promotion
+    using Result = vctr::ValueType<decltype (filtered)>;
+
+    for (size_t i = 0; i < a.size(); ++i)
+    {
+        REQUIRE (filtered[i] == Result (a[i] + b[i]));
+        REQUIRE (unfiltered[i] == Result (a[i] + b[i]));
+    }
+}
