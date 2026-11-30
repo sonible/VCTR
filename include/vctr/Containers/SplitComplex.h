@@ -90,16 +90,8 @@ struct SplitComplexExpression
     constexpr const ImagExpression& imag() const { return imagExpression; }
 };
 
-// Forward declaration, needed by the concepts below which are in turn needed by the SplitComplexBase declaration.
-template <is::anyVctrWithRealFloatValueType ContainerTypeParam>
-class SplitComplexBase;
-
 namespace is
 {
-/** Evaluates to true if T derives from a specialization of SplitComplexBase. */
-template <class T>
-concept derivedFromSplitComplexBase = requires (T& d) { [] <class ContainerType> (const SplitComplexBase<ContainerType>&) {} (d); };
-
 /** Evaluates to true if T derives from a specialization of SplitComplexExpression. */
 template <class T>
 concept derivedFromSplitComplexExpression = requires (T& d) { [] <expression... Ts> (const SplitComplexExpression<Ts...>&) {} (d); };
@@ -125,7 +117,7 @@ concept anySplitComplexVectorOrExpression = derivedFromSplitComplexBase<T> || de
     vctr::realImagToComplex.
 
     @tparam ContainerTypeParam   Any VCTR container holding a real floating point value_type, e.g. Vector<float>,
-                                 Array<float, n> or Span<float>. A const qualifier on the container type is ignored, use a
+                                 Array<float, n>, Span<float> or Span<float, n>. A const qualifier on the container type is ignored, use a
                                  const value type to make the elements read-only.
 
     @ingroup Core
@@ -210,6 +202,7 @@ public:
         For containers with a compile time size, the size of the interleaved container has to match.
      */
     template <is::anyVctrWithComplexFloatValueType Interleaved>
+    requires (! is::view<ContainerType>)
     SplitComplexBase (const Interleaved& interleaved)
     {
         if constexpr (is::vctrVector<ContainerType>)
@@ -333,8 +326,9 @@ public:
     /** Returns a view of the imaginary parts. It is mutable unless this is a SplitComplexSpan<const T>. */
     constexpr auto imag() { return Span (imagParts); }
 
-    /** Returns the complex value at index i. */
-    constexpr ComplexType operator[] (size_t i) const { return { realParts[i], imagParts[i] }; }
+    /** Returns a copy of the complex value at index i. Use set to modify it.
+     */
+    constexpr ComplexType get (size_t i) const { return { realParts[i], imagParts[i] }; }
 
     /** Sets the real and imaginary part at index i. */
     constexpr void set (size_t i, value_type realValue, value_type imagValue)
@@ -349,6 +343,91 @@ public:
     requires isMutable
     {
         set (i, value.real(), value.imag());
+    }
+
+    //==============================================================================
+    // Accessing sub spans
+    //==============================================================================
+    // These forward to the subSpan functions of the underlying containers, so they work for every container type and
+    // the returned SplitComplexSpan has the same extent and constness as a subSpan of the underlying container: It is
+    // read-only for a const owning container or a SplitComplexSpan<const T>, see real() const.
+
+    /** Returns a SplitComplexSpan that views the elements from startIdx to the end.
+
+        This overload with a compile time start index returns a SplitComplexSpan with a static extent in case this
+        container also has a static extent.
+     */
+    template <size_t startIdx>
+    constexpr auto subSpan()
+    {
+        return makeSplitComplexSpan (realParts.template subSpan<startIdx>(), imagParts.template subSpan<startIdx>());
+    }
+
+    /** Returns a SplitComplexSpan that views the elements from startIdx to the end.
+
+        This overload with a compile time start index returns a SplitComplexSpan with a static extent in case this
+        container also has a static extent.
+     */
+    template <size_t startIdx>
+    constexpr auto subSpan() const
+    {
+        return makeSplitComplexSpan (realParts.template subSpan<startIdx>(), imagParts.template subSpan<startIdx>());
+    }
+
+    /** Returns a SplitComplexSpan that views the elements from startIdx to the end.
+
+        This overload with a runtime start index always returns a SplitComplexSpan with a dynamic extent.
+     */
+    constexpr auto subSpan (size_t startIdx)
+    {
+        return makeSplitComplexSpan (realParts.subSpan (startIdx), imagParts.subSpan (startIdx));
+    }
+
+    /** Returns a SplitComplexSpan that views the elements from startIdx to the end.
+
+        This overload with a runtime start index always returns a SplitComplexSpan with a dynamic extent.
+     */
+    constexpr auto subSpan (size_t startIdx) const
+    {
+        return makeSplitComplexSpan (realParts.subSpan (startIdx), imagParts.subSpan (startIdx));
+    }
+
+    /** Returns a SplitComplexSpan that views numElements elements, starting at startIdx.
+
+        This overload with a compile time length always returns a SplitComplexSpan with a static extent.
+     */
+    template <size_t startIdx, size_t numElements>
+    constexpr auto subSpan()
+    {
+        return makeSplitComplexSpan (realParts.template subSpan<startIdx, numElements>(), imagParts.template subSpan<startIdx, numElements>());
+    }
+
+    /** Returns a SplitComplexSpan that views numElements elements, starting at startIdx.
+
+        This overload with a compile time length always returns a SplitComplexSpan with a static extent.
+     */
+    template <size_t startIdx, size_t numElements>
+    constexpr auto subSpan() const
+    {
+        return makeSplitComplexSpan (realParts.template subSpan<startIdx, numElements>(), imagParts.template subSpan<startIdx, numElements>());
+    }
+
+    /** Returns a SplitComplexSpan that views numElements elements, starting at startIdx.
+
+        This overload with a runtime length always returns a SplitComplexSpan with a dynamic extent.
+     */
+    constexpr auto subSpan (size_t startIdx, size_t numElements)
+    {
+        return makeSplitComplexSpan (realParts.subSpan (startIdx, numElements), imagParts.subSpan (startIdx, numElements));
+    }
+
+    /** Returns a SplitComplexSpan that views numElements elements, starting at startIdx.
+
+        This overload with a runtime length always returns a SplitComplexSpan with a dynamic extent.
+     */
+    constexpr auto subSpan (size_t startIdx, size_t numElements) const
+    {
+        return makeSplitComplexSpan (realParts.subSpan (startIdx, numElements), imagParts.subSpan (startIdx, numElements));
     }
 
     //==============================================================================
@@ -497,6 +576,15 @@ public:
 
 private:
     //==============================================================================
+    /** Creates a SplitComplexSpan from the real and imaginary part spans returned by the subSpan functions of the
+        underlying containers. Both spans always have the same type.
+     */
+    template <class SpanType>
+    static constexpr auto makeSplitComplexSpan (SpanType realSpan, SpanType imagSpan)
+    {
+        return SplitComplexBase<SpanType> (realSpan, imagSpan);
+    }
+
     /** Evaluates the real and the imaginary expression in a single pass and writes the results to realParts and imagParts.
 
         The destination may also be one of the sources, e.g. x = x * y, and both component expressions usually read
@@ -661,16 +749,29 @@ SplitComplexBase (const Interleaved&) -> SplitComplexBase<typename detail::Split
 template <is::expression RealExpression, is::expression ImagExpression>
 SplitComplexBase (SplitComplexExpression<RealExpression, ImagExpression>&&) -> SplitComplexBase<Vector<typename RealExpression::value_type>>;
 
+/** Compares lhs and rhs for equality.
+
+    They are considered equal if their size is the same and every complex value at a certain index in lhs compares
+    equal to the corresponding value at the same index in rhs. The container types may differ, e.g. a
+    SplitComplexVector can be compared to a SplitComplexSpan.
+ */
+template <class LhsContainerType, class RhsContainerType>
+requires std::same_as<typename SplitComplexBase<LhsContainerType>::value_type, typename SplitComplexBase<RhsContainerType>::value_type>
+constexpr bool operator== (const SplitComplexBase<LhsContainerType>& lhs, const SplitComplexBase<RhsContainerType>& rhs)
+{
+    return lhs.real() == rhs.real() && lhs.imag() == rhs.imag();
+}
+
 //==============================================================================
 /** An owning split complex container. */
 template <is::realFloatNumber T>
 using SplitComplexVector = SplitComplexBase<Vector<T>>;
 
-/** An owning split complex container with a compile time size. */
-template <is::realFloatNumber T, size_t size>
-using SplitComplexArray = SplitComplexBase<Array<T, size>>;
+/** An owning split complex container with a compile time extent. */
+template <is::realFloatNumber T, size_t extent>
+using SplitComplexArray = SplitComplexBase<Array<T, extent>>;
 
-/** A non-owning, mutable view to split complex data. */
-template <is::realFloatNumber T>
-using SplitComplexSpan = SplitComplexBase<Span<T>>;
+/** A non-owning view to split complex data. Use a const T for a read-only view. */
+template <is::realFloatNumber T, size_t extent = std::dynamic_extent>
+using SplitComplexSpan = SplitComplexBase<Span<T, extent>>;
 } // namespace vctr

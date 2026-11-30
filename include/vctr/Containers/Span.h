@@ -194,6 +194,20 @@ public:
         Vctr::assignExpressionTemplate (expression);
     }
 
+    /** Interleaves the values of a split complex container with a matching value type into the elements viewed by
+        this Span.
+
+        The Span has to match the size of the split complex container. Equivalent to assigning
+        vctr::realImagToComplex (splitComplex).
+     */
+    template <is::derivedFromSplitComplexBase SplitComplex>
+    requires std::same_as<ElementType, std::complex<typename SplitComplex::value_type>>
+    constexpr Span& operator= (const SplitComplex& splitComplex)
+    {
+        *this = realImagToComplex (splitComplex);
+        return *this;
+    }
+
     /** Conversion operator to access the underlying std::span. */
     operator const StdSpanType&() { return Vctr::storage; }
 

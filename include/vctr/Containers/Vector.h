@@ -260,6 +260,18 @@ public:
         Vctr::assignExpressionTemplate (expression);
     }
 
+    /** Interleaves the values of a split complex container with a matching value type into this Vector.
+
+        This Vector will be resized to fit if needed. Equivalent to assigning vctr::realImagToComplex (splitComplex).
+     */
+    template <is::derivedFromSplitComplexBase SplitComplex>
+    requires std::same_as<ElementType, std::complex<typename SplitComplex::value_type>>
+    constexpr Vector& operator= (const SplitComplex& splitComplex)
+    {
+        *this = realImagToComplex (splitComplex);
+        return *this;
+    }
+
     //==============================================================================
     // Accessing the underlying vector.
     //==============================================================================

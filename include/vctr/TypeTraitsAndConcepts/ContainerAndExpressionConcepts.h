@@ -455,3 +455,20 @@ template <class... T>
 concept noExpressionTemplates = (! is::expression<T> && ...);
 
 } // namespace vctr::are
+
+namespace vctr
+{
+// Forward declaration, needed by the concept below which is in turn needed by the assignment operators of the VCTR
+// containers. Defined in Containers/SplitComplex.h.
+template <is::anyVctrWithRealFloatValueType ContainerTypeParam>
+class SplitComplexBase;
+} // namespace vctr
+
+namespace vctr::is
+{
+
+/** Evaluates to true if T derives from a specialization of SplitComplexBase. */
+template <class T>
+concept derivedFromSplitComplexBase = requires (T& d) { [] <class ContainerType> (const SplitComplexBase<ContainerType>&) {} (d); };
+
+} // namespace vctr::is
