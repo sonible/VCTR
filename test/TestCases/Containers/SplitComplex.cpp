@@ -68,7 +68,7 @@ template <class ContainerType>
 auto interleaved (const vctr::SplitComplexBase<ContainerType>& splitComplex)
 {
     using Complex = typename vctr::SplitComplexBase<ContainerType>::ComplexType;
-    return vctr::Vector<Complex> (splitComplex.size(), [&] (size_t i) { return splitComplex[i]; });
+    return vctr::Vector<Complex> (splitComplex.size(), [&] (size_t i) { return splitComplex.get (i); });
 }
 
 /** Checks that the real and imaginary parts of a split complex container approximately match the expected
@@ -191,8 +191,8 @@ TEMPLATE_TEST_CASE ("SplitComplexArray Constructors", "[VCTR][SplitComplex][Cons
     const vctr::Array<TestType, 2> re { TestType (1), TestType (2) };
     const vctr::Array<TestType, 2> im { TestType (3), TestType (4) };
     vctr::SplitComplexArray<TestType, 2> fromParts (re, im);
-    REQUIRE (fromParts[0] == Complex (1, 3));
-    REQUIRE (fromParts[1] == Complex (2, 4));
+    REQUIRE (fromParts.get (0) == Complex (1, 3));
+    REQUIRE (fromParts.get (1) == Complex (2, 4));
 
     // Interleaved constructor deinterleaves the values
     const SplitComplexArray fromInterleaved (srcA);
@@ -252,7 +252,7 @@ TEMPLATE_TEST_CASE ("SplitComplexSpan", "[VCTR][SplitComplex][Span]", float, dou
     // Writing through a mutable span modifies the viewed container
     vctr::SplitComplexSpan<TestType> span (vector);
     span.set (2, Complex (42, -42));
-    REQUIRE (vector[2] == Complex (42, -42));
+    REQUIRE (vector.get (2) == Complex (42, -42));
 
     // A span can view two separate real valued containers
     vctr::Vector<TestType> re { 1, 2 };
@@ -345,8 +345,8 @@ TEMPLATE_TEST_CASE ("SplitComplex Member Functions", "[VCTR][SplitComplex][Membe
     // set and element access
     v.set (0, Complex (1, 2));
     v.set (1, 3, 4);
-    REQUIRE (v[0] == Complex (1, 2));
-    REQUIRE (v[1] == Complex (3, 4));
+    REQUIRE (v.get (0) == Complex (1, 2));
+    REQUIRE (v.get (1) == Complex (3, 4));
     REQUIRE (v.real()[1] == TestType (3));
     REQUIRE (v.imag()[1] == TestType (4));
 
@@ -747,4 +747,260 @@ TEMPLATE_TEST_CASE ("SplitComplex conversion to interleaved values", "[VCTR][Spl
     const auto sumExpression = splitA + splitB;
     const vctr::Vector<Complex> sum = vctr::realImagToComplex (sumExpression);
     REQUIRE_THAT (sum, vctr::EqualsTransformedBy<addition> (srcA, srcB).withEpsilon().withMargin (margin<TestType>));
+}
+
+TEMPLATE_TEST_CASE ("SplitComplex assignment to interleaved containers", "[VCTR][SplitComplex][Assignment]", float, double)
+{
+    // An odd size larger than any SIMD register, so that both the SIMD loop and the scalar tail are used
+    VCTR_SPLIT_COMPLEX_TEST_DEFINES (101)
+
+    // A Vector is resized to fit
+    vctr::Vector<Complex> vector;
+    vector = splitA;
+    REQUIRE_THAT (vector, vctr::Equals (srcA));
+
+    const vctr::SplitComplexArray<TestType, 101> splitArray (srcB);
+    vctr::Array<Complex, 101> array;
+    array = splitArray;
+    REQUIRE_THAT (array, vctr::Equals (srcB));
+
+    // Assigning to a Span writes to the viewed elements
+    vctr::Vector<Complex> viewed (101);
+    vctr::Span<Complex> span (viewed);
+    span = vctr::SplitComplexSpan<const TestType> (splitC);
+    REQUIRE_THAT (viewed, vctr::Equals (srcC));
+
+    // Only split complex containers with a matching value type can be assigned, and only to mutable elements
+    using OtherReal = std::conditional_t<std::same_as<TestType, float>, double, float>;
+    STATIC_REQUIRE (std::is_assignable_v<vctr::Vector<Complex>&, const vctr::SplitComplexVector<TestType>&>);
+    STATIC_REQUIRE_FALSE (std::is_assignable_v<vctr::Vector<Complex>&, const vctr::SplitComplexVector<OtherReal>&>);
+    STATIC_REQUIRE_FALSE (std::is_assignable_v<vctr::Vector<TestType>&, const vctr::SplitComplexVector<TestType>&>);
+    STATIC_REQUIRE_FALSE (std::is_assignable_v<vctr::Span<const Complex>&, const vctr::SplitComplexVector<TestType>&>);
+}
+
+//==============================================================================
+// Sub spans
+//==============================================================================
+
+namespace
+{
+/** Checks that span views the elements of source from startIdx to startIdx + span.size(). */
+template <class SpanContainerType, class SourceContainerType>
+void requireSubSpanOf (const vctr::SplitComplexBase<SpanContainerType>& span, const vctr::SplitComplexBase<SourceContainerType>& source, size_t startIdx)
+{
+    REQUIRE (span.real().data() == source.real().data() + startIdx);
+    REQUIRE (span.imag().data() == source.imag().data() + startIdx);
+
+    for (size_t i = 0; i < span.size(); ++i)
+        REQUIRE (span.get (i) == source.get (startIdx + i));
+}
+
+/** Returns the extent of the containers a SplitComplexBase stores its parts in. */
+template <class SplitComplex>
+constexpr size_t splitComplexExtent = vctr::extentOf<typename SplitComplex::ContainerType>;
+} // namespace
+
+TEMPLATE_TEST_CASE ("SplitComplex subSpan", "[VCTR][SplitComplex][Span][subSpan]", float, double)
+{
+    using Complex = std::complex<TestType>;
+    constexpr auto src = UnitTestValues<Complex>::template array<8, 0>();
+
+    // The extent of the returned span follows the rules of the subSpan functions of the VCTR containers
+    const auto checkAllSubSpans = [] <class Source> (Source& source) {
+        constexpr auto sourceExtent = splitComplexExtent<Source>;
+        constexpr auto staticIfSourceIsStatic = [] (size_t e) { return sourceExtent == std::dynamic_extent ? std::dynamic_extent : e; };
+
+        auto fromStatic = source.template subSpan<2>();
+        STATIC_REQUIRE (splitComplexExtent<decltype (fromStatic)> == staticIfSourceIsStatic (6));
+        REQUIRE (fromStatic.size() == 6);
+        requireSubSpanOf (fromStatic, source, 2);
+
+        auto fromRuntime = source.subSpan (3);
+        STATIC_REQUIRE (splitComplexExtent<decltype (fromRuntime)> == std::dynamic_extent);
+        REQUIRE (fromRuntime.size() == 5);
+        requireSubSpanOf (fromRuntime, source, 3);
+
+        auto staticLength = source.template subSpan<1, 4>();
+        STATIC_REQUIRE (splitComplexExtent<decltype (staticLength)> == 4);
+        REQUIRE (staticLength.size() == 4);
+        requireSubSpanOf (staticLength, source, 1);
+
+        auto runtimeLength = source.subSpan (4, 3);
+        STATIC_REQUIRE (splitComplexExtent<decltype (runtimeLength)> == std::dynamic_extent);
+        REQUIRE (runtimeLength.size() == 3);
+        requireSubSpanOf (runtimeLength, source, 4);
+
+        // Writing through a sub span modifies the source
+        runtimeLength.set (1, Complex (42, -42));
+        REQUIRE (source.get (5) == Complex (42, -42));
+    };
+
+    SECTION ("SplitComplexVector")
+    {
+        vctr::SplitComplexVector<TestType> vector (src);
+        checkAllSubSpans (vector);
+    }
+
+    SECTION ("SplitComplexArray")
+    {
+        vctr::SplitComplexArray<TestType, 8> array (src);
+        STATIC_REQUIRE (splitComplexExtent<decltype (array)> == 8);
+        checkAllSubSpans (array);
+    }
+
+    SECTION ("SplitComplexSpan")
+    {
+        vctr::SplitComplexVector<TestType> vector (src);
+        vctr::SplitComplexSpan<TestType> span (vector);
+        checkAllSubSpans (span);
+    }
+
+    SECTION ("SplitComplexSpan with static extent")
+    {
+        vctr::SplitComplexArray<TestType, 8> array (src);
+        vctr::SplitComplexSpan<TestType, 8> span (array);
+        STATIC_REQUIRE (splitComplexExtent<decltype (span)> == 8);
+        checkAllSubSpans (span);
+    }
+
+    SECTION ("Constness")
+    {
+        vctr::SplitComplexVector<TestType> vector (src);
+        vctr::SplitComplexSpan<TestType> span (vector);
+        vctr::SplitComplexSpan<const TestType> constSpan (vector);
+
+        // Sub spans of a const owning container and of a span with const elements are read-only, sub spans of a
+        // const span with mutable elements are not, just like the subSpan functions of the VCTR containers
+        STATIC_REQUIRE (decltype (vector.subSpan (1))::isMutable);
+        STATIC_REQUIRE_FALSE (decltype (std::as_const (vector).subSpan (1))::isMutable);
+        STATIC_REQUIRE_FALSE (decltype (std::as_const (vector).template subSpan<1, 2>())::isMutable);
+        STATIC_REQUIRE (decltype (std::as_const (span).subSpan (1))::isMutable);
+        STATIC_REQUIRE_FALSE (decltype (constSpan.subSpan (1, 2))::isMutable);
+
+        requireSubSpanOf (std::as_const (vector).subSpan (1), vector, 1);
+        requireSubSpanOf (constSpan.template subSpan<2>(), vector, 2);
+    }
+
+    SECTION ("Math on sub spans")
+    {
+        vctr::SplitComplexVector<TestType> vector (src);
+
+        // Multiplies the second half by the first half
+        auto secondHalf = vector.template subSpan<4>();
+        secondHalf *= std::as_const (vector).template subSpan<0, 4>();
+
+        requireApproxEqual (vector, vctr::Vector<Complex> (8, [&] (size_t i) { return i < 4 ? src[i] : src[i] * src[i - 4]; }));
+    }
+}
+
+TEMPLATE_TEST_CASE ("SplitComplexSpan with static extent", "[VCTR][SplitComplex][Span]", float, double)
+{
+    using Complex = std::complex<TestType>;
+    constexpr auto srcA = UnitTestValues<Complex>::template array<17, 0>();
+    constexpr auto srcB = UnitTestValues<Complex>::template array<17, 1>();
+
+    vctr::SplitComplexArray<TestType, 17> array (srcA);
+    vctr::SplitComplexSpan<TestType, 17> span (array);
+
+    STATIC_REQUIRE (splitComplexExtent<decltype (span)> == 17);
+    STATIC_REQUIRE (vctr::extentOf<decltype (span.real())> == 17);
+    REQUIRE (span.size() == 17);
+    REQUIRE (span.real().data() == array.real().data());
+    REQUIRE (span.imag().data() == array.imag().data());
+
+    // A span can view two separate real valued containers
+    vctr::Array<TestType, 2> re { TestType (1), TestType (2) };
+    vctr::Array<TestType, 2> im { TestType (3), TestType (4) };
+    vctr::SplitComplexSpan<TestType, 2> partsSpan (re, im);
+    partsSpan.set (0, 10, 20);
+    REQUIRE (re[0] == TestType (10));
+    REQUIRE (im[0] == TestType (20));
+
+    // It can also view a container with dynamic extent of matching size
+    vctr::SplitComplexVector<TestType> vector (srcB);
+    vctr::SplitComplexSpan<TestType, 17> spanOfVector (vector);
+    REQUIRE (spanOfVector.real().data() == vector.real().data());
+
+    // Assignment and math write through to the viewed elements
+    span = spanOfVector;
+    REQUIRE_THAT (interleaved (array), vctr::Equals (srcB));
+
+    span = vctr::SplitComplexVector<TestType> (srcA) * spanOfVector;
+    requireApproxEqual (array, vctr::Vector<Complex> (17, [&] (size_t i) { return srcA[i] * srcB[i]; }));
+
+    span += spanOfVector;
+    requireApproxEqual (array, vctr::Vector<Complex> (17, [&] (size_t i) { return srcA[i] * srcB[i] + srcB[i]; }));
+
+    // Read-only span with static extent
+    const vctr::SplitComplexSpan<const TestType, 17> constSpan (array);
+    STATIC_REQUIRE_FALSE (decltype (constSpan)::isMutable);
+    REQUIRE (constSpan.get (3) == array.get (3));
+
+    // Owning containers can be created from it
+    const vctr::SplitComplexVector<TestType> copy (constSpan);
+    REQUIRE (copy == array);
+    REQUIRE (copy.real().data() != array.real().data());
+}
+
+//==============================================================================
+// Comparison and element access
+//==============================================================================
+
+TEMPLATE_TEST_CASE ("SplitComplex operator==", "[VCTR][SplitComplex][Comparison]", float, double)
+{
+    VCTR_SPLIT_COMPLEX_TEST_DEFINES (17)
+
+    const vctr::SplitComplexVector<TestType> equal (srcA);
+    REQUIRE (splitA == equal);
+    REQUIRE_FALSE (splitA != equal);
+    REQUIRE (splitA != splitB);
+
+    // Different container types holding the same values compare equal
+    const vctr::SplitComplexArray<TestType, 17> array (srcA);
+    const vctr::SplitComplexSpan<const TestType> span (array);
+    const vctr::SplitComplexSpan<const TestType, 17> staticSpan (array);
+    REQUIRE (splitA == array);
+    REQUIRE (array == splitA);
+    REQUIRE (span == splitA);
+    REQUIRE (staticSpan == span);
+
+    // A single differing real or imaginary part makes them unequal
+    auto differentReal = splitA;
+    differentReal.set (16, differentReal.get (16) + Complex (1, 0));
+    REQUIRE (differentReal != splitA);
+
+    auto differentImag = splitA;
+    differentImag.set (0, differentImag.get (0) + Complex (0, 1));
+    REQUIRE (differentImag != splitA);
+
+    // Different sizes are never equal, even if one starts with the other
+    REQUIRE (splitA.subSpan (0, 16) != splitA);
+    REQUIRE (splitA.subSpan (0, 16) == equal.subSpan (0, 16));
+
+    // Only containers with the same value type can be compared
+    using OtherReal = std::conditional_t<std::same_as<TestType, float>, double, float>;
+    STATIC_REQUIRE_FALSE (std::equality_comparable_with<vctr::SplitComplexVector<TestType>, vctr::SplitComplexVector<OtherReal>>);
+
+    // Works at compile time
+    static constexpr vctr::Array<TestType, 2> re { TestType (1), TestType (2) };
+    static constexpr vctr::Array<TestType, 2> im { TestType (3), TestType (4) };
+    static constexpr vctr::SplitComplexArray<TestType, 2> constexprA (re, im);
+    static constexpr vctr::SplitComplexArray<TestType, 2> constexprB (re, re);
+    STATIC_REQUIRE (constexprA == constexprA);
+    STATIC_REQUIRE (constexprA != constexprB);
+}
+
+TEMPLATE_TEST_CASE ("SplitComplex get", "[VCTR][SplitComplex][MemberFunctions]", float, double)
+{
+    using Complex = std::complex<TestType>;
+
+    vctr::SplitComplexVector<TestType> v (2);
+    v.set (1, 3, 4);
+
+    STATIC_REQUIRE (std::same_as<decltype (v.get (1)), Complex>);
+    REQUIRE (v.get (0) == Complex (0, 0));
+    REQUIRE (v.get (1) == Complex (3, 4));
+
+    // There is no operator[], since assigning to the returned copy would have no effect
+    STATIC_REQUIRE_FALSE (requires (vctr::SplitComplexVector<TestType> s) { s[0]; });
 }

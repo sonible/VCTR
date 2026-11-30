@@ -221,6 +221,19 @@ public:
         Vctr::assignExpressionTemplate (expression);
     }
 
+    /** Interleaves the values of a split complex container with a matching value type into this Array.
+
+        The Array has to match the size of the split complex container. Equivalent to assigning
+        vctr::realImagToComplex (splitComplex).
+     */
+    template <is::derivedFromSplitComplexBase SplitComplex>
+    requires std::same_as<ElementType, std::complex<typename SplitComplex::value_type>>
+    constexpr Array& operator= (const SplitComplex& splitComplex)
+    {
+        *this = realImagToComplex (splitComplex);
+        return *this;
+    }
+
     /** Returns a new Array that holds the elements of this Array followed by the elements of vctrToAppend.
 
         Only works for a Span or Array with the same value_type as this Array and a compile-time extent, since the
