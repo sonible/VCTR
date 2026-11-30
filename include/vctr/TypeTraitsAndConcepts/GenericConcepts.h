@@ -141,6 +141,6 @@ namespace vctr::are
 
 /** Constrains a pack of elements to be the same type */
 template <class T, class... U>
-concept same = (std::same_as<T, U> || ...);
+concept same = (std::same_as<T, U> && ...);
 
 } // namespace vctr::are
