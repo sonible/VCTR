@@ -103,7 +103,7 @@ public:
     //==============================================================================
     // NEON Implementation
     NeonRegister<value_type> getNeon (size_t i) const
-    requires (archARM && has::getNeon<SrcAType> && has::getNeon<SrcBType> && has::getNeon<SrcCType> && Expression::allElementTypesSame)
+    requires (archARM && has::getNeon<SrcAType> && has::getNeon<SrcBType> && has::getNeon<SrcCType> && Expression::allElementTypesSame && Expression::CommonElement::isRealFloat)
     {
         return Expression::Neon::fms (srcA.getNeon (i), srcB.getNeon (i), srcC.getNeon (i));
     }
