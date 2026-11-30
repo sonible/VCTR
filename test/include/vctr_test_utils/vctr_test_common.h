@@ -212,6 +212,54 @@ struct AnySIMD
 /** A list of all possible evaluation strategies, fores the test to attempt any strategy. */
 #define VCTR_ALL_EVALUATION_STRATEGIES DontUseAcceleration, PlatformVectorOps, VCTR_NATIVE_SIMD
 
+/** A pair of source element types, to be passed as numerical type to a TEMPLATE_PRODUCT_TEST_CASE that tests a binary
+    expression with two sources of possibly different element types. The test case accesses them through
+    TestType::ElementType::First and TestType::ElementType::Second.
+ */
+template <vctr::is::number A, vctr::is::number B>
+struct ElementTypePair
+{
+    using First = A;
+    using Second = B;
+
+    /** Returns two Vectors with 17 elements: more than one SIMD register for every element type, plus a remainder.
+
+        All values are positive, nonzero and in range for 8 bit types. Source A is larger at even indices, source B at
+        odd indices.
+     */
+    static auto sources()
+    {
+        constexpr size_t size = 17;
+
+        vctr::Vector<A> a (size, A (0));
+        vctr::Vector<B> b (size, B (0));
+
+        for (size_t i = 0; i < size; ++i)
+        {
+            a[i] = A (2 * i + 20);
+            b[i] = B (i % 2 == 0 ? i + 1 : 2 * i + 40);
+        }
+
+        return std::pair { std::move (a), std::move (b) };
+    }
+};
+
+// Named aliases, since the comma in ElementTypePair<A, B> would break the type list of a TEMPLATE_PRODUCT_TEST_CASE
+using Int32Int64 = ElementTypePair<int32_t, int64_t>;
+using Int32Uint32 = ElementTypePair<int32_t, uint32_t>;
+using Uint32Uint64 = ElementTypePair<uint32_t, uint64_t>;
+using FloatDouble = ElementTypePair<float, double>;
+using Int8Int8 = ElementTypePair<int8_t, int8_t>;
+using Uint8Uint8 = ElementTypePair<uint8_t, uint8_t>;
+using Int16Int16 = ElementTypePair<int16_t, int16_t>;
+using Uint16Uint16 = ElementTypePair<uint16_t, uint16_t>;
+
+/** Source element type pairs that have no common SIMD register type: Mixed element types (including mixed signedness),
+    and 8 and 16 bit integers for which there are no SIMD register implementations. Binary expressions must still compile
+    for them and fall back to an evaluation strategy that works.
+ */
+#define VCTR_ELEMENT_TYPE_PAIRS_WITHOUT_COMMON_SIMD_REGISTER Int32Int64, Int32Uint32, Uint32Uint64, FloatDouble, Int8Int8, Uint8Uint8, Int16Int16, Uint16Uint16
+
 #define VCTR_TEST_DEFINES_BASE(testVectorSize, start, end, avoidZeros, forceZero)                                                              \
     using ElementType = typename TestType::ElementType;                                                                                        \
     [[maybe_unused]] constexpr auto& filter = TestType::filter;                                                                                \

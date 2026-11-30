@@ -44,6 +44,10 @@ constexpr bool isStdRatio<std::ratio<n, d>> = true;
 namespace vctr::is
 {
 
+/** Constrains a type to be any of the types specified in the Allowed parameter pack */
+template <class T, class... Allowed>
+concept anyOf = (std::same_as<std::remove_cvref_t<T>, Allowed> || ...);
+
 /** Constrains a type to represent a real valued or std::complex number type */
 template <class T>
 concept number = detail::isNumber<T>;
@@ -96,9 +100,7 @@ concept realOrComplexFloatNumber = realFloatNumber<T> || complexFloatNumber<T>;
     NeonRegister alike. Other arithmetic types, e.g. 8 or 16 bit integers or long double, have no SIMD implementation.
  */
 template <class T>
-concept simdRegisterNumber = std::same_as<std::remove_cvref_t<T>, float> || std::same_as<std::remove_cvref_t<T>, double>
-                             || std::same_as<std::remove_cvref_t<T>, int32_t> || std::same_as<std::remove_cvref_t<T>, uint32_t>
-                             || std::same_as<std::remove_cvref_t<T>, int64_t> || std::same_as<std::remove_cvref_t<T>, uint64_t>;
+concept simdRegisterNumber = anyOf<std::remove_cvref_t<T>, float, double, int32_t, uint32_t, int64_t, uint64_t>;
 
 /** Constrains a type to be any std::ratio. */
 template <class T>

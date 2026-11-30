@@ -55,3 +55,21 @@ TEMPLATE_PRODUCT_TEST_CASE ("Subtraction in place", "[VCTR][Expressions][subtrac
     REQUIRE_THAT (diff1, vctr::EqualsTransformedBy<subtraction> (srcA, srcB).withEpsilon());
     REQUIRE_THAT (diff2, vctr::EqualsTransformedBy<subtraction> (srcA, c).withEpsilon());
 }
+
+TEMPLATE_PRODUCT_TEST_CASE ("Subtraction of mixed or SIMD-unsupported element types", "[VCTR][Expressions][subtract]", (VCTR_ALL_EVALUATION_STRATEGIES), (VCTR_ELEMENT_TYPE_PAIRS_WITHOUT_COMMON_SIMD_REGISTER))
+{
+    [[maybe_unused]] constexpr auto& filter = TestType::filter;
+    const auto [a, b] = TestType::ElementType::sources();
+
+    const vctr::Vector filtered = filter << (a - b);
+    const vctr::Vector unfiltered = a - b;
+
+    // The expression keeps the element type, while the reference below is subject to integer promotion
+    using Result = vctr::ValueType<decltype (filtered)>;
+
+    for (size_t i = 0; i < a.size(); ++i)
+    {
+        REQUIRE (filtered[i] == Result (a[i] - b[i]));
+        REQUIRE (unfiltered[i] == Result (a[i] - b[i]));
+    }
+}
