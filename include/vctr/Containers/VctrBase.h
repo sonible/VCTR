@@ -787,7 +787,7 @@ public:
     void prepareNeonEvaluation() const {}
 
     NeonRegister<std::remove_const_t<ElementType>> getNeon (size_t i) const
-    requires archARM && is::realNumber<ElementType>
+    requires archARM && is::simdRegisterNumber<ElementType>
     {
         VCTR_ASSERT (i % NeonRegister<std::remove_const_t<ElementType>>::numElements == 0);
         return NeonRegister<std::remove_const_t<ElementType>>::load (data() + i);
@@ -797,7 +797,7 @@ public:
 
     VCTR_TARGET ("avx")
     AVXRegister<std::remove_const_t<ElementType>> getAVX (size_t i) const
-    requires archX64 && is::realNumber<ElementType>
+    requires archX64 && is::simdRegisterNumber<ElementType>
     {
         VCTR_ASSERT (i % AVXRegister<std::remove_const_t<ElementType>>::numElements == 0);
         if (StorageInfoType::dataIsSIMDAligned)
@@ -810,7 +810,7 @@ public:
 
     VCTR_TARGET ("sse4.1")
     SSERegister<std::remove_const_t<ElementType>> getSSE (size_t i) const
-    requires archX64 && is::realNumber<ElementType>
+    requires archX64 && is::simdRegisterNumber<ElementType>
     {
         VCTR_ASSERT (i % SSERegister<std::remove_const_t<ElementType>>::numElements == 0);
         if (StorageInfoType::dataIsSIMDAligned)
