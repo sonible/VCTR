@@ -317,7 +317,10 @@ Building unit tests and demo project</h1>
 <div class="line"> </div>
 <div class="line"># run tests</div>
 <div class="line">./build/test/vctr_test</div>
-</div><!-- fragment --><p>In case you want to integrate the VCTR unit test cases into your own catch2 based unit tests, you can define <code>VCTR_EXPOSE_UNIT_TEST_CASES_TARGET</code> to 1 and link against the <code>sonible::vctr_test_targets</code> target which contains all test cases but not the test main.</p>
+</div><!-- fragment --><p>Most test data is random, but it is generated at compile time, so Catch2's <code>--rng-seed</code> has no effect on it. Instead, a new seed is chosen each time CMake configures the project, and <code>vctr_test</code> prints it at startup. To reproduce the test data of a previous run, configure with that seed:</p>
+<div class="fragment"><div class="line">cmake . -B build -D VCTR_TEST_RANDOM_SEED=&lt;printed seed&gt;</div>
+</div><!-- fragment --><p>Set <code>VCTR_TEST_RANDOM_SEED</code> back to an empty string to get a new seed on every configure run again. The test build passes the seed on as <code>VCTR_RANDOM_SEED</code>, which <code><a class="el" href="compile__time__random__array_8h_source.html">include/vctr_utils/compile_time_random_array.h</a></code> requires. When using that header outside the test build, define <code>VCTR_RANDOM_SEED</code> for the whole target yourself.</p>
+<p>In case you want to integrate the VCTR unit test cases into your own catch2 based unit tests, you can define <code>VCTR_EXPOSE_UNIT_TEST_CASES_TARGET</code> to 1 and link against the <code>sonible::vctr_test_targets</code> target which contains all test cases but not the test main.</p>
 <h1><a class="anchor" id="autotoc_md35"></a>
 Contributing</h1>
 <p>The project is currently under development. Contributions to the project are highly appreciated, just have a look at the issue section to find open issues. We'll add a contribution guideline to this repository soon.</p>
