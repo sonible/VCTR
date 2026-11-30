@@ -34,3 +34,19 @@ TEMPLATE_PRODUCT_TEST_CASE ("elementWiseMin",
 
     REQUIRE_THAT (min, vctr::Equals (reference));
 }
+
+TEMPLATE_PRODUCT_TEST_CASE ("elementWiseMin of mixed or SIMD-unsupported element types", "[VCTR][Expressions][elementWiseMin]", (VCTR_ALL_EVALUATION_STRATEGIES), (VCTR_ELEMENT_TYPE_PAIRS_WITHOUT_COMMON_SIMD_REGISTER))
+{
+    [[maybe_unused]] constexpr auto& filter = TestType::filter;
+    const auto [a, b] = TestType::ElementType::sources();
+    using Common = std::common_type_t<typename TestType::ElementType::First, typename TestType::ElementType::Second>;
+
+    const vctr::Vector filtered = filter << vctr::elementwiseMin (a, b);
+    const vctr::Vector unfiltered = vctr::elementwiseMin (a, b);
+
+    for (size_t i = 0; i < a.size(); ++i)
+    {
+        REQUIRE (filtered[i] == std::min (Common (a[i]), Common (b[i])));
+        REQUIRE (unfiltered[i] == std::min (Common (a[i]), Common (b[i])));
+    }
+}
