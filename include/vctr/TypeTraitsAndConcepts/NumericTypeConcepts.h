@@ -90,6 +90,16 @@ concept complexFloatNumber = detail::isComplex<std::remove_cvref_t<T>>;
 template <class T>
 concept realOrComplexFloatNumber = realFloatNumber<T> || complexFloatNumber<T>;
 
+/** Constrains a type to be one of the element types the SIMD register wrappers are specialised for.
+
+    These are float, double and the 32 and 64 bit signed and unsigned integers, for AVXRegister, SSERegister and
+    NeonRegister alike. Other arithmetic types, e.g. 8 or 16 bit integers or long double, have no SIMD implementation.
+ */
+template <class T>
+concept simdRegisterNumber = std::same_as<std::remove_cvref_t<T>, float> || std::same_as<std::remove_cvref_t<T>, double>
+                             || std::same_as<std::remove_cvref_t<T>, int32_t> || std::same_as<std::remove_cvref_t<T>, uint32_t>
+                             || std::same_as<std::remove_cvref_t<T>, int64_t> || std::same_as<std::remove_cvref_t<T>, uint64_t>;
+
 /** Constrains a type to be any std::ratio. */
 template <class T>
 concept stdRatio = detail::isStdRatio<T>;
