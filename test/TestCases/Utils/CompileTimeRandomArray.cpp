@@ -30,7 +30,7 @@ TEST_CASE ("Compile time random array seed", "[VCTR][Utils][random]")
 {
     constexpr uint32_t expectedSeed = 4711;
 
-    SECTION ("VCTR_RANDOM_SEED overrides the seed")
+    SECTION ("The seed is VCTR_RANDOM_SEED")
     {
         STATIC_REQUIRE (vctr::random::getSeed() == expectedSeed);
     }

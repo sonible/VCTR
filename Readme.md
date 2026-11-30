@@ -347,9 +347,9 @@ data of a previous run, configure with that seed:
 cmake . -B build -D VCTR_TEST_RANDOM_SEED=<printed seed>
 ```
 
-Set `VCTR_TEST_RANDOM_SEED` back to an empty string to get a new seed on every configure run again. Outside the test
-build, the seed of `vctr::random` (see `include/vctr_utils/compile_time_random_array.h`) can be fixed by defining
-`VCTR_RANDOM_SEED`.
+Set `VCTR_TEST_RANDOM_SEED` back to an empty string to get a new seed on every configure run again. The test build
+passes the seed on as `VCTR_RANDOM_SEED`, which `include/vctr_utils/compile_time_random_array.h` requires. When
+using that header outside the test build, define `VCTR_RANDOM_SEED` for the whole target yourself.
 
 In case you want to integrate the VCTR unit test cases into your own catch2 based unit tests, you can define 
 `VCTR_EXPOSE_UNIT_TEST_CASES_TARGET` to 1 and link against the `sonible::vctr_test_targets` target which contains all 

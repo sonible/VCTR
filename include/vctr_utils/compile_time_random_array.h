@@ -40,34 +40,25 @@ __pragma(warning(pop))
     @code
         constexpr auto min = 0.0f;
         constexpr auto max = 1.0f;
-        constexpr auto seed = 42;
-        constexpr std::array<float, 100> uniformRandomData = vctr::random::makeArrayWithNormalDistribution<float, 100> (min, max, seed);
+        constexpr std::array<float, 100> uniformRandomData = vctr::random::makeArrayWithUniformDistribution<100> (min, max);
 
         constexpr auto mean = 42.0f;
         constexpr auto sigma = 1.0f;
-        constexpr std::array<float, 100> normalRandomData = vctr::random::makeArrayWithNormalDistribution<float, 100> (mean, sigma, seed);
+        constexpr std::array<float, 100> normalRandomData = vctr::random::makeArrayWithNormalDistribution<100> (mean, sigma);
     @endcode
 
-    The overloads without an explicit seed use vctr::random::getSeed(). By default, it is derived from the time the
-    current translation unit is compiled, so it differs between builds and between translation units. Define
-    VCTR_RANDOM_SEED to a positive integer to override it, e.g. to reproduce the random values of a previous build.
+    The seed is taken from VCTR_RANDOM_SEED, which must be defined to a positive integer, otherwise including this
+    header fails. There is deliberately no fallback (such as the compile time): the seed must always be injected via
+    CMake's target_compile_definitions for the whole target, so all translation units use the same seed and the random
+    values can be reproduced by building with the same seed again. Never define it in a source file.
 */
+
+#ifndef VCTR_RANDOM_SEED
+#error "VCTR_RANDOM_SEED must be defined to a positive integer to use compile_time_random_array.h, e.g. -DVCTR_RANDOM_SEED=1234"
+#endif
 
 namespace vctr::random::detail
 {
-/** Computes a uint32 integer from a string */
-consteval auto getTimeFromString (const char* str, int offset)
-{
-    return static_cast<uint32_t> (str[offset] - '0') * 10 + static_cast<uint32_t> (str[offset + 1] - '0');
-}
-
-/** Computes a uint32 integer from the current system time when compiling. */
-consteval auto getSeedFromCurrentTime()
-{
-    auto t = __TIME__;
-    return getTimeFromString (t, 0) * 60 * 60 + getTimeFromString (t, 3) * 60 + getTimeFromString (t, 6);
-}
-
 /** This implements a linear congruential pseudo-random-number generator.
     It uses the same parameters as the std::minstd_rand generator namespace.
     https://www.cplusplus.com/reference/random/minstd_rand/
@@ -152,19 +143,10 @@ consteval auto makeArrayWithNormalDistribution (T mean, T sigma, uint32_t seed)
 namespace vctr::random
 {
 
-/** Returns the seed used by the random array functions that don't take an explicit seed.
-
-    This is VCTR_RANDOM_SEED if it is defined, otherwise the time the current translation unit is compiled at
-    (see detail::getSeedFromCurrentTime). Print it to be able to reproduce random values later by defining
-    VCTR_RANDOM_SEED to the printed value.
-*/
+/** Returns the seed used by the random array functions, which is the value of VCTR_RANDOM_SEED. */
 consteval uint32_t getSeed()
 {
-#ifdef VCTR_RANDOM_SEED
     return static_cast<uint32_t> (VCTR_RANDOM_SEED);
-#else
-    return detail::getSeedFromCurrentTime();
-#endif
 }
 
 /** Returns an std::array<T, size>, with uniformly distributed random values in between [min, max].

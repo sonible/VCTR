@@ -65,10 +65,9 @@ target_sources (vctr_test_cases INTERFACE
 
         TestCases/Utils/CompileTimeRandomArray.cpp)
 
-# The random test data is generated at compile time. Without VCTR_RANDOM_SEED, every translation unit would derive its
-# own seed from the time it is compiled at, so a single seed could not be printed and reused. Therefore, one seed is
-# chosen per configure run and shared by all test cases. vctr_test prints it at startup, pass it back via
-# -D VCTR_TEST_RANDOM_SEED=<seed> to reproduce the test data of that build.
+# The random test data is generated at compile time by vctr_utils/compile_time_random_array.h, which requires
+# VCTR_RANDOM_SEED to be defined. One seed is chosen per configure run and shared by all test cases. vctr_test prints
+# it at startup, pass it back via -D VCTR_TEST_RANDOM_SEED=<seed> to reproduce the test data of that build.
 set (VCTR_TEST_RANDOM_SEED "" CACHE STRING "Seed for the compile time random test data. Empty: new seed each configure run")
 
 if (VCTR_TEST_RANDOM_SEED STREQUAL "")
