@@ -25,6 +25,9 @@ TEMPLATE_PRODUCT_TEST_CASE ("MyOp", "[VCTR][Expressions][myOp]", (PlatformVector
 - `srcA`…`srcD` are random but generated at compile time from one seed per CMake configure run, printed by
   `vctr_test` at startup. Catch2's `--rng-seed` doesn't affect them; reproduce a failure by configuring with
   `-D VCTR_TEST_RANDOM_SEED=<seed>` (e.g. `CMAKE_ARGS="-D VCTR_TEST_RANDOM_SEED=<seed>" scripts/verify.sh -s all`).
+  The seed reaches the code only as `VCTR_RANDOM_SEED`, injected by CMake (`test/CMakeLists.txt`); without it
+  `compile_time_random_array.h` fails to compile. Don't add a fallback seed or define it in a source file (the one
+  exception is `TestCases/Utils/CompileTimeRandomArray.cpp`, which pins a known seed to test the header itself).
 - Pick value ranges with `VCTR_TEST_DEFINES_IN_RANGE (start, end, size)`, `..._NO_ZEROS`, `..._WITH_TRAILING_ZERO`
   (see `include/vctr_test_utils/vctr_test_common.h`).
 - Prefer `vctr::EqualsMappedBy (fn, srcs...)` (any callable, n sources) over the older `EqualsTransformedBy<fn>`;
