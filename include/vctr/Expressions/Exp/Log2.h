@@ -46,6 +46,8 @@ public:
 
     //==============================================================================
     // Platform Vector Operation Implementation
+    // Unlike most expressions, Accelerate is preferred over IPP here on purpose: Accelerate has a native log2, while the
+    // IPP version below is emulated via ln and an additional multiplication pass.
     VCTR_FORCEDINLINE const value_type* evalNextVectorOpInExpressionChain (value_type* dst) const
     requires is::suitableForAccelerateRealFloatVectorOp<SrcType, value_type, detail::preferIfIppAndAccelerateAreAvailable> && is::realFloatNumber<SrcValueType>
     {

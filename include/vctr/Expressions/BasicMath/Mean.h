@@ -107,6 +107,8 @@ public:
     }
 
     //==============================================================================
+    // Unlike most expressions, Accelerate is preferred over IPP here on purpose: Accelerate has a native mean square,
+    // while the IPP version below is emulated via the L2 norm, which squares a square root and loses precision.
     VCTR_FORCEDINLINE value_type reduceVectorOp() const
     requires is::suitableForAccelerateRealFloatVectorReductionOp<SrcType, value_type, detail::preferIfIppAndAccelerateAreAvailable>
     {
@@ -175,6 +177,8 @@ public:
     }
 
     //==============================================================================
+    // Unlike most expressions, Accelerate is preferred over IPP here on purpose: Accelerate has a native RMS, while the
+    // IPP version below is emulated via the L2 norm.
     VCTR_FORCEDINLINE value_type reduceVectorOp() const
     requires is::suitableForAccelerateRealFloatVectorReductionOp<SrcType, value_type, detail::preferIfIppAndAccelerateAreAvailable>
     {
