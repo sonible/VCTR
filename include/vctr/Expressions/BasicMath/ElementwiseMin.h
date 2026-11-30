@@ -33,7 +33,7 @@ public:
 
     VCTR_FORCEDINLINE constexpr auto operator[] (size_t i) const
     {
-        return std::min (srcA[i], srcB[i]);
+        return std::min<value_type> (srcA[i], srcB[i]);
     }
 
     //==============================================================================
@@ -41,13 +41,13 @@ public:
 
     // AVX Implementation
     VCTR_FORCEDINLINE VCTR_TARGET ("fma") AVXRegister<value_type> getAVX (size_t i) const
-    requires archX64 && has::getAVX<SrcAType> && has::getAVX<SrcBType> && Expression::CommonElement::isRealFloat
+    requires archX64 && has::getAVX<SrcAType> && has::getAVX<SrcBType> && Expression::allElementTypesSame && Expression::CommonElement::isRealFloat
     {
         return Expression::AVX::min (srcA.getAVX (i), srcB.getAVX (i));
     }
 
     VCTR_FORCEDINLINE VCTR_TARGET ("avx2") AVXRegister<value_type> getAVX (size_t i) const
-    requires archX64 && has::getAVX<SrcAType> && has::getAVX<SrcBType> && (Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32)
+    requires archX64 && has::getAVX<SrcAType> && has::getAVX<SrcBType> && Expression::allElementTypesSame && (Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32)
     {
         return Expression::AVX::min (srcA.getAVX (i), srcB.getAVX (i));
     }
@@ -55,7 +55,7 @@ public:
     //==============================================================================
     // SSE Implementation
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
-    requires archX64 && has::getSSE<SrcAType> && has::getSSE<SrcBType> && (Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32)
+    requires archX64 && has::getSSE<SrcAType> && has::getSSE<SrcBType> && Expression::allElementTypesSame && (Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32)
     {
         return Expression::SSE::min (srcA.getSSE (i), srcB.getSSE (i));
     }
@@ -63,7 +63,7 @@ public:
     //==============================================================================
     // NEON Implementation
     NeonRegister<value_type> getNeon (size_t i) const
-    requires archARM && has::getNeon<SrcAType> && has::getNeon<SrcBType> && (Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32)
+    requires archARM && has::getNeon<SrcAType> && has::getNeon<SrcBType> && Expression::allElementTypesSame && (Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32)
     {
         return Expression::Neon::min (srcA.getNeon (i), srcB.getNeon (i));
     }

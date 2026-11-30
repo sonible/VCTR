@@ -34,3 +34,19 @@ TEMPLATE_PRODUCT_TEST_CASE ("elementWiseMax",
 
     REQUIRE_THAT (max, vctr::Equals (reference));
 }
+
+TEMPLATE_PRODUCT_TEST_CASE ("elementWiseMax of mixed or SIMD-unsupported element types", "[VCTR][Expressions][elementWiseMax]", (VCTR_ALL_EVALUATION_STRATEGIES), (VCTR_ELEMENT_TYPE_PAIRS_WITHOUT_COMMON_SIMD_REGISTER))
+{
+    [[maybe_unused]] constexpr auto& filter = TestType::filter;
+    const auto [a, b] = TestType::ElementType::sources();
+    using Common = std::common_type_t<typename TestType::ElementType::First, typename TestType::ElementType::Second>;
+
+    const vctr::Vector filtered = filter << vctr::elementwiseMax (a, b);
+    const vctr::Vector unfiltered = vctr::elementwiseMax (a, b);
+
+    for (size_t i = 0; i < a.size(); ++i)
+    {
+        REQUIRE (filtered[i] == std::max (Common (a[i]), Common (b[i])));
+        REQUIRE (unfiltered[i] == std::max (Common (a[i]), Common (b[i])));
+    }
+}
