@@ -44,6 +44,12 @@ TEMPLATE_PRODUCT_TEST_CASE ("Pow", "[VCTR][Expressions][pow]", (PlatformVectorOp
         REQUIRE_THAT (p, vctr::EqualsMappedBy (power, srcA, srcB).withEpsilon (epsilon));
     }
 
+    SECTION ("Base is an expression without SIMD support")
+    {
+        const vctr::Vector p = filter << vctr::pow (vctr::transformedBy ([] (ElementType v) { return v; }) << srcA, srcB);
+        REQUIRE_THAT (p, vctr::EqualsMappedBy (power, srcA, srcB).withEpsilon (epsilon));
+    }
+
     SECTION ("Vector raised to the power of a single value")
     {
         const vctr::Vector p = filter << vctr::pow (srcA, ElementType (scalarExponent));
