@@ -20,6 +20,35 @@
   ==============================================================================
 */
 
+namespace vctr::detail
+{
+/*  The x86 min and max instructions return their second operand if both compare equal or one of them is NaN. Clamp
+    passes x as the second operand, so that NaN and the sign of zero pass through like with std::min and std::max.
+    The Neon float min and max instructions however propagate NaN and order -0 below +0, so a lane that equals the bound
+    would take the sign of the bound. A compare and blend keeps x in these cases, like the scalar implementation.
+ */
+
+/** Returns x < lowerBound ? lowerBound : x for each lane. */
+template <class T>
+NeonRegister<T> neonClampLow (NeonRegister<T> x, NeonRegister<T> lowerBound)
+{
+    if constexpr (is::realFloatNumber<T>)
+        return NeonRegister<T>::bitwiseBlend (x, lowerBound, NeonRegister<T>::template compare<CompareOp::less> (x, lowerBound));
+    else
+        return NeonRegister<T>::max (lowerBound, x);
+}
+
+/** Returns upperBound < x ? upperBound : x for each lane. */
+template <class T>
+NeonRegister<T> neonClampHigh (NeonRegister<T> x, NeonRegister<T> upperBound)
+{
+    if constexpr (is::realFloatNumber<T>)
+        return NeonRegister<T>::bitwiseBlend (x, upperBound, NeonRegister<T>::template compare<CompareOp::less> (upperBound, x));
+    else
+        return NeonRegister<T>::min (upperBound, x);
+}
+} // namespace vctr::detail
+
 namespace vctr::expressions
 {
 
@@ -30,6 +59,9 @@ public:
     using value_type = ValueType<SrcType>;
 
     VCTR_COMMON_UNARY_EXPRESSION_MEMBERS (Clamp, src)
+
+    /** All SIMD register types offer min and max for these types. */
+    static constexpr bool supportsSIMDMinMax = Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32;
 
     static constexpr bool clampLow = ClampLow::value;
     static constexpr bool clampHigh = ClampHigh::value;
@@ -93,6 +125,120 @@ public:
         return dst;
     }
 
+    //==============================================================================
+    // AVX Implementation
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") void prepareAVXEvaluation() const
+    requires (has::prepareAVXEvaluation<SrcType> && supportsSIMDMinMax && Expression::CommonElement::isRealFloat)
+    {
+        src.prepareAVXEvaluation();
+        assertBoundsAreSet();
+
+        if constexpr (clampLow)
+            lowerBoundSIMD.avx = Expression::AVX::broadcast (lowerBound);
+
+        if constexpr (clampHigh)
+            upperBoundSIMD.avx = Expression::AVX::broadcast (upperBound);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx2") void prepareAVXEvaluation() const
+    requires (has::prepareAVXEvaluation<SrcType> && supportsSIMDMinMax && Expression::CommonElement::isInt)
+    {
+        src.prepareAVXEvaluation();
+        assertBoundsAreSet();
+
+        if constexpr (clampLow)
+            lowerBoundSIMD.avx = Expression::AVX::broadcast (lowerBound);
+
+        if constexpr (clampHigh)
+            upperBoundSIMD.avx = Expression::AVX::broadcast (upperBound);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") AVXRegister<value_type> getAVX (size_t i) const
+    requires (archX64 && has::getAVX<SrcType> && Expression::allElementTypesSame && Expression::CommonElement::isRealFloat)
+    {
+        auto x = src.getAVX (i);
+
+        if constexpr (clampLow)
+            x = Expression::AVX::max (lowerBoundSIMD.avx, x);
+
+        if constexpr (clampHigh)
+            x = Expression::AVX::min (upperBoundSIMD.avx, x);
+
+        return x;
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx2") AVXRegister<value_type> getAVX (size_t i) const
+    requires (archX64 && has::getAVX<SrcType> && Expression::allElementTypesSame && supportsSIMDMinMax && Expression::CommonElement::isInt)
+    {
+        auto x = src.getAVX (i);
+
+        if constexpr (clampLow)
+            x = Expression::AVX::max (lowerBoundSIMD.avx, x);
+
+        if constexpr (clampHigh)
+            x = Expression::AVX::min (upperBoundSIMD.avx, x);
+
+        return x;
+    }
+
+    //==============================================================================
+    // SSE Implementation
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void prepareSSEEvaluation() const
+    requires (has::prepareSSEEvaluation<SrcType> && supportsSIMDMinMax)
+    {
+        src.prepareSSEEvaluation();
+        assertBoundsAreSet();
+
+        if constexpr (clampLow)
+            lowerBoundSIMD.sse = Expression::SSE::broadcast (lowerBound);
+
+        if constexpr (clampHigh)
+            upperBoundSIMD.sse = Expression::SSE::broadcast (upperBound);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires (archX64 && has::getSSE<SrcType> && Expression::allElementTypesSame && supportsSIMDMinMax)
+    {
+        auto x = src.getSSE (i);
+
+        if constexpr (clampLow)
+            x = Expression::SSE::max (lowerBoundSIMD.sse, x);
+
+        if constexpr (clampHigh)
+            x = Expression::SSE::min (upperBoundSIMD.sse, x);
+
+        return x;
+    }
+
+    //==============================================================================
+    // Neon Implementation
+    void prepareNeonEvaluation() const
+    requires (archARM && has::prepareNeonEvaluation<SrcType> && supportsSIMDMinMax)
+    {
+        src.prepareNeonEvaluation();
+        assertBoundsAreSet();
+
+        if constexpr (clampLow)
+            lowerBoundSIMD.neon = Expression::Neon::broadcast (lowerBound);
+
+        if constexpr (clampHigh)
+            upperBoundSIMD.neon = Expression::Neon::broadcast (upperBound);
+    }
+
+    NeonRegister<value_type> getNeon (size_t i) const
+    requires (archARM && has::getNeon<SrcType> && Expression::allElementTypesSame && supportsSIMDMinMax)
+    {
+        auto x = src.getNeon (i);
+
+        if constexpr (clampLow)
+            x = detail::neonClampLow (x, lowerBoundSIMD.neon);
+
+        if constexpr (clampHigh)
+            x = detail::neonClampHigh (x, upperBoundSIMD.neon);
+
+        return x;
+    }
+
 private:
     void assertBoundsAreSet() const
     {
@@ -107,6 +253,8 @@ private:
 
     value_type lowerBound = std::numeric_limits<value_type>::max();
     value_type upperBound = std::numeric_limits<value_type>::max();
+    mutable SIMDRegisterUnion<Expression> upperBoundSIMD {};
+    mutable SIMDRegisterUnion<Expression> lowerBoundSIMD {};
 };
 
 template <size_t extent, class SrcType>
@@ -132,6 +280,9 @@ public:
 
     VCTR_COMMON_UNARY_EXPRESSION_MEMBERS (ClampByConstant, src)
 
+    /** All SIMD register types offer min and max for these types. */
+    static constexpr bool supportsSIMDMinMax = Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32;
+
     VCTR_FORCEDINLINE constexpr value_type operator[] (size_t i) const
     {
         if constexpr (clampLow && clampHigh)
@@ -149,7 +300,19 @@ public:
     //==============================================================================
     // AVX Implementation
     VCTR_FORCEDINLINE VCTR_TARGET ("avx") void prepareAVXEvaluation() const
-    requires (has::prepareAVXEvaluation<SrcType> && Expression::CommonElement::isRealFloat)
+    requires (has::prepareAVXEvaluation<SrcType> && supportsSIMDMinMax && Expression::CommonElement::isRealFloat)
+    {
+        src.prepareAVXEvaluation();
+
+        if constexpr (clampLow)
+            lowerBoundSIMD.avx = Expression::AVX::broadcast (lowerBound);
+
+        if constexpr (clampHigh)
+            upperBoundSIMD.avx = Expression::AVX::broadcast (upperBound);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx2") void prepareAVXEvaluation() const
+    requires (has::prepareAVXEvaluation<SrcType> && supportsSIMDMinMax && Expression::CommonElement::isInt)
     {
         src.prepareAVXEvaluation();
 
@@ -169,7 +332,21 @@ public:
             x = Expression::AVX::max (lowerBoundSIMD.avx, x);
 
         if constexpr (clampHigh)
-            x = Expression::AVX::min (x, upperBoundSIMD.avx);
+            x = Expression::AVX::min (upperBoundSIMD.avx, x);
+
+        return x;
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx2") AVXRegister<value_type> getAVX (size_t i) const
+    requires (archX64 && has::getAVX<SrcType> && Expression::allElementTypesSame && supportsSIMDMinMax && Expression::CommonElement::isInt)
+    {
+        auto x = src.getAVX (i);
+
+        if constexpr (clampLow)
+            x = Expression::AVX::max (lowerBoundSIMD.avx, x);
+
+        if constexpr (clampHigh)
+            x = Expression::AVX::min (upperBoundSIMD.avx, x);
 
         return x;
     }
@@ -177,7 +354,7 @@ public:
     //==============================================================================
     // SSE Implementation
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void prepareSSEEvaluation() const
-    requires (has::prepareSSEEvaluation<SrcType> && Expression::CommonElement::isRealFloat)
+    requires (has::prepareSSEEvaluation<SrcType> && supportsSIMDMinMax)
     {
         src.prepareSSEEvaluation();
 
@@ -189,7 +366,7 @@ public:
     }
 
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
-    requires (archX64 && has::getSSE<SrcType> && Expression::allElementTypesSame && Expression::CommonElement::isRealFloat)
+    requires (archX64 && has::getSSE<SrcType> && Expression::allElementTypesSame && supportsSIMDMinMax)
     {
         auto x = src.getSSE (i);
 
@@ -197,7 +374,7 @@ public:
             x = Expression::SSE::max (lowerBoundSIMD.sse, x);
 
         if constexpr (clampHigh)
-            x = Expression::SSE::min (x, upperBoundSIMD.sse);
+            x = Expression::SSE::min (upperBoundSIMD.sse, x);
 
         return x;
     }
@@ -205,7 +382,7 @@ public:
     //==============================================================================
     // Neon Implementation
     void prepareNeonEvaluation() const
-    requires (archARM && has::prepareNeonEvaluation<SrcType> && Expression::CommonElement::isRealFloat)
+    requires (archARM && has::prepareNeonEvaluation<SrcType> && supportsSIMDMinMax)
     {
         src.prepareNeonEvaluation();
 
@@ -217,15 +394,15 @@ public:
     }
 
     NeonRegister<value_type> getNeon (size_t i) const
-    requires (archARM && has::getNeon<SrcType> && Expression::allElementTypesSame && Expression::CommonElement::isRealFloat)
+    requires (archARM && has::getNeon<SrcType> && Expression::allElementTypesSame && supportsSIMDMinMax)
     {
         auto x = src.getNeon (i);
 
         if constexpr (clampLow)
-            x = Expression::Neon::max (lowerBoundSIMD.neon, x);
+            x = detail::neonClampLow (x, lowerBoundSIMD.neon);
 
         if constexpr (clampHigh)
-            x = Expression::Neon::min (x, upperBoundSIMD.neon);
+            x = detail::neonClampHigh (x, upperBoundSIMD.neon);
 
         return x;
     }
@@ -267,8 +444,8 @@ public:
     }
 
 private:
-    mutable SIMDRegisterUnion<Expression> upperBoundSIMD;
-    mutable SIMDRegisterUnion<Expression> lowerBoundSIMD;
+    mutable SIMDRegisterUnion<Expression> upperBoundSIMD {};
+    mutable SIMDRegisterUnion<Expression> lowerBoundSIMD {};
 };
 
 } // namespace vctr::expressions
