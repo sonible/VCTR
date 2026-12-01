@@ -98,6 +98,25 @@ TEMPLATE_PRODUCT_TEST_CASE ("ClampLow", "[VCTR][Expressions][clamp]", (PlatformV
         REQUIRE_THAT (resByConstant, vctr::EqualsMappedBy ([] (ElementType a, ElementType b) { return std::clamp (ElementType (a + b), ElementType (-6), ElementType (4)); }, srcA, srcB));
     }
 
+    SECTION ("followed by scalar arithmetic")
+    {
+        // The clamp's SIMD prepare function gets inlined into the one of the scalar arithmetic expression
+        const auto clamped = [] (ElementType x) { return std::clamp (x, ElementType (0), ElementType (10)); };
+        const auto one = ElementType (1);
+
+        const vctr::Vector plusOne = filter << (vctr::clamp (ElementType (0), ElementType (10)) << srcA) + one;
+        const vctr::Vector onePlus = filter << one + (vctr::clamp (ElementType (0), ElementType (10)) << srcA);
+        const vctr::Vector minusOne = filter << (vctr::clamp (ElementType (0), ElementType (10)) << srcA) - one;
+        const vctr::Vector oneMinus = filter << one - (vctr::clamp (ElementType (0), ElementType (10)) << srcA);
+        const vctr::Vector byConstantPlusOne = filter << (vctr::clampByConstant<0, 10> << srcA) + one;
+
+        REQUIRE_THAT (plusOne, vctr::EqualsMappedBy ([&] (ElementType a) { return ElementType (clamped (a) + one); }, srcA));
+        REQUIRE_THAT (onePlus, vctr::EqualsMappedBy ([&] (ElementType a) { return ElementType (one + clamped (a)); }, srcA));
+        REQUIRE_THAT (minusOne, vctr::EqualsMappedBy ([&] (ElementType a) { return ElementType (clamped (a) - one); }, srcA));
+        REQUIRE_THAT (oneMinus, vctr::EqualsMappedBy ([&] (ElementType a) { return ElementType (one - clamped (a)); }, srcA));
+        REQUIRE_THAT (byConstantPlusOne, vctr::EqualsMappedBy ([&] (ElementType a) { return ElementType (clamped (a) + one); }, srcA));
+    }
+
     SECTION ("concatenation with multiplication")
     {
         const vctr::Vector res = filter << (vctr::clampLow (ElementType (4)) << srcA) * ElementType (2);

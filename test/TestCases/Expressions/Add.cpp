@@ -40,6 +40,11 @@ TEMPLATE_PRODUCT_TEST_CASE ("Addition", "[VCTR][Expressions][add]", (PlatformVec
     REQUIRE_THAT (sum2, vctr::EqualsTransformedBy<addition> (srcA, c));
     REQUIRE_THAT (sum3, vctr::EqualsTransformedBy<addition> (srcA, srcB));
     REQUIRE_THAT (sum4, vctr::EqualsTransformedBy<addition> (srcA, ElementType (42)));
+
+    // The vector sources below are expressions themselves, so their SIMD prepare functions get inlined into this one
+    const vctr::Vector sum5 = filter << (c + (srcA + srcB));
+
+    REQUIRE_THAT (sum5, vctr::EqualsMappedBy ([&] (ElementType a, ElementType b) { return ElementType (c + (a + b)); }, srcA, srcB));
 }
 
 TEMPLATE_PRODUCT_TEST_CASE ("Addition in place", "[VCTR][Expressions][add]", (PlatformVectorOps, VCTR_NATIVE_SIMD), (float, double, int32_t, uint32_t, int64_t, uint64_t, std::complex<float>, std::complex<double>) )
