@@ -56,10 +56,12 @@ TEMPLATE_PRODUCT_TEST_CASE ("Decibels", "[VCTR][Expressions][Decibels]", (Platfo
     const vctr::Vector magPower  = filter << vctr::dbToMag<vctr::dBPower> << dBPower;
     const vctr::Vector magPowerU = filter << vctr::dbToMag<vctr::dBPower> << dBPower.template subSpan<1>();
 
-    REQUIRE_THAT (magFS,     vctr::Equals (srcD).withMargin (0.00001));
-    REQUIRE_THAT (magFSU,    vctr::Equals (srcUnaligned).withMargin (0.00001));
-    REQUIRE_THAT (magPower,  vctr::Equals (srcD).withMargin (0.00001));
-    REQUIRE_THAT (magPowerU, vctr::Equals (srcUnaligned).withMargin (0.00001));
+    // The zero magnitude was clamped to -100 dB, which transforms back to 1e-5 for dBFS and 1e-10 for dBPower. The margin
+    // must be a bit larger than that, since the result can be rounded above 1e-5 (e.g. by vForce pow on Apple).
+    REQUIRE_THAT (magFS,     vctr::Equals (srcD).withMargin (0.000011));
+    REQUIRE_THAT (magFSU,    vctr::Equals (srcUnaligned).withMargin (0.000011));
+    REQUIRE_THAT (magPower,  vctr::Equals (srcD).withMargin (0.000011));
+    REQUIRE_THAT (magPowerU, vctr::Equals (srcUnaligned).withMargin (0.000011));
 
     // clang-format on
 }
