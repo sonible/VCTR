@@ -31,7 +31,7 @@ template <vctr::is::unsignedIntNumber T> auto absLog2 (T x) { return std::log2 (
 
 TEMPLATE_PRODUCT_TEST_CASE ("Log2", "[VCTR][Expressions][log2]", (PlatformVectorOps, VCTR_NATIVE_SIMD), (float, double, int32_t, uint32_t, int64_t, uint64_t))
 {
-    VCTR_TEST_DEFINES (2)
+    VCTR_TEST_DEFINES (10)
 
     const vctr::Vector log2 = filter << vctr::log2 << vctr::abs << srcA;
     const vctr::Vector log2U = filter << vctr::log2 << vctr::abs << srcUnaligned;
