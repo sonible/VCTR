@@ -78,7 +78,15 @@ public:
     }
 
     VCTR_FORCEDINLINE VCTR_TARGET ("avx") void prepareAVXEvaluation() const
-    requires ::vctr::has::prepareAVXEvaluation<SrcAType> && ::vctr::has::prepareAVXEvaluation<SrcBType> && ::vctr::has::prepareAVXEvaluation<SrcCType>
+    requires (::vctr::has::prepareAVXEvaluation<SrcAType> && ::vctr::has::prepareAVXEvaluation<SrcBType> && ::vctr::has::prepareAVXEvaluation<SrcCType> && Expression::CommonElement::isRealFloat)
+    {
+        srcA.prepareAVXEvaluation();
+        srcB.prepareAVXEvaluation();
+        srcC.prepareAVXEvaluation();
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx2") void prepareAVXEvaluation() const
+    requires (::vctr::has::prepareAVXEvaluation<SrcAType> && ::vctr::has::prepareAVXEvaluation<SrcBType> && ::vctr::has::prepareAVXEvaluation<SrcCType> && Expression::CommonElement::isInt)
     {
         srcA.prepareAVXEvaluation();
         srcB.prepareAVXEvaluation();
@@ -100,12 +108,32 @@ public:
         return Expression::AVX::fms (srcA.getAVX (i), srcB.getAVX (i), srcC.getAVX (i));
     }
 
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx2") AVXRegister<value_type> getAVX (size_t i) const
+    requires (archX64 && has::getAVX<SrcAType> && has::getAVX<SrcBType> && has::getAVX<SrcCType> && Expression::allElementTypesSame && (Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32))
+    {
+        return Expression::AVX::sub (srcC.getAVX (i), Expression::AVX::mul (srcA.getAVX (i), srcB.getAVX (i)));
+    }
+
+    // SSE Implementation
+    // There is no fused multiply-add on SSE, so results may differ slightly from the AVX and Neon versions
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires (archX64 && has::getSSE<SrcAType> && has::getSSE<SrcBType> && has::getSSE<SrcCType> && Expression::allElementTypesSame && (Expression::CommonElement::isRealFloat || (Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32)))
+    {
+        return Expression::SSE::sub (srcC.getSSE (i), Expression::SSE::mul (srcA.getSSE (i), srcB.getSSE (i)));
+    }
+
     //==============================================================================
     // NEON Implementation
     NeonRegister<value_type> getNeon (size_t i) const
     requires (archARM && has::getNeon<SrcAType> && has::getNeon<SrcBType> && has::getNeon<SrcCType> && Expression::allElementTypesSame && Expression::CommonElement::isRealFloat)
     {
         return Expression::Neon::fms (srcA.getNeon (i), srcB.getNeon (i), srcC.getNeon (i));
+    }
+
+    NeonRegister<value_type> getNeon (size_t i) const
+    requires (archARM && has::getNeon<SrcAType> && has::getNeon<SrcBType> && has::getNeon<SrcCType> && Expression::allElementTypesSame && (Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32))
+    {
+        return Expression::Neon::sub (srcC.getNeon (i), Expression::Neon::mul (srcA.getNeon (i), srcB.getNeon (i)));
     }
 };
 
