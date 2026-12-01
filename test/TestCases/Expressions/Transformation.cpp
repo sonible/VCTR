@@ -88,6 +88,27 @@ TEMPLATE_PRODUCT_TEST_CASE ("TransformedByStaticCast", "[VCTR][Expressions][tran
     REQUIRE_THAT (castedToDouble, vctr::EqualsTransformedBy<toDoublePlus1> (srcA));
 }
 
+TEMPLATE_PRODUCT_TEST_CASE ("TransformedByStaticCast between int32 and float", "[VCTR][Expressions][transformation]", (VCTR_ALL_EVALUATION_STRATEGIES), (float))
+{
+    VCTR_TEST_DEFINES (11)
+
+    // Fractional values, so that truncating and rounding conversions give different results
+    vctr::Vector<float> floats (srcC.size());
+    for (size_t i = 0; i < floats.size(); ++i)
+        floats[i] = srcC[i] + (i % 2 == 0 ? 0.7f : -0.7f);
+
+    const vctr::Vector<int32_t> ints = vctr::transformedByStaticCastTo<int32_t> << srcC;
+
+    const vctr::Vector toInt = filter << vctr::transformedByStaticCastTo<int32_t> << floats;
+    REQUIRE_THAT (toInt, vctr::EqualsMappedBy ([] (float x) { return static_cast<int32_t> (x); }, floats));
+
+    const vctr::Vector toFloat = filter << vctr::transformedByStaticCastTo<float> << ints;
+    REQUIRE_THAT (toFloat, vctr::EqualsMappedBy ([] (int32_t x) { return static_cast<float> (x); }, ints));
+
+    const vctr::Vector toFloatChained = filter << vctr::transformedByStaticCastTo<float> << (ints + ints);
+    REQUIRE_THAT (toFloatChained, vctr::EqualsMappedBy ([] (int32_t x) { return static_cast<float> (x + x); }, ints));
+}
+
 TEMPLATE_PRODUCT_TEST_CASE ("TransformedBy", "[VCTR][Expressions][transformation]", (PlatformVectorOps, VCTR_NATIVE_SIMD), (float, double, int32_t, int64_t))
 {
     VCTR_TEST_DEFINES (10)
