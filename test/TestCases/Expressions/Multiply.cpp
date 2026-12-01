@@ -40,6 +40,13 @@ TEMPLATE_PRODUCT_TEST_CASE ("Multiply", "[VCTR][Expressions][multiply]", (Platfo
     REQUIRE_THAT (product2, vctr::EqualsTransformedBy<multiplication> (srcA, c).withEpsilon());
     REQUIRE_THAT (product3, vctr::EqualsTransformedBy<multiplication> (srcA, srcB).withEpsilon());
     REQUIRE_THAT (product4, vctr::EqualsTransformedBy<multiplication> (srcA, ElementType (-2)).withEpsilon());
+
+    // The vector sources below are expressions themselves, so their SIMD prepare functions get inlined into this one
+    const vctr::Vector product5 = filter << (c * (srcA + srcB));
+    const vctr::Vector product6 = filter << vctr::multiplyByConstant<-2> << (srcA + srcB);
+
+    REQUIRE_THAT (product5, vctr::EqualsMappedBy ([&] (ElementType a, ElementType b) { return ElementType (c * (a + b)); }, srcA, srcB).withEpsilon());
+    REQUIRE_THAT (product6, vctr::EqualsMappedBy ([] (ElementType a, ElementType b) { return ElementType ((a + b) * ElementType (-2)); }, srcA, srcB).withEpsilon());
 }
 
 TEMPLATE_PRODUCT_TEST_CASE ("Multiply in place", "[VCTR][Expressions][multiply]", (PlatformVectorOps, VCTR_NATIVE_SIMD), (float, double, int32_t, uint32_t, int64_t, uint64_t, std::complex<float>, std::complex<double>) )
