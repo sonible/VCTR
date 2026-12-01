@@ -105,7 +105,8 @@ struct AVXRegister<float>
 
     //==============================================================================
     // Type conversion
-    VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister<int32_t> convertToInt (AVXRegister x);
+    /** Converts with truncation towards zero, like a static_cast does. */
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister<int32_t> truncateToInt (AVXRegister x);
     VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister<int32_t> reinterpretAsInt (AVXRegister x);
     // clang-format on
 };
@@ -185,7 +186,6 @@ struct AVXRegister<double>
 
     //==============================================================================
     // Type conversion
-    VCTR_FORCEDINLINE VCTR_TARGET ("avx512vl") VCTR_TARGET ("avx512dq") static AVXRegister<int64_t> convertToInt (AVXRegister x);
     VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister<int64_t> reinterpretAsInt (AVXRegister x);
     // clang-format on
 };
@@ -367,9 +367,8 @@ struct AVXRegister<uint64_t>
     // clang-format on
 };
 
-inline AVXRegister<int32_t> AVXRegister<float>::convertToInt (AVXRegister x)      { return { _mm256_cvtps_epi32 (x.value) }; }
+inline AVXRegister<int32_t> AVXRegister<float>::truncateToInt (AVXRegister x)     { return { _mm256_cvttps_epi32 (x.value) }; }
 inline AVXRegister<int32_t> AVXRegister<float>::reinterpretAsInt (AVXRegister x)  { return { _mm256_castps_si256 (x.value) }; }
-inline AVXRegister<int64_t> AVXRegister<double>::convertToInt (AVXRegister x)      { return { _mm256_cvtpd_epi64 (x.value) }; }
 inline AVXRegister<int64_t> AVXRegister<double>::reinterpretAsInt (AVXRegister x)  { return { _mm256_castpd_si256 (x.value) }; }
 #endif
 

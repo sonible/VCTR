@@ -31,6 +31,9 @@ public:
 
     VCTR_COMMON_UNARY_EXPRESSION_MEMBERS (TransformedByStaticCast, src)
 
+    static constexpr bool intToFloat = std::same_as<int32_t, ValueType<SrcType>> && std::same_as<float, DstValueType>;
+    static constexpr bool floatToInt = std::same_as<float, ValueType<SrcType>> && std::same_as<int32_t, DstValueType>;
+
     VCTR_FORCEDINLINE constexpr DstValueType operator[] (size_t i) const
     {
         return static_cast<DstValueType> (src[i]);
@@ -52,6 +55,48 @@ public:
             dst[i] = static_cast<DstValueType> (s[i]);
 
         return dst;
+    }
+
+    //==============================================================================
+    // SIMD Implementation, for conversions between int32 and float
+    VCTR_FORWARD_PREPARE_SIMD_EVALUATION_UNARY_EXPRESSION_MEMBER_FUNCTIONS
+
+    // The AVX path is selected by checking a single CPU feature for the destination type (fma for float, avx2 for int),
+    // while the source uses the other one. We therefore only use it for container sources, which only need AVX loads.
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") AVXRegister<DstValueType> getAVX (size_t i) const
+    requires archX64 && has::getAVX<SrcType> && is::anyVctr<SrcType> && intToFloat
+    {
+        return Expression::AVXSrc::convertToFp (src.getAVX (i));
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") AVXRegister<DstValueType> getAVX (size_t i) const
+    requires archX64 && has::getAVX<SrcType> && is::anyVctr<SrcType> && floatToInt
+    {
+        return Expression::AVXSrc::truncateToInt (src.getAVX (i));
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<DstValueType> getSSE (size_t i) const
+    requires archX64 && has::getSSE<SrcType> && intToFloat
+    {
+        return Expression::SSESrc::convertToFp (src.getSSE (i));
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<DstValueType> getSSE (size_t i) const
+    requires archX64 && has::getSSE<SrcType> && floatToInt
+    {
+        return Expression::SSESrc::truncateToInt (src.getSSE (i));
+    }
+
+    NeonRegister<DstValueType> getNeon (size_t i) const
+    requires archARM && has::getNeon<SrcType> && intToFloat
+    {
+        return Expression::NeonSrc::convertToFp (src.getNeon (i));
+    }
+
+    NeonRegister<DstValueType> getNeon (size_t i) const
+    requires archARM && has::getNeon<SrcType> && floatToInt
+    {
+        return Expression::NeonSrc::truncateToInt (src.getNeon (i));
     }
 };
 
