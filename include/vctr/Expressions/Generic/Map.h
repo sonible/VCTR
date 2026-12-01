@@ -70,11 +70,67 @@ public:
         return dst;
     }
 
+    //==============================================================================
+    // SIMD Implementation
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") void prepareAVXEvaluation() const
+    requires has::prepareAVXEvaluation<SrcType>
+    {
+        src.prepareAVXEvaluation();
+        srcRangeStartNegatedSIMD.avx = Expression::AVX::broadcast (srcRangeStartNegated);
+        srcDstLenRatioSIMD.avx = Expression::AVX::broadcast (srcDstLenRatio);
+        dstRangeStartSIMD.avx = Expression::AVX::broadcast (dstRangeStart);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && has::getAVX<SrcType>
+    {
+        using Reg = typename Expression::AVX;
+
+        return Reg::add (Reg::mul (Reg::add (src.getAVX (i), srcRangeStartNegatedSIMD.avx), srcDstLenRatioSIMD.avx), dstRangeStartSIMD.avx);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void prepareSSEEvaluation() const
+    requires has::prepareSSEEvaluation<SrcType>
+    {
+        src.prepareSSEEvaluation();
+        srcRangeStartNegatedSIMD.sse = Expression::SSE::broadcast (srcRangeStartNegated);
+        srcDstLenRatioSIMD.sse = Expression::SSE::broadcast (srcDstLenRatio);
+        dstRangeStartSIMD.sse = Expression::SSE::broadcast (dstRangeStart);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires archX64 && has::getSSE<SrcType>
+    {
+        using Reg = typename Expression::SSE;
+
+        return Reg::add (Reg::mul (Reg::add (src.getSSE (i), srcRangeStartNegatedSIMD.sse), srcDstLenRatioSIMD.sse), dstRangeStartSIMD.sse);
+    }
+
+    VCTR_FORCEDINLINE void prepareNeonEvaluation() const
+    requires has::prepareNeonEvaluation<SrcType>
+    {
+        src.prepareNeonEvaluation();
+        srcRangeStartNegatedSIMD.neon = Expression::Neon::broadcast (srcRangeStartNegated);
+        srcDstLenRatioSIMD.neon = Expression::Neon::broadcast (srcDstLenRatio);
+        dstRangeStartSIMD.neon = Expression::Neon::broadcast (dstRangeStart);
+    }
+
+    VCTR_FORCEDINLINE NeonRegister<value_type> getNeon (size_t i) const
+    requires archARM && has::getNeon<SrcType>
+    {
+        using Reg = typename Expression::Neon;
+
+        return Reg::add (Reg::mul (Reg::add (src.getNeon (i), srcRangeStartNegatedSIMD.neon), srcDstLenRatioSIMD.neon), dstRangeStartSIMD.neon);
+    }
+
 private:
     //==============================================================================
     value_type srcRangeStartNegated = 0;
     value_type srcDstLenRatio = 0;
     value_type dstRangeStart = 0;
+    mutable SIMDRegisterUnion<Expression> srcRangeStartNegatedSIMD {};
+    mutable SIMDRegisterUnion<Expression> srcDstLenRatioSIMD {};
+    mutable SIMDRegisterUnion<Expression> dstRangeStartSIMD {};
 };
 
 template <size_t extent, class SrcType, is::rangeWithValueType<ValueType<SrcType>> RangeType>
@@ -121,10 +177,62 @@ public:
         return dst;
     }
 
+    //==============================================================================
+    // SIMD Implementation
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") void prepareAVXEvaluation() const
+    requires has::prepareAVXEvaluation<SrcType>
+    {
+        src.prepareAVXEvaluation();
+        dstRangeLenSIMD.avx = Expression::AVX::broadcast (dstRangeLen);
+        dstRangeStartSIMD.avx = Expression::AVX::broadcast (dstRangeStart);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && has::getAVX<SrcType>
+    {
+        using Reg = typename Expression::AVX;
+
+        return Reg::add (Reg::mul (src.getAVX (i), dstRangeLenSIMD.avx), dstRangeStartSIMD.avx);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void prepareSSEEvaluation() const
+    requires has::prepareSSEEvaluation<SrcType>
+    {
+        src.prepareSSEEvaluation();
+        dstRangeLenSIMD.sse = Expression::SSE::broadcast (dstRangeLen);
+        dstRangeStartSIMD.sse = Expression::SSE::broadcast (dstRangeStart);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires archX64 && has::getSSE<SrcType>
+    {
+        using Reg = typename Expression::SSE;
+
+        return Reg::add (Reg::mul (src.getSSE (i), dstRangeLenSIMD.sse), dstRangeStartSIMD.sse);
+    }
+
+    VCTR_FORCEDINLINE void prepareNeonEvaluation() const
+    requires has::prepareNeonEvaluation<SrcType>
+    {
+        src.prepareNeonEvaluation();
+        dstRangeLenSIMD.neon = Expression::Neon::broadcast (dstRangeLen);
+        dstRangeStartSIMD.neon = Expression::Neon::broadcast (dstRangeStart);
+    }
+
+    VCTR_FORCEDINLINE NeonRegister<value_type> getNeon (size_t i) const
+    requires archARM && has::getNeon<SrcType>
+    {
+        using Reg = typename Expression::Neon;
+
+        return Reg::add (Reg::mul (src.getNeon (i), dstRangeLenSIMD.neon), dstRangeStartSIMD.neon);
+    }
+
 private:
     //==============================================================================
     value_type dstRangeStart = 0;
     value_type dstRangeLen = 0;
+    mutable SIMDRegisterUnion<Expression> dstRangeLenSIMD {};
+    mutable SIMDRegisterUnion<Expression> dstRangeStartSIMD {};
 };
 
 template <size_t extent, class SrcType, is::rangeWithValueType<ValueType<SrcType>> RangeType>
@@ -171,10 +279,62 @@ public:
         return dst;
     }
 
+    //==============================================================================
+    // SIMD Implementation
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") void prepareAVXEvaluation() const
+    requires has::prepareAVXEvaluation<SrcType>
+    {
+        src.prepareAVXEvaluation();
+        srcRangeStartNegatedSIMD.avx = Expression::AVX::broadcast (srcRangeStartNegated);
+        srcRangeLenSIMD.avx = Expression::AVX::broadcast (srcRangeLen);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && has::getAVX<SrcType>
+    {
+        using Reg = typename Expression::AVX;
+
+        return Reg::div (Reg::add (src.getAVX (i), srcRangeStartNegatedSIMD.avx), srcRangeLenSIMD.avx);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void prepareSSEEvaluation() const
+    requires has::prepareSSEEvaluation<SrcType>
+    {
+        src.prepareSSEEvaluation();
+        srcRangeStartNegatedSIMD.sse = Expression::SSE::broadcast (srcRangeStartNegated);
+        srcRangeLenSIMD.sse = Expression::SSE::broadcast (srcRangeLen);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires archX64 && has::getSSE<SrcType>
+    {
+        using Reg = typename Expression::SSE;
+
+        return Reg::div (Reg::add (src.getSSE (i), srcRangeStartNegatedSIMD.sse), srcRangeLenSIMD.sse);
+    }
+
+    VCTR_FORCEDINLINE void prepareNeonEvaluation() const
+    requires has::prepareNeonEvaluation<SrcType>
+    {
+        src.prepareNeonEvaluation();
+        srcRangeStartNegatedSIMD.neon = Expression::Neon::broadcast (srcRangeStartNegated);
+        srcRangeLenSIMD.neon = Expression::Neon::broadcast (srcRangeLen);
+    }
+
+    VCTR_FORCEDINLINE NeonRegister<value_type> getNeon (size_t i) const
+    requires archARM && has::getNeon<SrcType>
+    {
+        using Reg = typename Expression::Neon;
+
+        return Reg::div (Reg::add (src.getNeon (i), srcRangeStartNegatedSIMD.neon), srcRangeLenSIMD.neon);
+    }
+
 private:
     //==============================================================================
     value_type srcRangeStartNegated = 0;
     value_type srcRangeLen = 0;
+    mutable SIMDRegisterUnion<Expression> srcRangeStartNegatedSIMD {};
+    mutable SIMDRegisterUnion<Expression> srcRangeLenSIMD {};
 };
 
 } // namespace vctr::expressions

@@ -58,6 +58,9 @@ TEMPLATE_PRODUCT_TEST_CASE ("Map", "[VCTR][Expressions][map]", (PlatformVectorOp
     REQUIRE (mapped1.max() <= ElementType (dstValueMax));
 
     REQUIRE_THAT (mapped1, (vctr::EqualsMappedBy ([] (ElementType v) { return map<srcValueMin, srcValueMax, dstValueMin, dstValueMax, ElementType> (v); }, srcA).withEpsilon (0.0001)));
+
+    vctr::Vector mappedUnaligned = filter << vctr::map (ElementType (srcValueMin), ElementType (srcValueMax), ElementType (dstValueMin), ElementType (dstValueMax)) << srcUnaligned;
+    REQUIRE_THAT (mappedUnaligned, (vctr::EqualsMappedBy ([] (ElementType v) { return map<srcValueMin, srcValueMax, dstValueMin, dstValueMax, ElementType> (v); }, srcUnaligned).withEpsilon (0.0001)));
 }
 
 TEMPLATE_PRODUCT_TEST_CASE ("MapFrom0To1", "[VCTR][Expressions][mapFrom0To1]", (PlatformVectorOps, VCTR_NATIVE_SIMD), (float, double))
@@ -78,6 +81,9 @@ TEMPLATE_PRODUCT_TEST_CASE ("MapFrom0To1", "[VCTR][Expressions][mapFrom0To1]", (
     REQUIRE (mapped1.max() <= ElementType (dstValueMax));
 
     REQUIRE_THAT (mapped1, (vctr::EqualsMappedBy ([] (ElementType v) { return map<srcValueMin, srcValueMax, dstValueMin, dstValueMax, ElementType> (v); }, srcA).withEpsilon (0.0001)));
+
+    vctr::Vector mappedUnaligned = filter << vctr::mapFrom0To1 (ElementType (dstValueMin), ElementType (dstValueMax)) << srcUnaligned;
+    REQUIRE_THAT (mappedUnaligned, (vctr::EqualsMappedBy ([] (ElementType v) { return map<srcValueMin, srcValueMax, dstValueMin, dstValueMax, ElementType> (v); }, srcUnaligned).withEpsilon (0.0001)));
 }
 
 TEMPLATE_PRODUCT_TEST_CASE ("MapTo0To1", "[VCTR][Expressions][mapTo0To1]", (PlatformVectorOps, VCTR_NATIVE_SIMD), (float, double))
@@ -98,4 +104,7 @@ TEMPLATE_PRODUCT_TEST_CASE ("MapTo0To1", "[VCTR][Expressions][mapTo0To1]", (Plat
     REQUIRE (mapped1.max() <= ElementType (dstValueMax));
 
     REQUIRE_THAT (mapped1, (vctr::EqualsMappedBy ([] (ElementType v) { return map<srcValueMin, srcValueMax, dstValueMin, dstValueMax, ElementType> (v); }, srcA).withEpsilon (0.0001)));
+
+    vctr::Vector mappedUnaligned = filter << vctr::mapTo0To1 (ElementType (srcValueMin), ElementType (srcValueMax)) << srcUnaligned;
+    REQUIRE_THAT (mappedUnaligned, (vctr::EqualsMappedBy ([] (ElementType v) { return map<srcValueMin, srcValueMax, dstValueMin, dstValueMax, ElementType> (v); }, srcUnaligned).withEpsilon (0.0001)));
 }

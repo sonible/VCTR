@@ -63,9 +63,57 @@ public:
         return dst;
     }
 
+    //==============================================================================
+    // SIMD Implementation
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") void prepareAVXEvaluation() const
+    requires has::prepareAVXEvaluation<SrcType>
+    {
+        src.prepareAVXEvaluation();
+        srcSumSIMD.avx = Expression::AVX::broadcast (srcSum);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && has::getAVX<SrcType>
+    {
+        using Reg = typename Expression::AVX;
+
+        return Reg::div (src.getAVX (i), srcSumSIMD.avx);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void prepareSSEEvaluation() const
+    requires has::prepareSSEEvaluation<SrcType>
+    {
+        src.prepareSSEEvaluation();
+        srcSumSIMD.sse = Expression::SSE::broadcast (srcSum);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires archX64 && has::getSSE<SrcType>
+    {
+        using Reg = typename Expression::SSE;
+
+        return Reg::div (src.getSSE (i), srcSumSIMD.sse);
+    }
+
+    VCTR_FORCEDINLINE void prepareNeonEvaluation() const
+    requires has::prepareNeonEvaluation<SrcType>
+    {
+        src.prepareNeonEvaluation();
+        srcSumSIMD.neon = Expression::Neon::broadcast (srcSum);
+    }
+
+    VCTR_FORCEDINLINE NeonRegister<value_type> getNeon (size_t i) const
+    requires archARM && has::getNeon<SrcType>
+    {
+        using Reg = typename Expression::Neon;
+
+        return Reg::div (src.getNeon (i), srcSumSIMD.neon);
+    }
+
 private:
     //==============================================================================
     value_type srcSum = value_type (0);
+    mutable SIMDRegisterUnion<Expression> srcSumSIMD {};
 };
 
 }
