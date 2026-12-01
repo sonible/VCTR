@@ -71,6 +71,12 @@ public:
     {
         return Expression::SSE::div (srcA.getSSE (i), srcB.getSSE (i));
     }
+    // Neon Implementation
+    NeonRegister<value_type> getNeon (size_t i) const
+    requires (archARM && has::getNeon<SrcAType> && has::getNeon<SrcBType> && Expression::allElementTypesSame && Expression::CommonElement::isRealFloat)
+    {
+        return Expression::Neon::div (srcA.getNeon (i), srcB.getNeon (i));
+    }
 };
 
 //==============================================================================
@@ -122,6 +128,20 @@ public:
     requires (archX64 && has::getSSE<SrcType> && Expression::allElementTypesSame && Expression::CommonElement::isRealFloat)
     {
         return Expression::SSE::div (singleSIMD.sse, src.getSSE (i));
+    }
+
+    // Neon Implementation
+    void prepareNeonEvaluation() const
+    requires has::prepareNeonEvaluation<SrcType>
+    {
+        src.prepareNeonEvaluation();
+        singleSIMD.neon = Expression::Neon::broadcast (single);
+    }
+
+    NeonRegister<value_type> getNeon (size_t i) const
+    requires (archARM && has::getNeon<SrcType> && Expression::allElementTypesSame && Expression::CommonElement::isRealFloat)
+    {
+        return Expression::Neon::div (singleSIMD.neon, src.getNeon (i));
     }
 
 private:
@@ -184,6 +204,20 @@ public:
     requires (archX64 && has::getSSE<SrcType> && Expression::allElementTypesSame && Expression::CommonElement::isRealFloat)
     {
         return Expression::SSE::div (src.getSSE (i), singleSIMD.sse);
+    }
+
+    // Neon Implementation
+    void prepareNeonEvaluation() const
+    requires has::prepareNeonEvaluation<SrcType>
+    {
+        src.prepareNeonEvaluation();
+        singleSIMD.neon = Expression::Neon::broadcast (single);
+    }
+
+    NeonRegister<value_type> getNeon (size_t i) const
+    requires (archARM && has::getNeon<SrcType> && Expression::allElementTypesSame && Expression::CommonElement::isRealFloat)
+    {
+        return Expression::Neon::div (src.getNeon (i), singleSIMD.neon);
     }
 
 private:
