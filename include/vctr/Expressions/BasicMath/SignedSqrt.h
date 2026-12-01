@@ -71,6 +71,42 @@ public:
 
         return dst;
     }
+    //==============================================================================
+    VCTR_FORWARD_PREPARE_SIMD_EVALUATION_UNARY_EXPRESSION_MEMBER_FUNCTIONS
+
+    // AVX Implementation
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && has::getAVX<SrcType> && Expression::CommonElement::isRealFloat
+    {
+        using Reg = typename Expression::AVX;
+
+        const auto x = src.getAVX (i);
+        const auto absX = Reg::copysign (x, Reg::broadcast (value_type (0)));
+        return Reg::copysign (Reg::sqrt (absX), x);
+    }
+
+    // SSE Implementation
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires archX64 && has::getSSE<SrcType> && Expression::CommonElement::isRealFloat
+    {
+        using Reg = typename Expression::SSE;
+
+        const auto x = src.getSSE (i);
+        const auto absX = Reg::copysign (x, Reg::broadcast (value_type (0)));
+        return Reg::copysign (Reg::sqrt (absX), x);
+    }
+
+    // NEON Implementation
+    NeonRegister<value_type> getNeon (size_t i) const
+    requires archARM && has::getNeon<SrcType> && Expression::CommonElement::isRealFloat
+    {
+        using Reg = typename Expression::Neon;
+
+        const auto x = src.getNeon (i);
+        const auto absX = Reg::copysign (x, Reg::broadcast (value_type (0)));
+        return Reg::copysign (Reg::sqrt (absX), x);
+    }
+
 };
 
 } // namespace vctr::expressions

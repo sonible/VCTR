@@ -68,6 +68,30 @@ public:
         return dst;
     }
 
+    //==============================================================================
+    VCTR_FORWARD_PREPARE_SIMD_EVALUATION_UNARY_EXPRESSION_MEMBER_FUNCTIONS
+
+    // AVX Implementation
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && has::getAVX<SrcType> && Expression::CommonElement::isRealFloat
+    {
+        return Expression::AVX::sqrt (src.getAVX (i));
+    }
+
+    // SSE Implementation
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires archX64 && has::getSSE<SrcType> && Expression::CommonElement::isRealFloat
+    {
+        return Expression::SSE::sqrt (src.getSSE (i));
+    }
+
+    // NEON Implementation
+    NeonRegister<value_type> getNeon (size_t i) const
+    requires archARM && has::getNeon<SrcType> && Expression::CommonElement::isRealFloat
+    {
+        return Expression::Neon::sqrt (src.getNeon (i));
+    }
+
 private:
     /** If the value type is real, this checks if the value is greater or equal zero */
     static constexpr bool inputValueValid (value_type in)
