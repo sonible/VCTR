@@ -177,6 +177,39 @@ public:
     }
 
     //==============================================================================
+    // Platform Vector Operation Implementation
+    // The platform libraries have no pow function with a scalar base, so we compute base^x = exp (x * ln (base)).
+    // This only works for positive bases, other bases are computed with a scalar loop. The result can differ from
+    // std::pow by a few ulp, more for large x * ln (base).
+    VCTR_FORCEDINLINE const value_type* evalNextVectorOpInExpressionChain (value_type* dst) const
+    requires is::suitableForAccelerateRealFloatVectorOp<SrcType, value_type, detail::dontPreferIfIppAndAccelerateAreAvailable>
+    {
+        const auto s = size();
+        const auto* x = exp.evalNextVectorOpInExpressionChain (dst);
+
+        if (base <= value_type (0))
+            return evalScalar (x, dst);
+
+        Expression::Accelerate::mul (x, std::log (base), dst, s);
+        Expression::Accelerate::exp (dst, dst, sizeToInt (s));
+        return dst;
+    }
+
+    VCTR_FORCEDINLINE const value_type* evalNextVectorOpInExpressionChain (value_type* dst) const
+    requires is::suitableForIppRealFloatVectorOp<SrcType, value_type, detail::preferIfIppAndAccelerateAreAvailable>
+    {
+        const auto s = sizeToInt (size());
+        const auto* x = exp.evalNextVectorOpInExpressionChain (dst);
+
+        if (base <= value_type (0))
+            return evalScalar (x, dst);
+
+        Expression::IPP::mul (x, std::log (base), dst, s);
+        Expression::IPP::exp (dst, dst, s);
+        return dst;
+    }
+
+    //==============================================================================
     // SIMD Implementation, based on vendor vector math libraries (Apple vForce, MSVC SVML)
     VCTR_FORCEDINLINE VCTR_TARGET ("avx") void prepareAVXEvaluation() const
     requires has::prepareAVXEvaluation<SrcType>
@@ -218,6 +251,14 @@ public:
     }
 
 private:
+    const value_type* evalScalar (const value_type* x, value_type* dst) const
+    {
+        for (size_t i = 0; i < size(); ++i)
+            dst[i] = std::pow (base, x[i]);
+
+        return dst;
+    }
+
     mutable SIMDRegisterUnion<Expression> baseSIMD {};
 };
 
@@ -321,19 +362,23 @@ public:
 
     //==============================================================================
     // Platform Vector Operation Implementation
+    // The platform libraries have no pow function with a scalar base, so we compute base^x = exp (x * ln (base)).
+    // This only works for positive bases. The result can differ from std::pow by a few ulp, more for large x * ln (base).
     VCTR_FORCEDINLINE const value_type* evalNextVectorOpInExpressionChain (value_type* dst) const
-    requires is::suitableForAccelerateRealFloatVectorOp<SrcType, ValueType<SrcType>> ||
-             is::suitableForIppRealFloatVectorOp<SrcType, ValueType<SrcType>>
+    requires is::suitableForAccelerateRealFloatVectorOp<SrcType, value_type, detail::dontPreferIfIppAndAccelerateAreAvailable> && (base > value_type (0))
     {
-        // Todo: Quick workaround to use this in the context of chained accelerated operations.
-        //   This is useful to speed up decibel calculation. We should optimise it – maybe based
-        //   on chaining e.g. exp2 (log2 (base) * src)
         const auto s = size();
-        const auto* x = src.evalNextVectorOpInExpressionChain (dst);
+        Expression::Accelerate::mul (src.evalNextVectorOpInExpressionChain (dst), std::log (base), dst, s);
+        Expression::Accelerate::exp (dst, dst, sizeToInt (s));
+        return dst;
+    }
 
-        for (size_t i = 0; i < s; ++i)
-            dst[i] = std::pow (base, x[i]);
-
+    VCTR_FORCEDINLINE const value_type* evalNextVectorOpInExpressionChain (value_type* dst) const
+    requires is::suitableForIppRealFloatVectorOp<SrcType, value_type, detail::preferIfIppAndAccelerateAreAvailable> && (base > value_type (0))
+    {
+        const auto s = sizeToInt (size());
+        Expression::IPP::mul (src.evalNextVectorOpInExpressionChain (dst), std::log (base), dst, s);
+        Expression::IPP::exp (dst, dst, s);
         return dst;
     }
 

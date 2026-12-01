@@ -62,6 +62,17 @@ TEMPLATE_PRODUCT_TEST_CASE ("Pow", "[VCTR][Expressions][pow]", (PlatformVectorOp
         REQUIRE_THAT (p, vctr::EqualsMappedBy (powerScalarBaseA, srcA).withEpsilon (epsilon));
     }
 
+    SECTION ("Negative single value raised to the power of Vector")
+    {
+        // Negative bases need integer exponents to give real results
+        vctr::Vector<ElementType> intExponents (srcA.size());
+        for (size_t i = 0; i < srcA.size(); ++i)
+            intExponents[i] = ElementType (int (std::real (srcA[i])));
+
+        const vctr::Vector p = filter << vctr::pow (ElementType (-2), intExponents);
+        REQUIRE_THAT (p, vctr::EqualsMappedBy ([] (ElementType exp) { return std::pow (ElementType (-2), exp); }, intExponents).withEpsilon (epsilon));
+    }
+
     SECTION ("Vector raised to the power of a compile time constant value")
     {
         const vctr::Vector p = filter << vctr::powConstantExponent<scalarExponent> << srcA;
