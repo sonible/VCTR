@@ -69,8 +69,14 @@ public:
         result = Expression::AVX::mul (result, src.getAVX (i));
     }
 
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx2") void reduceAVXRegisterWise (AVXRegister<value_type>& result, size_t i) const
+    requires Config::archX64 && has::getAVX<SrcType> && is::int32Number<value_type>
+    {
+        result = Expression::AVX::mul (result, src.getAVX (i));
+    }
+
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void reduceSSERegisterWise (SSERegister<value_type>& result, size_t i) const
-    requires Config::archX64 && has::getSSE<SrcType> && is::realFloatNumber<value_type>
+    requires Config::archX64 && has::getSSE<SrcType> && (is::realFloatNumber<value_type> || is::int32Number<value_type>)
     {
         result = Expression::SSE::mul (result, src.getSSE (i));
     }
