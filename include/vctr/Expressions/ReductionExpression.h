@@ -29,6 +29,46 @@ template <class T, class SourceType>
 concept reductionExpressionChainBuilderForSource = expressionChainBuilder<T> && reductionExpression<ExpressionTypeForSourceType<T, SourceType>>;
 }
 
+namespace vctr::detail
+{
+
+/** Adds up the partial sums of a reduction, e.g. the SIMD register lanes and the scalar tail.
+
+    For signed integers, the result is exact whenever the total fits into T, even if adding the partial sums as signed
+    values would overflow on the way.
+ */
+template <class T, size_t n>
+VCTR_FORCEDINLINE constexpr T sumOfPartialSums (const std::array<T, n>& sums)
+{
+    if constexpr (n == 1)
+    {
+        return sums[0];
+    }
+    else if constexpr (is::signedIntNumber<T>)
+    {
+        // The lanes accumulated their elements in another order than a sequential sum would, so adding them up as
+        // signed values may overflow, which is undefined behaviour, although the total fits into T. On the hardware,
+        // signed and unsigned addition are the same instruction on the same bits, wrapping around modulo 2^n. Only
+        // the language rules differ: unsigned overflow is defined to wrap. The casts don't change any bits, they only
+        // take the undefined behaviour out of this code path. The wrapped unsigned sum equals the total modulo 2^n,
+        // and since C++20 the conversion back yields the one value of T congruent to it, which is the exact total
+        // whenever it fits into T.
+        using U = std::make_unsigned_t<T>;
+        U total = 0;
+
+        for (auto s : sums)
+            total += U (s);
+
+        return T (total);
+    }
+    else
+    {
+        return std::reduce (sums.begin(), sums.end());
+    }
+}
+
+} // namespace vctr::detail
+
 namespace vctr
 {
 

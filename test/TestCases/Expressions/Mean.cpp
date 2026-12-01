@@ -22,6 +22,25 @@
 
 #include <vctr_test_utils/vctr_test_common.h>
 
+/** Returns 17 values whose sequential sum stays in range and ends at 34, so the mean is 2. With 2, 4 or 8 SIMD lanes,
+    the first lane accumulates max and 1 and the second one -max and -1, so both wrap around to the minimum. Adding them
+    up as signed values would overflow.
+ */
+template <class T>
+vctr::Vector<T> cancellingValuesWithOverflowingLanes()
+{
+    constexpr auto max = std::numeric_limits<T>::max();
+
+    vctr::Vector<T> v (17, T (0));
+    v[0] = max;
+    v[1] = -max;
+    v[8] = T (1);
+    v[9] = T (-1);
+    v[16] = T (34);
+
+    return v;
+}
+
 VCTR_START_IGNORE_WARNING_CLANG (implicit-const-int-float-conversion)
 
 TEMPLATE_PRODUCT_TEST_CASE ("Mean", "[VCTR][Expressions][mean]", (PlatformVectorOps, VCTR_NATIVE_SIMD), (float, double, std::complex<float>, std::complex<double>, int32_t, int64_t, uint32_t, uint64_t) )
@@ -150,3 +169,12 @@ TEMPLATE_PRODUCT_TEST_CASE ("RMS", "[VCTR][Expressions][rms]", (PlatformVectorOp
 }
 
 VCTR_END_IGNORE_WARNING_CLANG
+
+TEMPLATE_PRODUCT_TEST_CASE ("Mean of signed integers whose SIMD lanes overflow", "[VCTR][Expressions][mean]", (PlatformVectorOps, VCTR_NATIVE_SIMD), (int32_t, int64_t) )
+{
+    VCTR_TEST_DEFINES (17)
+
+    const auto src = cancellingValuesWithOverflowingLanes<ElementType>();
+
+    REQUIRE ((vctr::mean << filter << src) == ElementType (2));
+}
