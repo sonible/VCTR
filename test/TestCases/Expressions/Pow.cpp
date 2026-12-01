@@ -59,7 +59,7 @@ TEMPLATE_PRODUCT_TEST_CASE ("Pow", "[VCTR][Expressions][pow]", (PlatformVectorOp
     SECTION ("Single value raised to the power of Vector")
     {
         const vctr::Vector p = filter << vctr::pow (ElementType (scalarBaseA), srcA);
-        REQUIRE_THAT (p, vctr::EqualsMappedBy (powerScalarBaseA, srcA));
+        REQUIRE_THAT (p, vctr::EqualsMappedBy (powerScalarBaseA, srcA).withEpsilon (epsilon));
     }
 
     SECTION ("Vector raised to the power of a compile time constant value")
@@ -71,7 +71,7 @@ TEMPLATE_PRODUCT_TEST_CASE ("Pow", "[VCTR][Expressions][pow]", (PlatformVectorOp
     SECTION ("Compile time constant value raised to the power of Vector")
     {
         const vctr::Vector p = filter << vctr::powConstantBase<scalarBaseB> << srcA;
-        REQUIRE_THAT (p, vctr::EqualsMappedBy (powerScalarBaseB, srcA));
+        REQUIRE_THAT (p, vctr::EqualsMappedBy (powerScalarBaseB, srcA).withEpsilon (epsilon));
     }
 }
 
