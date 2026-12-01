@@ -73,6 +73,7 @@ public:
     static void mul  (const float* srcA, float srcB,             float* dst, size_t len) { vDSP_vsmul (srcA, 1, &srcB, dst, 1, len); }
     static void div  (const float* srcA, const float* srcB,      float* dst, size_t len) { vDSP_vdiv (srcB, 1, srcA, 1, dst, 1, len); }
     static void div  (const float* srcA, float srcB,             float* dst, size_t len) { vDSP_vsdiv (srcA, 1, &srcB, dst, 1, len); }
+    static void div  (float srcA, const float* srcB,             float* dst, size_t len) { vDSP_svdiv (&srcA, srcB, 1, dst, 1, len); }
 
     static void multiplyAdd (const float* srcA, float srcB, float srcC, float* dst, size_t len)              { vDSP_vsmsa (srcA, 1, &srcB, &srcC, dst, 1, len); }
     static void multiplyAdd (const float* srcA, const float* srcB, const float* srcC, float* dst, size_t len) { vDSP_vma (srcA, 1, srcB, 1, srcC, 1, dst, 1, len); }
@@ -137,6 +138,7 @@ public:
     static void mul (const double* srcA,  double srcB,              double* dst, size_t len) { vDSP_vsmulD (srcA, 1, &srcB, dst, 1, len); }
     static void div (const double* srcA,  const double* srcB,       double* dst, size_t len) { vDSP_vdivD (srcB, 1, srcA, 1, dst, 1, len); }
     static void div (const double* srcA,  double srcB,              double* dst, size_t len) { vDSP_vsdivD (srcA, 1, &srcB, dst, 1, len); }
+    static void div (double srcA,  const double* srcB,              double* dst, size_t len) { vDSP_svdivD (&srcA, srcB, 1, dst, 1, len); }
 
     static void multiplyAdd (const double* srcA, double srcB, double srcC, double* dst, size_t len) { vDSP_vsmsaD (srcA, 1, &srcB, &srcC, dst, 1, len); }
     static void multiplyAdd (const double* srcA, const double* srcB, const double* srcC, double* dst, size_t len) { vDSP_vmaD (srcA, 1, srcB, 1, srcC, 1, dst, 1, len); }
@@ -221,6 +223,14 @@ public:
         vDSP_zvmul (&sa, 2, &sb, 2, &d, 2, len, 1);
     }
 
+    static void mul (const std::complex<float>* srcA, std::complex<float> srcB, std::complex<float>* dst, size_t len)
+    {
+        auto sa = sp (srcA);
+        auto sb = sp (srcB);
+        auto d = sp (dst);
+        vDSP_zvzsml (&sa, 2, &sb, &d, 2, len);
+    }
+
     static void multiplyAdd (const std::complex<float>* srcA, const std::complex<float>* srcB, const std::complex<float>* srcC, std::complex<float>* dst, size_t len)
     {
         auto sa = sp (srcA);
@@ -236,6 +246,12 @@ public:
         auto sb = sp (srcB);
         auto d = sp (dst);
         vDSP_zvdiv (&sb, 2, &sa, 2, &d, 2, len);
+    }
+
+    /** Divides by multiplying with the reciprocal of srcB, so results can differ slightly from an element-wise division. */
+    static void div (const std::complex<float>* srcA, std::complex<float> srcB, std::complex<float>* dst, size_t len)
+    {
+        mul (srcA, std::complex<float> (1) / srcB, dst, len);
     }
 
     static void conj (const std::complex<float>* src, std::complex<float>* dst, size_t len)
@@ -326,6 +342,14 @@ public:
         vDSP_zvmulD (&sa, 2, &sb, 2, &d, 2, len, 1);
     }
 
+    static void mul (const std::complex<double>* srcA, std::complex<double> srcB, std::complex<double>* dst, size_t len)
+    {
+        auto sa = sp (srcA);
+        auto sb = sp (srcB);
+        auto d = sp (dst);
+        vDSP_zvzsmlD (&sa, 2, &sb, &d, 2, len);
+    }
+
     static void multiplyAdd (const std::complex<double>* srcA, const std::complex<double>* srcB, const std::complex<double>* srcC, std::complex<double>* dst, size_t len)
     {
         auto sa = sp (srcA);
@@ -341,6 +365,12 @@ public:
         auto sb = sp (srcB);
         auto d = sp (dst);
         vDSP_zvdivD (&sb, 2, &sa, 2, &d, 2, len);
+    }
+
+    /** Divides by multiplying with the reciprocal of srcB, so results can differ slightly from an element-wise division. */
+    static void div (const std::complex<double>* srcA, std::complex<double> srcB, std::complex<double>* dst, size_t len)
+    {
+        mul (srcA, std::complex<double> (1) / srcB, dst, len);
     }
 
     static void conj (const std::complex<double>* src, std::complex<double>* dst, size_t len)
