@@ -38,9 +38,16 @@ public:
     }
 
     VCTR_FORCEDINLINE const value_type* evalNextVectorOpInExpressionChain (value_type* dst) const
-    requires is::suitableForAccelerateComplexToRealFloatVectorOp<SrcType, value_type>
+    requires is::suitableForAccelerateComplexToRealFloatVectorOp<SrcType, value_type, detail::dontPreferIfIppAndAccelerateAreAvailable>
     {
         Expression::Accelerate::copyReal (src.data(), dst, sizeToInt (size()));
+        return dst;
+    }
+
+    VCTR_FORCEDINLINE const value_type* evalNextVectorOpInExpressionChain (value_type* dst) const
+    requires is::suitableForIppComplexToRealFloatVectorOp<SrcType, value_type, detail::preferIfIppAndAccelerateAreAvailable>
+    {
+        Expression::IPP::copyReal (src.data(), dst, sizeToInt (size()));
         return dst;
     }
 };

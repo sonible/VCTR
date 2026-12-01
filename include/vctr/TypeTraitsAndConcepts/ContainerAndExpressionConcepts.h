@@ -352,6 +352,10 @@ concept suitableForIppRealOrComplexFloatVectorOp = detail::isPreferredVectorOp<p
 template <class Src, class DstType, detail::PlatformVectorOpPreference pref = detail::preferIfIppAndAccelerateAreAvailable>
 concept suitableForIppComplexToRealFloatVectorOp = detail::isPreferredVectorOp<pref> && Config::hasIPP && anyVctr<Src> && complexFloatNumber<typename std::remove_cvref_t<Src>::value_type> && realFloatNumber<DstType>;
 
+/** A combined concept to check if Intel IPP is a suitable option for a floating point vector operation that transforms a real vector into a complex one. */
+template <class Src, class DstType, detail::PlatformVectorOpPreference pref = detail::preferIfIppAndAccelerateAreAvailable>
+concept suitableForIppRealToComplexFloatVectorOp = detail::isPreferredVectorOp<pref> && Config::hasIPP && anyVctr<Src> && realFloatNumber<typename std::remove_cvref_t<Src>::value_type> && complexFloatNumber<DstType>;
+
 /** A combined concept to check if Intel IPP is a suitable option for a floating point vector reduction operation. */
 template <class Src, class DstType, detail::PlatformVectorOpPreference pref = detail::preferIfIppAndAccelerateAreAvailable>
 concept suitableForIppRealFloatVectorReductionOp = detail::isPreferredVectorOp<pref> && Config::hasIPP && has::data<Src> && realFloatNumber<DstType>;

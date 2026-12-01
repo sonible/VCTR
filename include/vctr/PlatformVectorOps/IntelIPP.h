@@ -170,6 +170,10 @@ public:
     static void multiplyAccumulate (const std::complex<float>* srcA, const std::complex<float>* srcB, std::complex<float>* srcDst, int len) { assertIppNoErr (ippsAddProduct_32fc (fc (srcA), fc (srcB), fc (srcDst), len)); }
 
     static void realImagToComplex (const float* real, const float* imag, std::complex<float>* dst, int len) { assertIppNoErr (ippsRealToCplx_32f (real, imag, fc (dst), len)); }
+    static void copyReal          (const std::complex<float>* src, float* dst, int len)            { assertIppNoErr (ippsReal_32fc (fc (src), dst, len)); }
+    static void copyImag          (const std::complex<float>* src, float* dst, int len)            { assertIppNoErr (ippsImag_32fc (fc (src), dst, len)); }
+    /** Sets the imaginary parts to zero, ippsRealToCplx accepts a null pointer for them. */
+    static void copyRealToComplex (const float* src, std::complex<float>* dst, int len)            { assertIppNoErr (ippsRealToCplx_32f (src, nullptr, fc (dst), len)); }
 
     static void angle         (const std::complex<float>* src,                                  float* dst,               int len) { assertIppNoErr (ippsPhase_32fc (fc (src), dst, len)); }
     static void powerSpectrum (const std::complex<float>* src,                                  float* dst,               int len) { assertIppNoErr (ippsPowerSpectr_32fc (fc (src), dst, len)); }
@@ -219,6 +223,10 @@ public:
     static void multiplyAccumulate (const std::complex<double>* srcA, const std::complex<double>* srcB, std::complex<double>* srcDst, int len) { assertIppNoErr (ippsAddProduct_64fc (fc (srcA), fc (srcB), fc (srcDst), len)); }
 
     static void realImagToComplex (const double* real, const double* imag, std::complex<double>* dst, int len) { assertIppNoErr (ippsRealToCplx_64f (real, imag, fc (dst), len)); }
+    static void copyReal          (const std::complex<double>* src, double* dst, int len)            { assertIppNoErr (ippsReal_64fc (fc (src), dst, len)); }
+    static void copyImag          (const std::complex<double>* src, double* dst, int len)            { assertIppNoErr (ippsImag_64fc (fc (src), dst, len)); }
+    /** Sets the imaginary parts to zero, ippsRealToCplx accepts a null pointer for them. */
+    static void copyRealToComplex (const double* src, std::complex<double>* dst, int len)            { assertIppNoErr (ippsRealToCplx_64f (src, nullptr, fc (dst), len)); }
 
     static void angle         (const std::complex<double>* src,                                   double* dst,               int len) { assertIppNoErr (ippsPhase_64fc (fc (src), dst, len)); }
     static void powerSpectrum (const std::complex<double>* src,                                   double* dst,               int len) { assertIppNoErr (ippsPowerSpectr_64fc (fc (src), dst, len)); }
