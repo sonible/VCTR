@@ -1,8 +1,8 @@
 var searchData=
 [
   ['spanstorageinfo_0',['SpanStorageInfo',['../namespacevctr.html#ad74ae35c2844e5e4e79889b55a82f21f',1,'vctr']]],
-  ['splitcomplexarray_1',['SplitComplexArray',['../namespacevctr.html#acbcfadc6e1ea6b7bf54192cfc4cf239a',1,'vctr']]],
-  ['splitcomplexspan_2',['SplitComplexSpan',['../namespacevctr.html#ac0caa6ea384129b18f3f7bdd30823168',1,'vctr']]],
+  ['splitcomplexarray_1',['SplitComplexArray',['../namespacevctr.html#ab03a33ce529fabe38a182b11f0259dbe',1,'vctr']]],
+  ['splitcomplexspan_2',['SplitComplexSpan',['../namespacevctr.html#a33ff41e6df058213d0b6f90f1beb5012',1,'vctr']]],
   ['splitcomplexvector_3',['SplitComplexVector',['../namespacevctr.html#aea3c4a9433e1e3caaa92c6478aafdead',1,'vctr']]],
   ['sse_4',['SSE',['../structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes.html#a7feb4e9a6c74f854370e03a558dd371d',1,'vctr::ExpressionTemplateBase::ExpressionTypes']]],
   ['sseret_5',['SSERet',['../structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes.html#ae804ad35ca50571002c160c1fa500877',1,'vctr::ExpressionTemplateBase::ExpressionTypes']]],

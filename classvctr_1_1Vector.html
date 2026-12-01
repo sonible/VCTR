@@ -187,6 +187,11 @@ requires (! std::same_as&lt;<a class="el" href="classvctr_1_1Vector.html">Vector
 <tr class="memitem:afd8abe2f31769ce529984b3d0867a1a4"><td class="memTemplItemLeft" align="right" valign="top">constexpr void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1Vector.html#afd8abe2f31769ce529984b3d0867a1a4">operator=</a> (const E &amp;expression)</td></tr>
 <tr class="memdesc:afd8abe2f31769ce529984b3d0867a1a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Assigns the result of an expression to this <a class="el" href="classvctr_1_1Vector.html" title="The heap-allocated container type.">Vector</a>.  <br /></td></tr>
 <tr class="separator:afd8abe2f31769ce529984b3d0867a1a4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa8169eced49a206eaca61912ea21404b"><td class="memTemplParams" colspan="2">template&lt;is::derivedFromSplitComplexBase SplitComplex&gt; <br />
+requires std::same_as&lt;ElementType, std::complex&lt;typename SplitComplex::value_type&gt;&gt;</td></tr>
+<tr class="memitem:aa8169eced49a206eaca61912ea21404b"><td class="memTemplItemLeft" align="right" valign="top">constexpr <a class="el" href="classvctr_1_1Vector.html">Vector</a> &amp;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1Vector.html#aa8169eced49a206eaca61912ea21404b">operator=</a> (const SplitComplex &amp;splitComplex)</td></tr>
+<tr class="memdesc:aa8169eced49a206eaca61912ea21404b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interleaves the values of a split complex container with a matching value type into this <a class="el" href="classvctr_1_1Vector.html" title="The heap-allocated container type.">Vector</a>.  <br /></td></tr>
+<tr class="separator:aa8169eced49a206eaca61912ea21404b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af232e22612aa17d3fc8eaeee4fec245a"><td class="memItemLeft" align="right" valign="top">constexpr StdVectorType &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classvctr_1_1Vector.html#af232e22612aa17d3fc8eaeee4fec245a">getUnderlyingVector</a> ()</td></tr>
 <tr class="memdesc:af232e22612aa17d3fc8eaeee4fec245a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a reference to the underlying storage.  <br /></td></tr>
 <tr class="separator:af232e22612aa17d3fc8eaeee4fec245a"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -4952,7 +4957,7 @@ template&lt;class ElementType , class StorageType , size_t extent, class <a clas
 </div>
 </div>
 <a id="afd8abe2f31769ce529984b3d0867a1a4" name="afd8abe2f31769ce529984b3d0867a1a4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afd8abe2f31769ce529984b3d0867a1a4">&#9670;&#160;</a></span>operator=() <span class="overload">[1/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#afd8abe2f31769ce529984b3d0867a1a4">&#9670;&#160;</a></span>operator=() <span class="overload">[1/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -4984,8 +4989,42 @@ template&lt;is::expression E&gt; </div>
 
 </div>
 </div>
+<a id="aa8169eced49a206eaca61912ea21404b" name="aa8169eced49a206eaca61912ea21404b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa8169eced49a206eaca61912ea21404b">&#9670;&#160;</a></span>operator=() <span class="overload">[2/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;is::nonConst ElementType, template&lt; class &gt; class Allocator = DefaultVectorAllocator&gt; </div>
+<div class="memtemplate">
+template&lt;is::derivedFromSplitComplexBase SplitComplex&gt; <br />
+requires std::same_as&lt;ElementType, std::complex&lt;typename SplitComplex::value_type&gt;&gt;</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr <a class="el" href="classvctr_1_1Vector.html">Vector</a> &amp; <a class="el" href="classvctr_1_1Vector.html">vctr::Vector</a>&lt; ElementType, Allocator &gt;::operator= </td>
+          <td>(</td>
+          <td class="paramtype">const SplitComplex &amp;&#160;</td>
+          <td class="paramname"><em>splitComplex</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Interleaves the values of a split complex container with a matching value type into this <a class="el" href="classvctr_1_1Vector.html" title="The heap-allocated container type.">Vector</a>. </p>
+<p>This <a class="el" href="classvctr_1_1Vector.html" title="The heap-allocated container type.">Vector</a> will be resized to fit if needed. Equivalent to assigning <a class="el" href="group__Expressions.html#ga72bc177ce449e47d56cdd067aa6887ad" title="Returns an expression that converts a split-complex source into interleaved std::complex values.">vctr::realImagToComplex</a> (splitComplex). </p>
+
+</div>
+</div>
 <a id="a605b7009f6f80c6f27f51e09d59d781e" name="a605b7009f6f80c6f27f51e09d59d781e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a605b7009f6f80c6f27f51e09d59d781e">&#9670;&#160;</a></span>operator=() <span class="overload">[2/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a605b7009f6f80c6f27f51e09d59d781e">&#9670;&#160;</a></span>operator=() <span class="overload">[3/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -5015,7 +5054,7 @@ template&lt;is::nonConst ElementType, template&lt; class &gt; class Allocator = 
 </div>
 </div>
 <a id="a06476fad2173c828c6d3f62c399d7f47" name="a06476fad2173c828c6d3f62c399d7f47"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a06476fad2173c828c6d3f62c399d7f47">&#9670;&#160;</a></span>operator=() <span class="overload">[3/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a06476fad2173c828c6d3f62c399d7f47">&#9670;&#160;</a></span>operator=() <span class="overload">[4/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -5048,7 +5087,7 @@ template&lt;has::sizeAndDataWithElementType&lt; ElementType &gt; Container&gt; <
 </div>
 </div>
 <a id="a29956fc8d85255a759e46117b943ac8a" name="a29956fc8d85255a759e46117b943ac8a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a29956fc8d85255a759e46117b943ac8a">&#9670;&#160;</a></span>operator=() <span class="overload">[4/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a29956fc8d85255a759e46117b943ac8a">&#9670;&#160;</a></span>operator=() <span class="overload">[5/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">

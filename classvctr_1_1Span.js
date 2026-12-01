@@ -85,6 +85,7 @@ var classvctr_1_1Span =
     [ "operator/=", "classvctr_1_1Span.html#a441226b45536b133601da22b47a9ccad", null ],
     [ "operator/=", "classvctr_1_1Span.html#a44993d0d98bdad4d42f7a8522d348574", null ],
     [ "operator=", "classvctr_1_1Span.html#a11b3449c68d0e928d9ea4de27409c240", null ],
+    [ "operator=", "classvctr_1_1Span.html#a52c63369ee4ca2e128893d6af3529ed2", null ],
     [ "operator=", "classvctr_1_1Span.html#ab04c1fbe9cf27db3ce7a57f1132f66a9", null ],
     [ "operator=", "classvctr_1_1Span.html#a49a70ab3c694b4223fbedd728f097ef5", null ],
     [ "operator[]", "classvctr_1_1Span.html#aa689a52afa0d76a308cf176083f731c6", null ],

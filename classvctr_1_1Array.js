@@ -90,6 +90,7 @@ var classvctr_1_1Array =
     [ "operator/=", "classvctr_1_1Array.html#a441226b45536b133601da22b47a9ccad", null ],
     [ "operator/=", "classvctr_1_1Array.html#a44993d0d98bdad4d42f7a8522d348574", null ],
     [ "operator=", "classvctr_1_1Array.html#a23a6c644fc5e650be8f608aee7ffbaaf", null ],
+    [ "operator=", "classvctr_1_1Array.html#a1b41cf28c9498c992e1cc94340321ae2", null ],
     [ "operator=", "classvctr_1_1Array.html#ac27be2a744655b57b283dca8b093b3a0", null ],
     [ "operator=", "classvctr_1_1Array.html#a6f4c6617d67dc77a490991425a8bb1b1", null ],
     [ "operator[]", "classvctr_1_1Array.html#aa689a52afa0d76a308cf176083f731c6", null ],

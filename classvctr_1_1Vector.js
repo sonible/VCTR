@@ -127,6 +127,7 @@ var classvctr_1_1Vector =
     [ "operator/=", "classvctr_1_1Vector.html#a441226b45536b133601da22b47a9ccad", null ],
     [ "operator/=", "classvctr_1_1Vector.html#a44993d0d98bdad4d42f7a8522d348574", null ],
     [ "operator=", "classvctr_1_1Vector.html#afd8abe2f31769ce529984b3d0867a1a4", null ],
+    [ "operator=", "classvctr_1_1Vector.html#aa8169eced49a206eaca61912ea21404b", null ],
     [ "operator=", "classvctr_1_1Vector.html#a605b7009f6f80c6f27f51e09d59d781e", null ],
     [ "operator=", "classvctr_1_1Vector.html#a06476fad2173c828c6d3f62c399d7f47", null ],
     [ "operator=", "classvctr_1_1Vector.html#a29956fc8d85255a759e46117b943ac8a", null ],

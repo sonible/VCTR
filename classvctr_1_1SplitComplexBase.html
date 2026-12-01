@@ -141,10 +141,11 @@ requires (! std::same_as&lt;Other, ContainerTypeParam&gt;) &amp;&amp; std::const
 <tr class="memitem:aa45708557e2e7c89899c0e47ff3885e9"><td class="memTemplItemLeft" align="right" valign="top">constexpr&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#aa45708557e2e7c89899c0e47ff3885e9">SplitComplexBase</a> (const <a class="el" href="classvctr_1_1SplitComplexBase.html">SplitComplexBase</a>&lt; Other &gt; &amp;other)</td></tr>
 <tr class="memdesc:aa45708557e2e7c89899c0e47ff3885e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a <a class="el" href="classvctr_1_1SplitComplexBase.html" title="A container for complex values that stores the real and imaginary parts in two separate,...">SplitComplexBase</a> by converting from another one, e.g.    <br /></td></tr>
 <tr class="separator:aa45708557e2e7c89899c0e47ff3885e9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6dabffd58fdd390d8282d3ceec9238e7"><td class="memTemplParams" colspan="2">template&lt;is::anyVctrWithComplexFloatValueType Interleaved&gt; </td></tr>
-<tr class="memitem:a6dabffd58fdd390d8282d3ceec9238e7"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a6dabffd58fdd390d8282d3ceec9238e7">SplitComplexBase</a> (const Interleaved &amp;interleaved)</td></tr>
-<tr class="memdesc:a6dabffd58fdd390d8282d3ceec9238e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a <a class="el" href="classvctr_1_1SplitComplexBase.html" title="A container for complex values that stores the real and imaginary parts in two separate,...">SplitComplexBase</a> by deinterleaving a container of std::complex values.  <br /></td></tr>
-<tr class="separator:a6dabffd58fdd390d8282d3ceec9238e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1a76a91dbc7893b4f20381d0f98a281a"><td class="memTemplParams" colspan="2">template&lt;is::anyVctrWithComplexFloatValueType Interleaved&gt; <br />
+requires (! is::view&lt;<a class="el" href="classvctr_1_1SplitComplexBase.html#ac12bec61783291ef0e1a6415e338a0b3">ContainerType</a>&gt;)</td></tr>
+<tr class="memitem:a1a76a91dbc7893b4f20381d0f98a281a"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a1a76a91dbc7893b4f20381d0f98a281a">SplitComplexBase</a> (const Interleaved &amp;interleaved)</td></tr>
+<tr class="memdesc:a1a76a91dbc7893b4f20381d0f98a281a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a <a class="el" href="classvctr_1_1SplitComplexBase.html" title="A container for complex values that stores the real and imaginary parts in two separate,...">SplitComplexBase</a> by deinterleaving a container of std::complex values.  <br /></td></tr>
+<tr class="separator:a1a76a91dbc7893b4f20381d0f98a281a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a03357555dc6f2b4039cf529d4894289a"><td class="memTemplParams" colspan="2">template&lt;is::expression RealExpression, is::expression ImagExpression&gt; </td></tr>
 <tr class="memitem:a03357555dc6f2b4039cf529d4894289a"><td class="memTemplItemLeft" align="right" valign="top">constexpr&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a03357555dc6f2b4039cf529d4894289a">SplitComplexBase</a> (<a class="el" href="structvctr_1_1SplitComplexExpression.html">SplitComplexExpression</a>&lt; RealExpression, ImagExpression &gt; &amp;&amp;expressions)</td></tr>
 <tr class="memdesc:a03357555dc6f2b4039cf529d4894289a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a split-complex container from a split-complex expression.  <br /></td></tr>
@@ -194,15 +195,43 @@ requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb
 <tr class="memitem:ae726489ff75dff0626552407f7d9f1d9"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#ae726489ff75dff0626552407f7d9f1d9">imag</a> ()</td></tr>
 <tr class="memdesc:ae726489ff75dff0626552407f7d9f1d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a view of the imaginary parts.  <br /></td></tr>
 <tr class="separator:ae726489ff75dff0626552407f7d9f1d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6e1104226a385fdbf03b64482ef8bf5b"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="classvctr_1_1SplitComplexBase.html#a1da15ca38b599b06ca7a170bc15b5a05">ComplexType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a6e1104226a385fdbf03b64482ef8bf5b">operator[]</a> (size_t i) const</td></tr>
-<tr class="memdesc:a6e1104226a385fdbf03b64482ef8bf5b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the complex value at index i.  <br /></td></tr>
-<tr class="separator:a6e1104226a385fdbf03b64482ef8bf5b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab9e0adf94c537a77cd874706668cfe47"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="classvctr_1_1SplitComplexBase.html#a1da15ca38b599b06ca7a170bc15b5a05">ComplexType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#ab9e0adf94c537a77cd874706668cfe47">get</a> (size_t i) const</td></tr>
+<tr class="memdesc:ab9e0adf94c537a77cd874706668cfe47"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a copy of the complex value at index i.  <br /></td></tr>
+<tr class="separator:ab9e0adf94c537a77cd874706668cfe47"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4006e1ef5ef9cf2702fb3ba2c2117238"><td class="memItemLeft" align="right" valign="top">constexpr void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a4006e1ef5ef9cf2702fb3ba2c2117238">set</a> (size_t i, <a class="el" href="classvctr_1_1SplitComplexBase.html#aaa8b03d9c8e204f6e46e6b6d1e020828">value_type</a> realValue, <a class="el" href="classvctr_1_1SplitComplexBase.html#aaa8b03d9c8e204f6e46e6b6d1e020828">value_type</a> imagValue)</td></tr>
 <tr class="memdesc:a4006e1ef5ef9cf2702fb3ba2c2117238"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the real and imaginary part at index i.  <br /></td></tr>
 <tr class="separator:a4006e1ef5ef9cf2702fb3ba2c2117238"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2b4fd66e620ba2de98cd5f840e28f24d"><td class="memItemLeft" align="right" valign="top">constexpr void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a2b4fd66e620ba2de98cd5f840e28f24d">set</a> (size_t i, <a class="el" href="classvctr_1_1SplitComplexBase.html#a1da15ca38b599b06ca7a170bc15b5a05">ComplexType</a> value)</td></tr>
 <tr class="memdesc:a2b4fd66e620ba2de98cd5f840e28f24d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the complex value at index i.  <br /></td></tr>
 <tr class="separator:a2b4fd66e620ba2de98cd5f840e28f24d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af1943310ec3df487416baead8a485a43"><td class="memTemplParams" colspan="2">template&lt;size_t startIdx&gt; </td></tr>
+<tr class="memitem:af1943310ec3df487416baead8a485a43"><td class="memTemplItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#af1943310ec3df487416baead8a485a43">subSpan</a> ()</td></tr>
+<tr class="memdesc:af1943310ec3df487416baead8a485a43"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a SplitComplexSpan that views the elements from startIdx to the end.  <br /></td></tr>
+<tr class="separator:af1943310ec3df487416baead8a485a43"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7c69a216ca4e48dad4aa10d044a9a127"><td class="memTemplParams" colspan="2">template&lt;size_t startIdx&gt; </td></tr>
+<tr class="memitem:a7c69a216ca4e48dad4aa10d044a9a127"><td class="memTemplItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a7c69a216ca4e48dad4aa10d044a9a127">subSpan</a> () const</td></tr>
+<tr class="memdesc:a7c69a216ca4e48dad4aa10d044a9a127"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a SplitComplexSpan that views the elements from startIdx to the end.  <br /></td></tr>
+<tr class="separator:a7c69a216ca4e48dad4aa10d044a9a127"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab929c13da580ad90f71bccbd5b3107f8"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#ab929c13da580ad90f71bccbd5b3107f8">subSpan</a> (size_t startIdx)</td></tr>
+<tr class="memdesc:ab929c13da580ad90f71bccbd5b3107f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a SplitComplexSpan that views the elements from startIdx to the end.  <br /></td></tr>
+<tr class="separator:ab929c13da580ad90f71bccbd5b3107f8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a852636a79346f72c50755ed9a121db8a"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a852636a79346f72c50755ed9a121db8a">subSpan</a> (size_t startIdx) const</td></tr>
+<tr class="memdesc:a852636a79346f72c50755ed9a121db8a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a SplitComplexSpan that views the elements from startIdx to the end.  <br /></td></tr>
+<tr class="separator:a852636a79346f72c50755ed9a121db8a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a42c85191dbe617e3b933d6b86a46ad8f"><td class="memTemplParams" colspan="2">template&lt;size_t startIdx, size_t numElements&gt; </td></tr>
+<tr class="memitem:a42c85191dbe617e3b933d6b86a46ad8f"><td class="memTemplItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a42c85191dbe617e3b933d6b86a46ad8f">subSpan</a> ()</td></tr>
+<tr class="memdesc:a42c85191dbe617e3b933d6b86a46ad8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a SplitComplexSpan that views numElements elements, starting at startIdx.  <br /></td></tr>
+<tr class="separator:a42c85191dbe617e3b933d6b86a46ad8f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a94922cce97e689d3330c72d29e23f769"><td class="memTemplParams" colspan="2">template&lt;size_t startIdx, size_t numElements&gt; </td></tr>
+<tr class="memitem:a94922cce97e689d3330c72d29e23f769"><td class="memTemplItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a94922cce97e689d3330c72d29e23f769">subSpan</a> () const</td></tr>
+<tr class="memdesc:a94922cce97e689d3330c72d29e23f769"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a SplitComplexSpan that views numElements elements, starting at startIdx.  <br /></td></tr>
+<tr class="separator:a94922cce97e689d3330c72d29e23f769"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abd43df1f05b7b3d7f116d05ec3fef61a"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#abd43df1f05b7b3d7f116d05ec3fef61a">subSpan</a> (size_t startIdx, size_t numElements)</td></tr>
+<tr class="memdesc:abd43df1f05b7b3d7f116d05ec3fef61a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a SplitComplexSpan that views numElements elements, starting at startIdx.  <br /></td></tr>
+<tr class="separator:abd43df1f05b7b3d7f116d05ec3fef61a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac63afede7093afa452b06edc87404834"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#ac63afede7093afa452b06edc87404834">subSpan</a> (size_t startIdx, size_t numElements) const</td></tr>
+<tr class="memdesc:ac63afede7093afa452b06edc87404834"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a SplitComplexSpan that views numElements elements, starting at startIdx.  <br /></td></tr>
+<tr class="separator:ac63afede7093afa452b06edc87404834"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae47195fd52e0610ec5bdb9a90e6dfd4b"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#ae47195fd52e0610ec5bdb9a90e6dfd4b">size</a> () const</td></tr>
 <tr class="memdesc:ae47195fd52e0610ec5bdb9a90e6dfd4b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of complex values.  <br /></td></tr>
 <tr class="separator:ae47195fd52e0610ec5bdb9a90e6dfd4b"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -277,7 +306,7 @@ class vctr::SplitComplexBase&lt; ContainerTypeParam &gt;</div><p>A container for
 <p>Interleaved std::complex containers convert to split-complex containers through the constructor and assignment operator. To convert a split-complex container or expression back into interleaved values, use <a class="el" href="group__Expressions.html#ga72bc177ce449e47d56cdd067aa6887ad" title="Returns an expression that converts a split-complex source into interleaved std::complex values.">vctr::realImagToComplex</a>.</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
-    <tr><td class="paramname">ContainerTypeParam</td><td>Any VCTR container holding a real floating point value_type, e.g. Vector&lt;float&gt;, Array&lt;float, n&gt; or Span&lt;float&gt;. A const qualifier on the container type is ignored, use a const value type to make the elements read-only. </td></tr>
+    <tr><td class="paramname">ContainerTypeParam</td><td>Any VCTR container holding a real floating point value_type, e.g. Vector&lt;float&gt;, Array&lt;float, n&gt;, Span&lt;float&gt; or Span&lt;float, n&gt;. A const qualifier on the container type is ignored, use a const value type to make the elements read-only. </td></tr>
   </table>
   </dd>
 </dl>
@@ -532,15 +561,16 @@ requires (! std::same_as&lt;Other, ContainerTypeParam&gt;) &amp;&amp; std::const
 
 </div>
 </div>
-<a id="a6dabffd58fdd390d8282d3ceec9238e7" name="a6dabffd58fdd390d8282d3ceec9238e7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6dabffd58fdd390d8282d3ceec9238e7">&#9670;&#160;</a></span>SplitComplexBase() <span class="overload">[6/9]</span></h2>
+<a id="a1a76a91dbc7893b4f20381d0f98a281a" name="a1a76a91dbc7893b4f20381d0f98a281a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1a76a91dbc7893b4f20381d0f98a281a">&#9670;&#160;</a></span>SplitComplexBase() <span class="overload">[6/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
 <div class="memtemplate">
-template&lt;is::anyVctrWithComplexFloatValueType Interleaved&gt; </div>
+template&lt;is::anyVctrWithComplexFloatValueType Interleaved&gt; <br />
+requires (! is::view&lt;<a class="el" href="classvctr_1_1SplitComplexBase.html#ac12bec61783291ef0e1a6415e338a0b3">ContainerType</a>&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -749,6 +779,37 @@ template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
 </div><div class="memdoc">
 
 <p>Sets all elements to the given complex value. </p>
+
+</div>
+</div>
+<a id="ab9e0adf94c537a77cd874706668cfe47" name="ab9e0adf94c537a77cd874706668cfe47"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab9e0adf94c537a77cd874706668cfe47">&#9670;&#160;</a></span>get()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr <a class="el" href="classvctr_1_1SplitComplexBase.html#a1da15ca38b599b06ca7a170bc15b5a05">ComplexType</a> <a class="el" href="classvctr_1_1SplitComplexBase.html">vctr::SplitComplexBase</a>&lt; ContainerTypeParam &gt;::get </td>
+          <td>(</td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>i</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns a copy of the complex value at index i. </p>
+<p>Use set to modify it. </p>
 
 </div>
 </div>
@@ -1408,36 +1469,6 @@ template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
 
 </div>
 </div>
-<a id="a6e1104226a385fdbf03b64482ef8bf5b" name="a6e1104226a385fdbf03b64482ef8bf5b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6e1104226a385fdbf03b64482ef8bf5b">&#9670;&#160;</a></span>operator[]()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">constexpr <a class="el" href="classvctr_1_1SplitComplexBase.html#a1da15ca38b599b06ca7a170bc15b5a05">ComplexType</a> <a class="el" href="classvctr_1_1SplitComplexBase.html">vctr::SplitComplexBase</a>&lt; ContainerTypeParam &gt;::operator[] </td>
-          <td>(</td>
-          <td class="paramtype">size_t&#160;</td>
-          <td class="paramname"><em>i</em></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Returns the complex value at index i. </p>
-
-</div>
-</div>
 <a id="a3d8ff161fe3b30656ae62f64f7ccc8b6" name="a3d8ff161fe3b30656ae62f64f7ccc8b6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3d8ff161fe3b30656ae62f64f7ccc8b6">&#9670;&#160;</a></span>real() <span class="overload">[1/2]</span></h2>
 
@@ -1641,6 +1672,278 @@ template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
 </div><div class="memdoc">
 
 <p>Returns the number of complex values. </p>
+
+</div>
+</div>
+<a id="af1943310ec3df487416baead8a485a43" name="af1943310ec3df487416baead8a485a43"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af1943310ec3df487416baead8a485a43">&#9670;&#160;</a></span>subSpan() <span class="overload">[1/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
+<div class="memtemplate">
+template&lt;size_t startIdx&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr auto <a class="el" href="classvctr_1_1SplitComplexBase.html">vctr::SplitComplexBase</a>&lt; ContainerTypeParam &gt;::subSpan </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns a SplitComplexSpan that views the elements from startIdx to the end. </p>
+<p>This overload with a compile time start index returns a SplitComplexSpan with a static extent in case this container also has a static extent. </p>
+
+</div>
+</div>
+<a id="a42c85191dbe617e3b933d6b86a46ad8f" name="a42c85191dbe617e3b933d6b86a46ad8f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a42c85191dbe617e3b933d6b86a46ad8f">&#9670;&#160;</a></span>subSpan() <span class="overload">[2/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
+<div class="memtemplate">
+template&lt;size_t startIdx, size_t numElements&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr auto <a class="el" href="classvctr_1_1SplitComplexBase.html">vctr::SplitComplexBase</a>&lt; ContainerTypeParam &gt;::subSpan </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns a SplitComplexSpan that views numElements elements, starting at startIdx. </p>
+<p>This overload with a compile time length always returns a SplitComplexSpan with a static extent. </p>
+
+</div>
+</div>
+<a id="a7c69a216ca4e48dad4aa10d044a9a127" name="a7c69a216ca4e48dad4aa10d044a9a127"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c69a216ca4e48dad4aa10d044a9a127">&#9670;&#160;</a></span>subSpan() <span class="overload">[3/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
+<div class="memtemplate">
+template&lt;size_t startIdx&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr auto <a class="el" href="classvctr_1_1SplitComplexBase.html">vctr::SplitComplexBase</a>&lt; ContainerTypeParam &gt;::subSpan </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns a SplitComplexSpan that views the elements from startIdx to the end. </p>
+<p>This overload with a compile time start index returns a SplitComplexSpan with a static extent in case this container also has a static extent. </p>
+
+</div>
+</div>
+<a id="a94922cce97e689d3330c72d29e23f769" name="a94922cce97e689d3330c72d29e23f769"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a94922cce97e689d3330c72d29e23f769">&#9670;&#160;</a></span>subSpan() <span class="overload">[4/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
+<div class="memtemplate">
+template&lt;size_t startIdx, size_t numElements&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr auto <a class="el" href="classvctr_1_1SplitComplexBase.html">vctr::SplitComplexBase</a>&lt; ContainerTypeParam &gt;::subSpan </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns a SplitComplexSpan that views numElements elements, starting at startIdx. </p>
+<p>This overload with a compile time length always returns a SplitComplexSpan with a static extent. </p>
+
+</div>
+</div>
+<a id="ab929c13da580ad90f71bccbd5b3107f8" name="ab929c13da580ad90f71bccbd5b3107f8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab929c13da580ad90f71bccbd5b3107f8">&#9670;&#160;</a></span>subSpan() <span class="overload">[5/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr auto <a class="el" href="classvctr_1_1SplitComplexBase.html">vctr::SplitComplexBase</a>&lt; ContainerTypeParam &gt;::subSpan </td>
+          <td>(</td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>startIdx</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns a SplitComplexSpan that views the elements from startIdx to the end. </p>
+<p>This overload with a runtime start index always returns a SplitComplexSpan with a dynamic extent. </p>
+
+</div>
+</div>
+<a id="a852636a79346f72c50755ed9a121db8a" name="a852636a79346f72c50755ed9a121db8a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a852636a79346f72c50755ed9a121db8a">&#9670;&#160;</a></span>subSpan() <span class="overload">[6/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr auto <a class="el" href="classvctr_1_1SplitComplexBase.html">vctr::SplitComplexBase</a>&lt; ContainerTypeParam &gt;::subSpan </td>
+          <td>(</td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>startIdx</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns a SplitComplexSpan that views the elements from startIdx to the end. </p>
+<p>This overload with a runtime start index always returns a SplitComplexSpan with a dynamic extent. </p>
+
+</div>
+</div>
+<a id="abd43df1f05b7b3d7f116d05ec3fef61a" name="abd43df1f05b7b3d7f116d05ec3fef61a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abd43df1f05b7b3d7f116d05ec3fef61a">&#9670;&#160;</a></span>subSpan() <span class="overload">[7/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr auto <a class="el" href="classvctr_1_1SplitComplexBase.html">vctr::SplitComplexBase</a>&lt; ContainerTypeParam &gt;::subSpan </td>
+          <td>(</td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>startIdx</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>numElements</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns a SplitComplexSpan that views numElements elements, starting at startIdx. </p>
+<p>This overload with a runtime length always returns a SplitComplexSpan with a dynamic extent. </p>
+
+</div>
+</div>
+<a id="ac63afede7093afa452b06edc87404834" name="ac63afede7093afa452b06edc87404834"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac63afede7093afa452b06edc87404834">&#9670;&#160;</a></span>subSpan() <span class="overload">[8/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr auto <a class="el" href="classvctr_1_1SplitComplexBase.html">vctr::SplitComplexBase</a>&lt; ContainerTypeParam &gt;::subSpan </td>
+          <td>(</td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>startIdx</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>numElements</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns a SplitComplexSpan that views numElements elements, starting at startIdx. </p>
+<p>This overload with a runtime length always returns a SplitComplexSpan with a dynamic extent. </p>
 
 </div>
 </div>
