@@ -62,17 +62,23 @@ public:
     //==============================================================================
     VCTR_FORWARD_PREPARE_SIMD_EVALUATION_BINARY_EXPRESSION_MEMBER_FUNCTIONS (srcBase, srcExp)
 
-    // Apple specific SIMD Implementation
-    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
-    requires is::suitableForAccelerateSSEOp<value_type, SrcAType, SrcBType>
+    // SIMD Implementation, based on vendor vector math libraries (Apple vForce, MSVC SVML)
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && hasSVML && has::getAVX<SrcAType> && has::getAVX<SrcBType> && Expression::allElementTypesSame && is::realFloatNumber<value_type>
     {
-        return { vpowf (srcBase.getSSE (i).value, srcExp.getSSE (i).value) };
+        return Expression::AVX::pow (srcBase.getAVX (i), srcExp.getAVX (i));
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires is::suitableForVfpOrSvmlSSERegisterFunction<value_type> && has::getSSE<SrcAType> && has::getSSE<SrcBType> && Expression::allElementTypesSame
+    {
+        return Expression::SSE::pow (srcBase.getSSE (i), srcExp.getSSE (i));
     }
 
     NeonRegister<value_type> getNeon (size_t i) const
-    requires is::suitableForAccelerateNeonOp<value_type, SrcAType, SrcBType>
+    requires is::suitableForAccelerateNeonOp<value_type, SrcAType, SrcBType> && Expression::allElementTypesSame
     {
-        return { vpowf (srcBase.getNeon (i).value, srcExp.getNeon (i).value) };
+        return Expression::Neon::pow (srcBase.getNeon (i), srcExp.getNeon (i));
     }
 };
 
@@ -103,6 +109,50 @@ public:
         Expression::IPP::pow (base.evalNextVectorOpInExpressionChain (dst), exp, dst, sizeToInt (size()));
         return dst;
     }
+
+    //==============================================================================
+    // SIMD Implementation, based on vendor vector math libraries (Apple vForce, MSVC SVML)
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") void prepareAVXEvaluation() const
+    requires has::prepareAVXEvaluation<SrcType>
+    {
+        base.prepareAVXEvaluation();
+        expSIMD.avx = Expression::AVX::broadcast (exp);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && hasSVML && has::getAVX<SrcType> && Expression::allElementTypesSame && is::realFloatNumber<value_type>
+    {
+        return Expression::AVX::pow (base.getAVX (i), expSIMD.avx);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void prepareSSEEvaluation() const
+    requires has::prepareSSEEvaluation<SrcType>
+    {
+        base.prepareSSEEvaluation();
+        expSIMD.sse = Expression::SSE::broadcast (exp);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires is::suitableForVfpOrSvmlSSERegisterFunction<value_type> && has::getSSE<SrcType> && Expression::allElementTypesSame
+    {
+        return Expression::SSE::pow (base.getSSE (i), expSIMD.sse);
+    }
+
+    void prepareNeonEvaluation() const
+    requires has::prepareNeonEvaluation<SrcType>
+    {
+        base.prepareNeonEvaluation();
+        expSIMD.neon = Expression::Neon::broadcast (exp);
+    }
+
+    NeonRegister<value_type> getNeon (size_t i) const
+    requires is::suitableForAccelerateNeonOp<value_type, SrcType> && Expression::allElementTypesSame
+    {
+        return Expression::Neon::pow (base.getNeon (i), expSIMD.neon);
+    }
+
+private:
+    mutable SIMDRegisterUnion<Expression> expSIMD {};
 };
 
 template <size_t extent, class SrcType>
@@ -125,6 +175,50 @@ public:
 
         return value_type (std::pow (base, exp[i]));
     }
+
+    //==============================================================================
+    // SIMD Implementation, based on vendor vector math libraries (Apple vForce, MSVC SVML)
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") void prepareAVXEvaluation() const
+    requires has::prepareAVXEvaluation<SrcType>
+    {
+        exp.prepareAVXEvaluation();
+        baseSIMD.avx = Expression::AVX::broadcast (base);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && hasSVML && has::getAVX<SrcType> && Expression::allElementTypesSame && is::realFloatNumber<value_type>
+    {
+        return Expression::AVX::pow (baseSIMD.avx, exp.getAVX (i));
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void prepareSSEEvaluation() const
+    requires has::prepareSSEEvaluation<SrcType>
+    {
+        exp.prepareSSEEvaluation();
+        baseSIMD.sse = Expression::SSE::broadcast (base);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires is::suitableForVfpOrSvmlSSERegisterFunction<value_type> && has::getSSE<SrcType> && Expression::allElementTypesSame
+    {
+        return Expression::SSE::pow (baseSIMD.sse, exp.getSSE (i));
+    }
+
+    void prepareNeonEvaluation() const
+    requires has::prepareNeonEvaluation<SrcType>
+    {
+        exp.prepareNeonEvaluation();
+        baseSIMD.neon = Expression::Neon::broadcast (base);
+    }
+
+    NeonRegister<value_type> getNeon (size_t i) const
+    requires is::suitableForAccelerateNeonOp<value_type, SrcType> && Expression::allElementTypesSame
+    {
+        return Expression::Neon::pow (baseSIMD.neon, exp.getNeon (i));
+    }
+
+private:
+    mutable SIMDRegisterUnion<Expression> baseSIMD {};
 };
 
 template <size_t extent, class SrcType, is::constant ConstantType>
@@ -156,6 +250,50 @@ public:
         Expression::IPP::pow (src.evalNextVectorOpInExpressionChain (dst), exp, dst, sizeToInt (size()));
         return dst;
     }
+
+    //==============================================================================
+    // SIMD Implementation, based on vendor vector math libraries (Apple vForce, MSVC SVML)
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") void prepareAVXEvaluation() const
+    requires has::prepareAVXEvaluation<SrcType>
+    {
+        src.prepareAVXEvaluation();
+        expSIMD.avx = Expression::AVX::broadcast (exp);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && hasSVML && has::getAVX<SrcType> && Expression::allElementTypesSame && is::realFloatNumber<value_type>
+    {
+        return Expression::AVX::pow (src.getAVX (i), expSIMD.avx);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void prepareSSEEvaluation() const
+    requires has::prepareSSEEvaluation<SrcType>
+    {
+        src.prepareSSEEvaluation();
+        expSIMD.sse = Expression::SSE::broadcast (exp);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires is::suitableForVfpOrSvmlSSERegisterFunction<value_type> && has::getSSE<SrcType> && Expression::allElementTypesSame
+    {
+        return Expression::SSE::pow (src.getSSE (i), expSIMD.sse);
+    }
+
+    void prepareNeonEvaluation() const
+    requires has::prepareNeonEvaluation<SrcType>
+    {
+        src.prepareNeonEvaluation();
+        expSIMD.neon = Expression::Neon::broadcast (exp);
+    }
+
+    NeonRegister<value_type> getNeon (size_t i) const
+    requires is::suitableForAccelerateNeonOp<value_type, SrcType> && Expression::allElementTypesSame
+    {
+        return Expression::Neon::pow (src.getNeon (i), expSIMD.neon);
+    }
+
+private:
+    mutable SIMDRegisterUnion<Expression> expSIMD {};
 };
 
 template <size_t extent, class SrcType, is::constant ConstantType>
@@ -198,6 +336,50 @@ public:
 
         return dst;
     }
+
+    //==============================================================================
+    // SIMD Implementation, based on vendor vector math libraries (Apple vForce, MSVC SVML)
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") void prepareAVXEvaluation() const
+    requires has::prepareAVXEvaluation<SrcType>
+    {
+        src.prepareAVXEvaluation();
+        baseSIMD.avx = Expression::AVX::broadcast (base);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && hasSVML && has::getAVX<SrcType> && Expression::allElementTypesSame && is::realFloatNumber<value_type>
+    {
+        return Expression::AVX::pow (baseSIMD.avx, src.getAVX (i));
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void prepareSSEEvaluation() const
+    requires has::prepareSSEEvaluation<SrcType>
+    {
+        src.prepareSSEEvaluation();
+        baseSIMD.sse = Expression::SSE::broadcast (base);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires is::suitableForVfpOrSvmlSSERegisterFunction<value_type> && has::getSSE<SrcType> && Expression::allElementTypesSame
+    {
+        return Expression::SSE::pow (baseSIMD.sse, src.getSSE (i));
+    }
+
+    void prepareNeonEvaluation() const
+    requires has::prepareNeonEvaluation<SrcType>
+    {
+        src.prepareNeonEvaluation();
+        baseSIMD.neon = Expression::Neon::broadcast (base);
+    }
+
+    NeonRegister<value_type> getNeon (size_t i) const
+    requires is::suitableForAccelerateNeonOp<value_type, SrcType> && Expression::allElementTypesSame
+    {
+        return Expression::Neon::pow (baseSIMD.neon, src.getNeon (i));
+    }
+
+private:
+    mutable SIMDRegisterUnion<Expression> baseSIMD {};
 };
 
 } // namespace vctr::expressions
