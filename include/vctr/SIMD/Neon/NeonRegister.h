@@ -50,6 +50,12 @@ template <> struct NeonCompare<CompareOp::equal, float>           { static auto 
 template <> struct NeonCompare<CompareOp::equal, double>          { static auto cmp (float64x2_t a, float64x2_t b) { return vceqq_f64 (a, b); } };
 template <> struct NeonCompare<CompareOp::notEqual, float>        { static auto cmp (float32x4_t a, float32x4_t b) { return vmvnq_u32 (vceqq_f32 (a, b)); } };
 template <> struct NeonCompare<CompareOp::notEqual, double>       { static auto cmp (float64x2_t a, float64x2_t b) { return vreinterpretq_u64_u32 (vmvnq_u32 (vreinterpretq_u32_u64 (vceqq_f64 (a, b)))); } };
+template <> struct NeonCompare<CompareOp::less, int32_t>           { static auto cmp (int32x4_t a, int32x4_t b) { return vcltq_s32 (a, b); } };
+template <> struct NeonCompare<CompareOp::lessOrEqual, int32_t>    { static auto cmp (int32x4_t a, int32x4_t b) { return vcleq_s32 (a, b); } };
+template <> struct NeonCompare<CompareOp::greater, int32_t>        { static auto cmp (int32x4_t a, int32x4_t b) { return vcgtq_s32 (a, b); } };
+template <> struct NeonCompare<CompareOp::greaterOrEqual, int32_t> { static auto cmp (int32x4_t a, int32x4_t b) { return vcgeq_s32 (a, b); } };
+template <> struct NeonCompare<CompareOp::equal, int32_t>          { static auto cmp (int32x4_t a, int32x4_t b) { return vceqq_s32 (a, b); } };
+template <> struct NeonCompare<CompareOp::notEqual, int32_t>       { static auto cmp (int32x4_t a, int32x4_t b) { return vmvnq_u32 (vceqq_s32 (a, b)); } };
 // clang-format on
 }
 
@@ -94,6 +100,9 @@ struct NeonRegister<float>
     static NeonRegister sub (NeonRegister a, NeonRegister b) { return { vsubq_f32 (a.value, b.value) }; }
     static NeonRegister max (NeonRegister a, NeonRegister b) { return { vmaxq_f32 (a.value, b.value) }; }
     static NeonRegister min (NeonRegister a, NeonRegister b) { return { vminq_f32 (a.value, b.value) }; }
+    static NeonRegister sqrt (NeonRegister x)                { return { vsqrtq_f32 (x.value) }; }
+    /** Returns a register with the magnitudes of mag and the signs of sgn, like std::copysign. */
+    static NeonRegister copysign (NeonRegister mag, NeonRegister sgn) { return { vbslq_f32 (vreinterpretq_u32_f32 (vdupq_n_f32 (float (-0.0))), sgn.value, mag.value) }; }
     static NeonRegister fma (NeonRegister a, NeonRegister b, NeonRegister c) { return { vfmaq_f32 (c.value, a.value, b.value) }; }
     static NeonRegister fms (NeonRegister a, NeonRegister b, NeonRegister c) { return { vfmsq_f32 (c.value, a.value, b.value) }; }
 
@@ -116,6 +125,9 @@ struct NeonRegister<float>
     static NeonRegister tanh  (NeonRegister x) { return { vtanhf (x.value) }; }
     static NeonRegister asinh (NeonRegister x) { return { vasinhf (x.value) }; }
     static NeonRegister acosh (NeonRegister x) { return { vacoshf (x.value) }; }
+    static NeonRegister asin  (NeonRegister x) { return { vasinf (x.value) }; }
+    static NeonRegister acos  (NeonRegister x) { return { vacosf (x.value) }; }
+    static NeonRegister atan  (NeonRegister x) { return { vatanf (x.value) }; }
     static NeonRegister atanh (NeonRegister x) { return { vatanhf (x.value) }; }
     static NeonRegister pow   (NeonRegister x, NeonRegister y) { return { vpowf (x.value, y.value) }; }
     static NeonRegister pow   (NeonRegister x, NeonRegister<int32_t> y);
@@ -169,6 +181,9 @@ struct NeonRegister<double>
     static NeonRegister sub (NeonRegister a, NeonRegister b) { return { vsubq_f64 (a.value, b.value) }; }
     static NeonRegister max (NeonRegister a, NeonRegister b) { return { vmaxq_f64 (a.value, b.value) }; }
     static NeonRegister min (NeonRegister a, NeonRegister b) { return { vminq_f64 (a.value, b.value) }; }
+    static NeonRegister sqrt (NeonRegister x)                { return { vsqrtq_f64 (x.value) }; }
+    /** Returns a register with the magnitudes of mag and the signs of sgn, like std::copysign. */
+    static NeonRegister copysign (NeonRegister mag, NeonRegister sgn) { return { vbslq_f64 (vreinterpretq_u64_f64 (vdupq_n_f64 (double (-0.0))), sgn.value, mag.value) }; }
     static NeonRegister fma (NeonRegister a, NeonRegister b, NeonRegister c) { return { vfmaq_f64 (c.value, a.value, b.value) }; }
     static NeonRegister fms (NeonRegister a, NeonRegister b, NeonRegister c) { return { vfmsq_f64 (c.value, a.value, b.value) }; }
 
@@ -201,6 +216,12 @@ struct NeonRegister<int32_t>
     // Bit Operations
     static NeonRegister bitwiseAnd (NeonRegister a, NeonRegister b) { return { vandq_s32 (a.value, b.value) }; }
     static NeonRegister bitwiseOr  (NeonRegister a, NeonRegister b) { return { vorrq_s32 (a.value, b.value) }; }
+    static NeonRegister bitwiseBlend (NeonRegister a, NeonRegister b, NeonRegister mask) { return { vbslq_s32 (vreinterpretq_u32_s32 (mask.value), b.value, a.value) }; }
+
+    //==============================================================================
+    // Generate Compare Masks
+    template <CompareOp op>
+    static NeonRegister compare (NeonRegister a, NeonRegister b) { return { vreinterpretq_s32_u32 (detail::NeonCompare<op, int32_t>::cmp (a.value, b.value)) }; }
 
     //==============================================================================
     // Math
