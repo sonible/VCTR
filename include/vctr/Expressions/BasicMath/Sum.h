@@ -57,7 +57,7 @@ public:
 
     //==============================================================================
     VCTR_FORCEDINLINE value_type reduceVectorOp() const
-    requires is::suitableForAccelerateRealFloatVectorReductionOp<SrcType, value_type, detail::dontPreferIfIppAndAccelerateAreAvailable>
+    requires is::suitableForAccelerateRealOrComplexFloatVectorReductionOp<SrcType, value_type, detail::dontPreferIfIppAndAccelerateAreAvailable>
     {
         return Expression::Accelerate::sum (src.data(), size());
     };
