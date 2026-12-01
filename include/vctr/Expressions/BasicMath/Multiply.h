@@ -156,6 +156,21 @@ public:
     {
         return Expression::SSE::mul (singleSIMD.sse, src.getSSE (i));
     }
+
+    // Neon Implementation
+    void prepareNeonEvaluation() const
+    requires has::prepareNeonEvaluation<SrcType>
+    {
+        src.prepareNeonEvaluation();
+        singleSIMD.neon = Expression::Neon::broadcast (single);
+    }
+
+    NeonRegister<value_type> getNeon (size_t i) const
+    requires (archARM && has::getNeon<SrcType> && Expression::allElementTypesSame && (Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32))
+    {
+        return Expression::Neon::mul (singleSIMD.neon, src.getNeon (i));
+    }
+
 private:
     mutable SIMDRegisterUnion<Expression> singleSIMD {};
 };
