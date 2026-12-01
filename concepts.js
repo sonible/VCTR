@@ -114,6 +114,7 @@ var concepts =
         [ "constantWithType", "conceptvctr_1_1is_1_1constantWithType.html", null ],
         [ "range", "conceptvctr_1_1is_1_1range.html", null ],
         [ "rangeWithValueType", "conceptvctr_1_1is_1_1rangeWithValueType.html", null ],
+        [ "anyOf", "conceptvctr_1_1is_1_1anyOf.html", null ],
         [ "number", "conceptvctr_1_1is_1_1number.html", null ],
         [ "intNumber", "conceptvctr_1_1is_1_1intNumber.html", null ],
         [ "int32Number", "conceptvctr_1_1is_1_1int32Number.html", null ],
@@ -125,6 +126,7 @@ var concepts =
         [ "realFloatNumber", "conceptvctr_1_1is_1_1realFloatNumber.html", null ],
         [ "complexFloatNumber", "conceptvctr_1_1is_1_1complexFloatNumber.html", null ],
         [ "realOrComplexFloatNumber", "conceptvctr_1_1is_1_1realOrComplexFloatNumber.html", null ],
+        [ "simdRegisterNumber", "conceptvctr_1_1is_1_1simdRegisterNumber.html", null ],
         [ "stdRatio", "conceptvctr_1_1is_1_1stdRatio.html", null ],
         [ "disabledConstant", "conceptvctr_1_1is_1_1disabledConstant.html", null ],
         [ "powerOfTwoInt", "conceptvctr_1_1is_1_1powerOfTwoInt.html", null ]
