@@ -73,6 +73,9 @@ struct AVXRegister<float>
     VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister div (AVXRegister a, AVXRegister b) { return { _mm256_div_ps (a.value, b.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister max (AVXRegister a, AVXRegister b) { return { _mm256_max_ps (a.value, b.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister min (AVXRegister a, AVXRegister b) { return { _mm256_min_ps (a.value, b.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister sqrt (AVXRegister x)             { return { _mm256_sqrt_ps (x.value) }; }
+    /** Returns a register with the magnitudes of mag and the signs of sgn, like std::copysign. */
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister copysign (AVXRegister mag, AVXRegister sgn) { const auto signMask = _mm256_set1_ps (float (-0.0)); return { _mm256_or_ps (_mm256_andnot_ps (signMask, mag.value), _mm256_and_ps (signMask, sgn.value)) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister fma (AVXRegister a, AVXRegister b, AVXRegister c) { return { _mm256_fmadd_ps (a.value, b.value, c.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister fms (AVXRegister a, AVXRegister b, AVXRegister c) { return { _mm256_fnmadd_ps (a.value, b.value, c.value) }; }
 
@@ -93,6 +96,9 @@ struct AVXRegister<float>
     VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister tanh  (AVXRegister x) { return {_mm256_tanh_ps (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister asinh (AVXRegister x) { return {_mm256_asinh_ps (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister acosh (AVXRegister x) { return {_mm256_acosh_ps (x.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister asin  (AVXRegister x) { return {_mm256_asin_ps (x.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister acos  (AVXRegister x) { return {_mm256_acos_ps (x.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister atan  (AVXRegister x) { return {_mm256_atan_ps (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister atanh (AVXRegister x) { return {_mm256_atanh_ps (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister pow   (AVXRegister x, AVXRegister y) { return {_mm256_pow_ps (x.value, y.value) }; }
 #endif
@@ -147,6 +153,9 @@ struct AVXRegister<double>
     VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister div (AVXRegister a, AVXRegister b) { return { _mm256_div_pd (a.value, b.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister max (AVXRegister a, AVXRegister b) { return { _mm256_max_pd (a.value, b.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister min (AVXRegister a, AVXRegister b) { return { _mm256_min_pd (a.value, b.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister sqrt (AVXRegister x)             { return { _mm256_sqrt_pd (x.value) }; }
+    /** Returns a register with the magnitudes of mag and the signs of sgn, like std::copysign. */
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister copysign (AVXRegister mag, AVXRegister sgn) { const auto signMask = _mm256_set1_pd (double (-0.0)); return { _mm256_or_pd (_mm256_andnot_pd (signMask, mag.value), _mm256_and_pd (signMask, sgn.value)) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister fma (AVXRegister a, AVXRegister b, AVXRegister c) { return { _mm256_fmadd_pd (a.value, b.value, c.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister fms (AVXRegister a, AVXRegister b, AVXRegister c) { return { _mm256_fnmadd_pd (a.value, b.value, c.value) }; }
     
@@ -167,6 +176,9 @@ struct AVXRegister<double>
     VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister tanh  (AVXRegister x) { return {_mm256_tanh_pd (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister asinh (AVXRegister x) { return {_mm256_asinh_pd (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister acosh (AVXRegister x) { return {_mm256_acosh_pd (x.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister asin  (AVXRegister x) { return {_mm256_asin_pd (x.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister acos  (AVXRegister x) { return {_mm256_acos_pd (x.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister atan  (AVXRegister x) { return {_mm256_atan_pd (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister atanh (AVXRegister x) { return {_mm256_atanh_pd (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("fma") static AVXRegister pow   (AVXRegister x, AVXRegister y) { return {_mm256_pow_pd (x.value, y.value) }; }
 #endif
@@ -206,6 +218,31 @@ struct AVXRegister<int32_t>
     // These are non AVX2 variants that might be used in functions that are not targeted AVX2 at the expense of slightly worse performance
     VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister bitwiseAndLegacy (AVXRegister a, AVXRegister b) { return { _mm256_castps_si256 (_mm256_and_ps (_mm256_castsi256_ps (a.value), _mm256_castsi256_ps (b.value))) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister bitwiseOrLegacy (AVXRegister a, AVXRegister b) { return { _mm256_castps_si256 (_mm256_or_ps (_mm256_castsi256_ps (a.value), _mm256_castsi256_ps (b.value))) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx2") static AVXRegister bitwiseBlend (AVXRegister a, AVXRegister b, AVXRegister mask) { return { _mm256_blendv_epi8 (a.value, b.value, mask.value) }; }
+
+    //==============================================================================
+    // Generate Compare Masks
+    // clang-format on
+    template <CompareOp op>
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx2") static AVXRegister compare (AVXRegister a, AVXRegister b)
+    {
+        // AVX2 only offers greater and equal comparisons for integers, the others are derived from them
+        const auto allBitsSet = _mm256_set1_epi32 (-1);
+
+        if constexpr (op == CompareOp::less)
+            return { _mm256_cmpgt_epi32 (b.value, a.value) };
+        else if constexpr (op == CompareOp::lessOrEqual)
+            return { _mm256_xor_si256 (_mm256_cmpgt_epi32 (a.value, b.value), allBitsSet) };
+        else if constexpr (op == CompareOp::greater)
+            return { _mm256_cmpgt_epi32 (a.value, b.value) };
+        else if constexpr (op == CompareOp::greaterOrEqual)
+            return { _mm256_xor_si256 (_mm256_cmpgt_epi32 (b.value, a.value), allBitsSet) };
+        else if constexpr (op == CompareOp::equal)
+            return { _mm256_cmpeq_epi32 (a.value, b.value) };
+        else
+            return { _mm256_xor_si256 (_mm256_cmpeq_epi32 (a.value, b.value), allBitsSet) };
+    }
+    // clang-format off
 
 
     //==============================================================================
@@ -215,6 +252,7 @@ struct AVXRegister<int32_t>
     VCTR_FORCEDINLINE VCTR_TARGET ("avx2") static AVXRegister sub (AVXRegister a, AVXRegister b) { return { _mm256_sub_epi32 (a.value, b.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("avx2") static AVXRegister max (AVXRegister a, AVXRegister b) { return { _mm256_max_epi32 (a.value, b.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("avx2") static AVXRegister min (AVXRegister a, AVXRegister b) { return { _mm256_min_epi32 (a.value, b.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx2") static AVXRegister mul (AVXRegister a, AVXRegister b) { return { _mm256_mullo_epi32 (a.value, b.value) }; }
 
     //==============================================================================
     // Type conversion
@@ -253,6 +291,7 @@ struct AVXRegister<uint32_t>
     VCTR_FORCEDINLINE VCTR_TARGET ("avx2") static AVXRegister sub (AVXRegister a, AVXRegister b) { return { _mm256_sub_epi32 (a.value, b.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("avx2") static AVXRegister max (AVXRegister a, AVXRegister b) { return { _mm256_max_epu32 (a.value, b.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("avx2") static AVXRegister min (AVXRegister a, AVXRegister b) { return { _mm256_min_epu32 (a.value, b.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx2") static AVXRegister mul (AVXRegister a, AVXRegister b) { return { _mm256_mullo_epi32 (a.value, b.value) }; }
     // clang-format on
 };
 

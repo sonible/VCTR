@@ -52,9 +52,33 @@ struct SSERegister<float>
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void storeAligned   (float* d) const { _mm_store_ps (d, value); }
 
     //==============================================================================
+    // Generate Compare Masks
+    // clang-format on
+    template <CompareOp op>
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister compare (SSERegister a, SSERegister b)
+    {
+        // The predicate based _mm_cmp_ps requires AVX, so we dispatch to the dedicated SSE compare functions
+        if constexpr (op == CompareOp::less)
+            return { _mm_cmplt_ps (a.value, b.value) };
+        else if constexpr (op == CompareOp::lessOrEqual)
+            return { _mm_cmple_ps (a.value, b.value) };
+        else if constexpr (op == CompareOp::greater)
+            return { _mm_cmpgt_ps (a.value, b.value) };
+        else if constexpr (op == CompareOp::greaterOrEqual)
+            return { _mm_cmpge_ps (a.value, b.value) };
+        else if constexpr (op == CompareOp::equal)
+            return { _mm_cmpeq_ps (a.value, b.value) };
+        else
+            return { _mm_cmpneq_ps (a.value, b.value) };
+    }
+    // clang-format off
+
+    //==============================================================================
     // Bit Operations
     /** Evaluates a & (! b) - so b is negated. */
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister bitwiseAndNot (SSERegister a, SSERegister b) { return { _mm_andnot_ps (b.value, a.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister bitwiseAnd    (SSERegister a, SSERegister b) { return { _mm_and_ps (a.value, b.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister bitwiseBlend  (SSERegister a, SSERegister b, SSERegister mask) { return { _mm_blendv_ps (a.value, b.value, mask.value) }; }
 
     //==============================================================================
     // Math
@@ -66,6 +90,9 @@ struct SSERegister<float>
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister sub (SSERegister a, SSERegister b) { return { _mm_sub_ps (a.value, b.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister max (SSERegister a, SSERegister b) { return { _mm_max_ps (a.value, b.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister min (SSERegister a, SSERegister b) { return { _mm_min_ps (a.value, b.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister sqrt (SSERegister x)             { return { _mm_sqrt_ps (x.value) }; }
+    /** Returns a register with the magnitudes of mag and the signs of sgn, like std::copysign. */
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister copysign (SSERegister mag, SSERegister sgn) { const auto signMask = _mm_set1_ps (float (-0.0)); return { _mm_or_ps (_mm_andnot_ps (signMask, mag.value), _mm_and_ps (signMask, sgn.value)) }; }
     
 #if VCTR_APPLE
     // The Apple Accelerate vfp function collection contains some optimised math functions that can be directly called
@@ -86,6 +113,9 @@ struct SSERegister<float>
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister tanh  (SSERegister x) { return { vtanhf (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister asinh (SSERegister x) { return { vasinhf (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister acosh (SSERegister x) { return { vacoshf (x.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister asin  (SSERegister x) { return { vasinf (x.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister acos  (SSERegister x) { return { vacosf (x.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister atan  (SSERegister x) { return { vatanf (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister atanh (SSERegister x) { return { vatanhf (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister pow   (SSERegister x, SSERegister y) { return { vpowf (x.value, y.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister pow   (SSERegister x, SSERegister<int32_t> y);
@@ -106,6 +136,9 @@ struct SSERegister<float>
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister tanh  (SSERegister x) { return { _mm_tanh_ps (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister asinh (SSERegister x) { return { _mm_asinh_ps (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister acosh (SSERegister x) { return { _mm_acosh_ps (x.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister asin  (SSERegister x) { return { _mm_asin_ps (x.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister acos  (SSERegister x) { return { _mm_acos_ps (x.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister atan  (SSERegister x) { return { _mm_atan_ps (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister atanh (SSERegister x) { return { _mm_atanh_ps (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister pow   (SSERegister x, SSERegister y) { return { _mm_pow_ps (x.value, y.value) }; }
 #endif
@@ -138,9 +171,33 @@ struct SSERegister<double>
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void storeAligned   (double* d) const { _mm_store_pd (d, value); }
 
     //==============================================================================
+    // Generate Compare Masks
+    // clang-format on
+    template <CompareOp op>
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister compare (SSERegister a, SSERegister b)
+    {
+        // The predicate based _mm_cmp_pd requires AVX, so we dispatch to the dedicated SSE compare functions
+        if constexpr (op == CompareOp::less)
+            return { _mm_cmplt_pd (a.value, b.value) };
+        else if constexpr (op == CompareOp::lessOrEqual)
+            return { _mm_cmple_pd (a.value, b.value) };
+        else if constexpr (op == CompareOp::greater)
+            return { _mm_cmpgt_pd (a.value, b.value) };
+        else if constexpr (op == CompareOp::greaterOrEqual)
+            return { _mm_cmpge_pd (a.value, b.value) };
+        else if constexpr (op == CompareOp::equal)
+            return { _mm_cmpeq_pd (a.value, b.value) };
+        else
+            return { _mm_cmpneq_pd (a.value, b.value) };
+    }
+    // clang-format off
+
+    //==============================================================================
     // Bit Operations
     /** Evaluates a & (! b) - so b is negated. */
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister bitwiseAndNot (SSERegister a, SSERegister b) { return { _mm_andnot_pd (b.value, a.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister bitwiseAnd    (SSERegister a, SSERegister b) { return { _mm_and_pd (a.value, b.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister bitwiseBlend  (SSERegister a, SSERegister b, SSERegister mask) { return { _mm_blendv_pd (a.value, b.value, mask.value) }; }
 
     //==============================================================================
     // Math
@@ -152,6 +209,9 @@ struct SSERegister<double>
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister sub (SSERegister a, SSERegister b) { return { _mm_sub_pd (a.value, b.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister max (SSERegister a, SSERegister b) { return { _mm_max_pd (a.value, b.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister min (SSERegister a, SSERegister b) { return { _mm_min_pd (a.value, b.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister sqrt (SSERegister x)             { return { _mm_sqrt_pd (x.value) }; }
+    /** Returns a register with the magnitudes of mag and the signs of sgn, like std::copysign. */
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister copysign (SSERegister mag, SSERegister sgn) { const auto signMask = _mm_set1_pd (double (-0.0)); return { _mm_or_pd (_mm_andnot_pd (signMask, mag.value), _mm_and_pd (signMask, sgn.value)) }; }
 
 #if VCTR_HAS_SVML
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister exp   (SSERegister x) { return { _mm_exp_pd (x.value) }; }
@@ -170,6 +230,9 @@ struct SSERegister<double>
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister tanh  (SSERegister x) { return { _mm_tanh_pd (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister asinh (SSERegister x) { return { _mm_asinh_pd (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister acosh (SSERegister x) { return { _mm_acosh_pd (x.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister asin  (SSERegister x) { return { _mm_asin_pd (x.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister acos  (SSERegister x) { return { _mm_acos_pd (x.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister atan  (SSERegister x) { return { _mm_atan_pd (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister atanh (SSERegister x) { return { _mm_atanh_pd (x.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister pow   (SSERegister x, SSERegister y) { return { _mm_pow_pd (x.value, y.value) }; }
 #endif
@@ -205,6 +268,31 @@ struct SSERegister<int32_t>
     // Bit Operations
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister bitwiseAnd (SSERegister a, SSERegister b) { return { _mm_castps_si128 (_mm_and_ps (_mm_castsi128_ps (a.value), _mm_castsi128_ps (b.value))) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister bitwiseOr (SSERegister a, SSERegister b) { return { _mm_castps_si128 (_mm_or_ps (_mm_castsi128_ps (a.value), _mm_castsi128_ps (b.value))) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister bitwiseBlend (SSERegister a, SSERegister b, SSERegister mask) { return { _mm_blendv_epi8 (a.value, b.value, mask.value) }; }
+
+    //==============================================================================
+    // Generate Compare Masks
+    // clang-format on
+    template <CompareOp op>
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister compare (SSERegister a, SSERegister b)
+    {
+        // SSE only offers less, greater and equal comparisons for integers, the others are derived from them
+        const auto allBitsSet = _mm_set1_epi32 (-1);
+
+        if constexpr (op == CompareOp::less)
+            return { _mm_cmplt_epi32 (a.value, b.value) };
+        else if constexpr (op == CompareOp::lessOrEqual)
+            return { _mm_xor_si128 (_mm_cmpgt_epi32 (a.value, b.value), allBitsSet) };
+        else if constexpr (op == CompareOp::greater)
+            return { _mm_cmpgt_epi32 (a.value, b.value) };
+        else if constexpr (op == CompareOp::greaterOrEqual)
+            return { _mm_xor_si128 (_mm_cmplt_epi32 (a.value, b.value), allBitsSet) };
+        else if constexpr (op == CompareOp::equal)
+            return { _mm_cmpeq_epi32 (a.value, b.value) };
+        else
+            return { _mm_xor_si128 (_mm_cmpeq_epi32 (a.value, b.value), allBitsSet) };
+    }
+    // clang-format off
 
     //==============================================================================
     // Math
@@ -213,6 +301,7 @@ struct SSERegister<int32_t>
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister sub (SSERegister a, SSERegister b) { return { _mm_sub_epi32 (a.value, b.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister max (SSERegister a, SSERegister b) { return { _mm_max_epi32 (a.value, b.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister min (SSERegister a, SSERegister b) { return { _mm_min_epi32 (a.value, b.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister mul (SSERegister a, SSERegister b) { return { _mm_mullo_epi32 (a.value, b.value) }; }
 
     //==============================================================================
     // Type conversion
@@ -250,6 +339,7 @@ struct SSERegister<uint32_t>
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister sub (SSERegister a, SSERegister b) { return { _mm_sub_epi32 (a.value, b.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister max (SSERegister a, SSERegister b) { return { _mm_max_epu32 (a.value, b.value) }; }
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister min (SSERegister a, SSERegister b) { return { _mm_min_epu32 (a.value, b.value) }; }
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister mul (SSERegister a, SSERegister b) { return { _mm_mullo_epi32 (a.value, b.value) }; }
     // clang-format on
 };
 
