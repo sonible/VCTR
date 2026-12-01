@@ -45,6 +45,8 @@ private:
 
     const CombinedStorageInfo<std::remove_cvref_t<SrcAStorageInfoType>, std::remove_cvref_t<SrcBStorageInfoType>, std::remove_cvref_t<SrcCStorageInfoType>> storageInfo;
 
+    static constexpr bool allSourcesAreContainers = is::anyVctr<SrcAType> && is::anyVctr<SrcBType> && is::anyVctr<SrcCType>;
+
 public:
     template <class SrcA, class SrcB, class SrcC>
     constexpr MultiplyAccumulateVectors (SrcA&& a, SrcB&& b, SrcC&& c)
@@ -60,12 +62,23 @@ public:
 
     constexpr bool isNotAliased (const void*) const
     {
-        return false;
+        // The platform vector op is only implemented for container sources. It reads them directly and works in place,
+        // so it is safe even if the destination is one of the sources.
+        return allSourcesAreContainers;
     }
 
     VCTR_FORCEDINLINE constexpr auto operator[] (size_t i) const
     {
         return srcA[i] * srcB[i] + srcC[i];
+    }
+
+    //==============================================================================
+    // Platform Vector Operation Implementation
+    VCTR_FORCEDINLINE const value_type* evalNextVectorOpInExpressionChain (value_type* dst) const
+    requires platformApple && allSourcesAreContainers && Expression::allElementTypesSame && is::realOrComplexFloatNumber<value_type>
+    {
+        Expression::Accelerate::multiplyAdd (srcA.data(), srcB.data(), srcC.data(), dst, size());
+        return dst;
     }
 
     //==============================================================================

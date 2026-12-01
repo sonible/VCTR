@@ -25,13 +25,13 @@
 template <class T, class Result, class Expected>
 void requireMultiplyAccumulateResult (const Result& result, const Expected& expected)
 {
-    if constexpr (vctr::is::realFloatNumber<T>)
+    if constexpr (vctr::is::realOrComplexFloatNumber<T>)
         REQUIRE_THAT (result, vctr::Equals (expected).withEpsilon (0.0001));
     else
         REQUIRE_THAT (result, vctr::Equals (expected));
 }
 
-TEMPLATE_PRODUCT_TEST_CASE ("MultiplyAccumulate", "[VCTR][Expressions][multiplyAccumulate]", (PlatformVectorOps, VCTR_NATIVE_SIMD), (float, double, int32_t) )
+TEMPLATE_PRODUCT_TEST_CASE ("MultiplyAccumulate", "[VCTR][Expressions][multiplyAccumulate]", (PlatformVectorOps, VCTR_NATIVE_SIMD), (float, double, int32_t, std::complex<float>, std::complex<double>) )
 {
     VCTR_TEST_DEFINES (10)
 
@@ -49,6 +49,17 @@ TEMPLATE_PRODUCT_TEST_CASE ("MultiplyAccumulate", "[VCTR][Expressions][multiplyA
     {
         const vctr::Vector x = filter << vctr::multiplyAccumulate (srcA, srcB, vctr::transformedBy ([] (ElementType v) { return v; }) << srcC);
         requireMultiplyAccumulateResult<ElementType> (x, xElementWise);
+    }
+
+    SECTION ("Destination is a source")
+    {
+        vctr::Vector x = srcC;
+        x = filter << vctr::multiplyAccumulate (srcA, srcB, x);
+        requireMultiplyAccumulateResult<ElementType> (x, xElementWise);
+
+        vctr::Vector y = srcA;
+        y = filter << vctr::multiplyAccumulate (y, srcB, srcC);
+        requireMultiplyAccumulateResult<ElementType> (y, xElementWise);
     }
 }
 
