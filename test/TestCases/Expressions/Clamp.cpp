@@ -94,3 +94,32 @@ TEMPLATE_PRODUCT_TEST_CASE ("ClampLow", "[VCTR][Expressions][clamp]", (PlatformV
         REQUIRE_THAT (res, (vctr::EqualsTransformedBy<clampLowMultiply<4, 2>> (srcA)));
     }
 }
+
+TEMPLATE_PRODUCT_TEST_CASE ("Clamp unsigned and unaligned", "[VCTR][Expressions][clamp]", (VCTR_ALL_EVALUATION_STRATEGIES), (float, int32_t, uint32_t) )
+{
+    VCTR_TEST_DEFINES_IN_RANGE (0, 100, 11)
+
+    SECTION ("clampLow")
+    {
+        const vctr::Vector res = filter << vctr::clampLow (ElementType (20)) << srcUnaligned;
+        REQUIRE_THAT (res, vctr::EqualsTransformedBy<clampLow<20>> (srcUnaligned));
+    }
+
+    SECTION ("clampHigh")
+    {
+        const vctr::Vector res = filter << vctr::clampHigh (ElementType (70)) << srcUnaligned;
+        REQUIRE_THAT (res, vctr::EqualsTransformedBy<clampHigh<70>> (srcUnaligned));
+    }
+
+    SECTION ("clamp")
+    {
+        const vctr::Vector res = filter << vctr::clamp (ElementType (20), ElementType (70)) << srcUnaligned;
+        REQUIRE_THAT (res, (vctr::EqualsTransformedBy<clamp<20, 70>> (srcUnaligned)));
+    }
+
+    SECTION ("clampByConstant")
+    {
+        const vctr::Vector res = filter << vctr::clampByConstant<20, 70> << srcUnaligned;
+        REQUIRE_THAT (res, (vctr::EqualsTransformedBy<clamp<20, 70>> (srcUnaligned)));
+    }
+}
