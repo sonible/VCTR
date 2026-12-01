@@ -38,6 +38,13 @@ TEMPLATE_PRODUCT_TEST_CASE ("Subtraction", "[VCTR][Expressions][subtract]", (Pla
     REQUIRE_THAT (constantMinusVec, vctr::EqualsTransformedBy<subtraction> (c, srcA));
     REQUIRE_THAT (vecMinusConstant, vctr::EqualsTransformedBy<subtraction> (srcA, c));
     REQUIRE_THAT (vecMinusVec, vctr::EqualsTransformedBy<subtraction> (srcA, srcB));
+
+    // The vector sources below are expressions themselves, so their SIMD prepare functions get inlined into this one
+    const vctr::Vector constantMinusExpression = filter << (c - (srcA + srcB));
+    const vctr::Vector expressionMinusConstant = filter << ((srcA + srcB) - c);
+
+    REQUIRE_THAT (constantMinusExpression, vctr::EqualsMappedBy ([&] (ElementType a, ElementType b) { return ElementType (c - (a + b)); }, srcA, srcB));
+    REQUIRE_THAT (expressionMinusConstant, vctr::EqualsMappedBy ([&] (ElementType a, ElementType b) { return ElementType ((a + b) - c); }, srcA, srcB));
 }
 
 TEMPLATE_PRODUCT_TEST_CASE ("Subtraction in place", "[VCTR][Expressions][subtract]", (PlatformVectorOps, VCTR_NATIVE_SIMD), (float, double, int32_t, uint32_t, int64_t, uint64_t, std::complex<float>, std::complex<double>) )
