@@ -56,7 +56,7 @@ public:
     VCTR_FORWARD_PREPARE_SIMD_EVALUATION_UNARY_EXPRESSION_MEMBER_FUNCTIONS
 
     VCTR_FORCEDINLINE void reduceNeonRegisterWise (NeonRegister<value_type>& result, size_t i) const
-    requires Config::archARM && has::getNeon<SrcType> && (is::realFloatNumber<value_type> || is::int32Number<value_type>)
+    requires Config::archARM && has::getNeon<SrcType> && (is::realFloatNumber<value_type> || is::int32Number<value_type> || is::int64Number<value_type>)
     {
         result = Expression::Neon::add (result, src.getNeon (i));
     }
@@ -68,13 +68,13 @@ public:
     }
 
     VCTR_FORCEDINLINE VCTR_TARGET ("avx2") void reduceAVXRegisterWise (AVXRegister<value_type>& result, size_t i) const
-    requires Config::archX64 && has::getAVX<SrcType> && is::int32Number<value_type>
+    requires Config::archX64 && has::getAVX<SrcType> && (is::int32Number<value_type> || is::int64Number<value_type>)
     {
         result = Expression::AVX::add (result, src.getAVX (i));
     }
 
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void reduceSSERegisterWise (SSERegister<value_type>& result, size_t i) const
-    requires Config::archX64 && has::getSSE<SrcType> && (is::realFloatNumber<value_type> || is::int32Number<value_type>)
+    requires Config::archX64 && has::getSSE<SrcType> && (is::realFloatNumber<value_type> || is::int32Number<value_type> || is::int64Number<value_type>)
     {
         result = Expression::SSE::add (result, src.getSSE (i));
     }
@@ -141,8 +141,16 @@ public:
         result = Expression::AVX::add (result, s);
     }
 
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx2") void reduceAVXRegisterWise (AVXRegister<value_type>& result, size_t i) const
+    requires Config::archX64 && has::getAVX<SrcType> && is::int32Number<value_type>
+    {
+        auto s = src.getAVX (i);
+        s = Expression::AVX::mul (s, s);
+        result = Expression::AVX::add (result, s);
+    }
+
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void reduceSSERegisterWise (SSERegister<value_type>& result, size_t i) const
-    requires Config::archX64 && has::getSSE<SrcType> && is::realFloatNumber<value_type>
+    requires Config::archX64 && has::getSSE<SrcType> && (is::realFloatNumber<value_type> || is::int32Number<value_type>)
     {
         auto s = src.getSSE (i);
         s = Expression::SSE::mul (s, s);
