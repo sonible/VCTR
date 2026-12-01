@@ -62,6 +62,21 @@ TEMPLATE_PRODUCT_TEST_CASE ("Pow", "[VCTR][Expressions][pow]", (PlatformVectorOp
         REQUIRE_THAT (p, vctr::EqualsMappedBy (powerScalarBaseA, srcA).withEpsilon (epsilon));
     }
 
+    // Negative bases need integer exponents to give real results. For complex numbers, the result has an imaginary part
+    // that is only rounding noise and differs between pow implementations, so they are not compared here.
+    if constexpr (! vctr::is::complexFloatNumber<ElementType>)
+    {
+        SECTION ("Negative single value raised to the power of Vector")
+        {
+            vctr::Vector<ElementType> intExponents (srcA.size());
+            for (size_t i = 0; i < srcA.size(); ++i)
+                intExponents[i] = ElementType (int (srcA[i]));
+
+            const vctr::Vector p = filter << vctr::pow (ElementType (-2), intExponents);
+            REQUIRE_THAT (p, vctr::EqualsMappedBy ([] (ElementType exp) { return std::pow (ElementType (-2), exp); }, intExponents).withEpsilon (epsilon));
+        }
+    }
+
     SECTION ("Vector raised to the power of a compile time constant value")
     {
         const vctr::Vector p = filter << vctr::powConstantExponent<scalarExponent> << srcA;
@@ -75,3 +90,21 @@ TEMPLATE_PRODUCT_TEST_CASE ("Pow", "[VCTR][Expressions][pow]", (PlatformVectorOp
     }
 }
 
+template <class T, auto base>
+using PowConstantBaseOfVector = vctr::expressions::PowConstantBase<std::dynamic_extent, const vctr::Vector<T>&, vctr::Constant<base>>;
+
+template <class T, auto base>
+constexpr bool hasPlatformVectorOp = vctr::has::evalNextVectorOpInExpressionChain<PowConstantBaseOfVector<T, base>, T>;
+
+TEST_CASE ("PowConstantBase uses platform vector ops only for positive real bases", "[VCTR][Expressions][pow]")
+{
+    // The platform vector ops compute base^x as exp (x * ln (base)), which needs a positive base
+    constexpr bool platformOpsAvailable = vctr::Config::platformApple || vctr::Config::hasIPP;
+
+    STATIC_REQUIRE (hasPlatformVectorOp<float, 2> == platformOpsAvailable);
+    STATIC_REQUIRE (hasPlatformVectorOp<double, 2> == platformOpsAvailable);
+    STATIC_REQUIRE_FALSE (hasPlatformVectorOp<float, -2>);
+    STATIC_REQUIRE_FALSE (hasPlatformVectorOp<double, 0>);
+    STATIC_REQUIRE_FALSE (hasPlatformVectorOp<std::complex<float>, 2>);
+    STATIC_REQUIRE_FALSE (hasPlatformVectorOp<std::complex<double>, 2>);
+}
