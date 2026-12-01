@@ -135,7 +135,8 @@ struct NeonRegister<float>
 
     //==============================================================================
     // Type conversion
-    static NeonRegister<int32_t> convertToInt (NeonRegister x);
+    /** Converts with truncation towards zero, like a static_cast does. */
+    static NeonRegister<int32_t> truncateToInt (NeonRegister x);
     static NeonRegister<int32_t> reinterpretAsInt (NeonRegister x);
     // clang-format on
 };
@@ -189,7 +190,8 @@ struct NeonRegister<double>
 
     //==============================================================================
     // Type conversion
-    static NeonRegister<int64_t> convertToInt (NeonRegister x);
+    /** Converts with truncation towards zero, like a static_cast does. */
+    static NeonRegister<int64_t> truncateToInt (NeonRegister x);
     static NeonRegister<int64_t> reinterpretAsInt (NeonRegister x);
     // clang-format on
 };
@@ -338,9 +340,9 @@ struct NeonRegister<uint64_t>
     // clang-format on
 };
 
-inline NeonRegister<int32_t> NeonRegister<float>::convertToInt (NeonRegister<float> x)       { return { vcvtq_s32_f32 (x.value) }; }
+inline NeonRegister<int32_t> NeonRegister<float>::truncateToInt (NeonRegister<float> x)      { return { vcvtq_s32_f32 (x.value) }; }
 inline NeonRegister<int32_t> NeonRegister<float>::reinterpretAsInt (NeonRegister<float> x)   { return { vreinterpretq_s32_f32 (x.value) }; }
-inline NeonRegister<int64_t> NeonRegister<double>::convertToInt (NeonRegister<double> x)     { return { vcvtq_s64_f64 (x.value) }; }
+inline NeonRegister<int64_t> NeonRegister<double>::truncateToInt (NeonRegister<double> x)    { return { vcvtq_s64_f64 (x.value) }; }
 inline NeonRegister<int64_t> NeonRegister<double>::reinterpretAsInt (NeonRegister<double> x) { return { vreinterpretq_s64_f64 (x.value) }; }
 
 #if VCTR_APPLE

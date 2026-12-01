@@ -92,3 +92,21 @@ TEMPLATE_PRODUCT_TEST_CASE ("BinaryCaseDistinction compare operations", "[VCTR][
     SECTION ("equal")          { checkCompareOp<equal, ElementType> (filter, src); }
     SECTION ("notEqual")       { checkCompareOp<notEqual, ElementType> (filter, src); }
 }
+
+TEMPLATE_PRODUCT_TEST_CASE ("BinaryCaseDistinction with a case that changes the element type", "[VCTR][Expressions][binaryCaseDistinction]", (VCTR_ALL_EVALUATION_STRATEGIES), (float, int32_t) )
+{
+    VCTR_TEST_DEFINES (11)
+
+    // The cast case yields a different register type than the source. Its results are converted back to the source
+    // element type, so the expression has to fall back to scalar evaluation instead of blending the SIMD registers.
+    using OtherType = std::conditional_t<std::same_as<ElementType, float>, int32_t, float>;
+    static constexpr auto threshold = ElementType (0);
+
+    const vctr::Vector castBelow = filter << vctr::binaryCaseDistinction<vctr::transformedByStaticCastTo<OtherType>, vctr::CompareOp::less, threshold, vctr::forward> << srcC;
+    const vctr::Vector castAbove = filter << vctr::binaryCaseDistinction<vctr::forward, vctr::CompareOp::less, threshold, vctr::transformedByStaticCastTo<OtherType>> << srcC;
+
+    const auto roundTrip = [] (ElementType x) { return ElementType (OtherType (x)); };
+
+    REQUIRE_THAT (castBelow, vctr::EqualsMappedBy ([&] (ElementType x) { return x < threshold ? roundTrip (x) : x; }, srcC));
+    REQUIRE_THAT (castAbove, vctr::EqualsMappedBy ([&] (ElementType x) { return x < threshold ? x : roundTrip (x); }, srcC));
+}

@@ -275,8 +275,8 @@ public:
 
         auto resi = Expression::AVX::mul (c_e.avx, Expression::AVX::add (w, Expression::AVX::add (expoBias.avx, approx)));
 
-        // ConvertToInt requires AVX512 features for double registers, so this implementation is constrained to float
-        return AVXRegister<IntType>::reinterpretAsFp (Expression::AVX::convertToInt (resi));
+        // Converting double to int64 requires AVX512 features, so this implementation is constrained to float
+        return AVXRegister<IntType>::reinterpretAsFp (Expression::AVX::truncateToInt (resi));
     }
 
     //==============================================================================
@@ -314,8 +314,8 @@ public:
 
         auto resi = Expression::SSE::mul (c_e.sse, Expression::SSE::add (w, Expression::SSE::add (expoBias.sse, approx)));
 
-        // ConvertToInt requires AVX512 features for double registers, so this implementation is constrained to float
-        return SSERegister<IntType>::reinterpretAsFp (Expression::SSE::convertToInt (resi));
+        // Converting double to int64 requires AVX512 features, so this implementation is constrained to float
+        return SSERegister<IntType>::reinterpretAsFp (Expression::SSE::truncateToInt (resi));
     }
 
     //==============================================================================
@@ -353,7 +353,7 @@ public:
 
         auto resi = Expression::Neon::mul (c_e.neon, Expression::Neon::add (w, Expression::Neon::add (expoBias.neon, approx)));
 
-        return NeonRegister<IntType>::reinterpretAsFp (Expression::Neon::convertToInt (resi));
+        return NeonRegister<IntType>::reinterpretAsFp (Expression::Neon::truncateToInt (resi));
     }
 
 private:
