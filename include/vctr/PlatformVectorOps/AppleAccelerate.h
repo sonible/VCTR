@@ -281,6 +281,26 @@ public:
         vDSP_zvmags (&s, 2, dst, 1, len);
     }
 
+    /** Sums up the real and imaginary parts separately as strided real vectors. */
+    static std::complex<float> sum (const std::complex<float>* src, size_t len)
+    {
+        const auto* s = reinterpret_cast<const float*> (src);
+        float re, im;
+        vDSP_sve (s, 2, &re, len);
+        vDSP_sve (s + 1, 2, &im, len);
+        return { re, im };
+    }
+
+    /** Computes the mean of the real and imaginary parts separately as strided real vectors. */
+    static std::complex<float> mean (const std::complex<float>* src, size_t len)
+    {
+        const auto* s = reinterpret_cast<const float*> (src);
+        float re, im;
+        vDSP_meanv (s, 2, &re, len);
+        vDSP_meanv (s + 1, 2, &im, len);
+        return { re, im };
+    }
+
     static void realImagToComplex (const float* real, const float* imag, std::complex<float>* dst, size_t len)
     {
         const DSPSplitComplex s { const_cast<float*> (real), const_cast<float*> (imag) };
@@ -398,6 +418,26 @@ public:
     {
         auto s = sp (src);
         vDSP_zvmagsD (&s, 2, dst, 1, len);
+    }
+
+    /** Sums up the real and imaginary parts separately as strided real vectors. */
+    static std::complex<double> sum (const std::complex<double>* src, size_t len)
+    {
+        const auto* s = reinterpret_cast<const double*> (src);
+        double re, im;
+        vDSP_sveD (s, 2, &re, len);
+        vDSP_sveD (s + 1, 2, &im, len);
+        return { re, im };
+    }
+
+    /** Computes the mean of the real and imaginary parts separately as strided real vectors. */
+    static std::complex<double> mean (const std::complex<double>* src, size_t len)
+    {
+        const auto* s = reinterpret_cast<const double*> (src);
+        double re, im;
+        vDSP_meanvD (s, 2, &re, len);
+        vDSP_meanvD (s + 1, 2, &im, len);
+        return { re, im };
     }
 
     static void realImagToComplex (const double* real, const double* imag, std::complex<double>* dst, size_t len)
