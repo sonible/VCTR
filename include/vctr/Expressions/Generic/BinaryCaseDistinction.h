@@ -71,7 +71,7 @@ private:
     CaseFalseExpressionChainBuilder caseFalse;
 
     static constexpr value_type threshold = CaseConfig::ThresholdValue::value;
-    mutable SIMDRegisterUnion<Expression> thresholdSIMDConst;
+    mutable SIMDRegisterUnion<Expression> thresholdSIMDConst {};
 
 public:
     template <class Src>
@@ -125,7 +125,7 @@ public:
     }
 
     VCTR_FORCEDINLINE VCTR_TARGET ("avx2") AVXRegister<value_type> getAVX (size_t i) const
-    requires archX64 && has::getAVX<SrcType> && has::getAVX<CaseTrueExpressionChainBuilder> && has::getAVX<CaseFalseExpressionChainBuilder> && Expression::CommonElement::isInt
+    requires archX64 && has::getAVX<SrcType> && has::getAVX<CaseTrueExpressionChainBuilder> && has::getAVX<CaseFalseExpressionChainBuilder> && Expression::CommonElement::isInt32
     {
         auto caseTrueResult = caseTrue.getAVX (i);
         auto caseFalseResult = caseFalse.getAVX (i);
@@ -146,7 +146,26 @@ public:
         return Expression::AVX::bitwiseBlend (caseFalseResult, caseTrueResult, compareResult);
     }
 
-    // Todo: Currently no compare operation for SSE implemented, so no SSE version implented here
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void prepareSSEEvaluation() const
+    requires has::prepareSSEEvaluation<SrcType> && has::prepareSSEEvaluation<CaseTrueExpressionChainBuilder> && has::prepareSSEEvaluation<CaseFalseExpressionChainBuilder>
+    {
+        src.prepareSSEEvaluation();
+        caseTrue.prepareSSEEvaluation();
+        caseFalse.prepareSSEEvaluation();
+
+        thresholdSIMDConst.sse = Expression::SSE::broadcast (threshold);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires archX64 && has::getSSE<SrcType> && has::getSSE<CaseTrueExpressionChainBuilder> && has::getSSE<CaseFalseExpressionChainBuilder> && (Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32)
+    {
+        auto caseTrueResult = caseTrue.getSSE (i);
+        auto caseFalseResult = caseFalse.getSSE (i);
+
+        auto compareResult = Expression::SSE::template compare<CaseConfig::compareOp> (src.getSSE (i), thresholdSIMDConst.sse);
+
+        return Expression::SSE::bitwiseBlend (caseFalseResult, caseTrueResult, compareResult);
+    }
 
     VCTR_FORCEDINLINE void prepareNeonEvaluation() const
     requires has::prepareNeonEvaluation<SrcType> && has::prepareNeonEvaluation<CaseTrueExpressionChainBuilder> && has::prepareNeonEvaluation<CaseFalseExpressionChainBuilder>
@@ -159,7 +178,7 @@ public:
     }
 
     VCTR_FORCEDINLINE NeonRegister<value_type> getNeon (size_t i) const
-    requires archARM && has::getNeon<SrcType> && has::getNeon<CaseTrueExpressionChainBuilder> && has::getNeon<CaseFalseExpressionChainBuilder>
+    requires archARM && has::getNeon<SrcType> && has::getNeon<CaseTrueExpressionChainBuilder> && has::getNeon<CaseFalseExpressionChainBuilder> && (Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32)
     {
         auto caseTrueResult = caseTrue.getNeon (i);
         auto caseFalseResult = caseFalse.getNeon (i);
