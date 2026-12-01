@@ -85,9 +85,16 @@ public:
         return Expression::AVX::mul (x, x);
     }
 
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx2") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && has::getAVX<SrcType> && (Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32)
+    {
+        auto x = src.getAVX (i);
+        return Expression::AVX::mul (x, x);
+    }
+
     // SSE Implementation
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
-    requires archX64 && has::getSSE<SrcType> && Expression::CommonElement::isRealFloat
+    requires archX64 && has::getSSE<SrcType> && (Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32)
     {
         auto x = src.getSSE (i);
         return Expression::SSE::mul (x, x);
@@ -96,7 +103,7 @@ public:
     //==============================================================================
     // NEON Implementation
     NeonRegister<value_type> getNeon (size_t i) const
-    requires archARM && has::getNeon<SrcType> && Expression::CommonElement::isRealFloat
+    requires archARM && has::getNeon<SrcType> && (Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32)
     {
         auto x = src.getNeon (i);
         return Expression::Neon::mul (x, x);
