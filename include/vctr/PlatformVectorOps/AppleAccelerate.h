@@ -82,12 +82,16 @@ public:
     static void clampLow (const float* src, float thresh,     float* dst, size_t len) { vDSP_vthr (src, 1, &thresh, dst, 1, len); }
     static void clamp    (const float* src, float l, float h, float* dst, size_t len) { vDSP_vclip (src, 1, &l, &h, dst, 1, len); }
     static void square   (const float* src,                   float* dst, size_t len) { vDSP_vsq (src, 1, dst, 1, len); }
+    static void max      (const float* srcA, const float* srcB, float* dst, size_t len) { vDSP_vmax (srcA, 1, srcB, 1, dst, 1, len); }
+    static void min      (const float* srcA, const float* srcB, float* dst, size_t len) { vDSP_vmin (srcA, 1, srcB, 1, dst, 1, len); }
 
     static void intToFloat (const int32_t* src,  float* dst, size_t len) { vDSP_vflt32 (src, 1, dst, 1, len); }
     static void intToFloat (const uint32_t* src, float* dst, size_t len) { vDSP_vfltu32 (src, 1, dst, 1, len); }
 
     static float max        (const float* src, size_t len) { float r; vDSP_maxv (src, 1, &r, len); return r; }
     static float min        (const float* src, size_t len) { float r; vDSP_minv (src, 1, &r, len); return r; }
+    static float maxAbs     (const float* src, size_t len) { float r; vDSP_maxmgv (src, 1, &r, len); return r; }
+    static float minAbs     (const float* src, size_t len) { float r; vDSP_minmgv (src, 1, &r, len); return r; }
     static float sum        (const float* src, size_t len) { float r; vDSP_sve (src, 1, &r, len); return r; }
     static float mean       (const float* src, size_t len) { float r; vDSP_meanv (src, 1, &r, len); return r; }
     static float meanSquare (const float* src, size_t len) { float r; vDSP_measqv (src, 1, &r, len); return r; }
@@ -148,6 +152,8 @@ public:
     static void clampLow (const double* src, double thresh,      double* dst, size_t len) { vDSP_vthrD (src, 1, &thresh, dst, 1, len); }
     static void clamp    (const double* src, double l, double h, double* dst, size_t len) { vDSP_vclipD (src, 1, &l, &h, dst, 1, len); }
     static void square   (const double* src,                     double* dst, size_t len) { vDSP_vsqD (src, 1, dst, 1, len); }
+    static void max      (const double* srcA, const double* srcB, double* dst, size_t len) { vDSP_vmaxD (srcA, 1, srcB, 1, dst, 1, len); }
+    static void min      (const double* srcA, const double* srcB, double* dst, size_t len) { vDSP_vminD (srcA, 1, srcB, 1, dst, 1, len); }
 
     static void intToFloat (const int32_t* src, double* dst, size_t len)
     {
@@ -163,6 +169,8 @@ public:
 
     static double max        (const double* src, size_t len) { double r; vDSP_maxvD (src, 1, &r, len); return r; }
     static double min        (const double* src, size_t len) { double r; vDSP_minvD (src, 1, &r, len); return r; }
+    static double maxAbs     (const double* src, size_t len) { double r; vDSP_maxmgvD (src, 1, &r, len); return r; }
+    static double minAbs     (const double* src, size_t len) { double r; vDSP_minmgvD (src, 1, &r, len); return r; }
     static double sum        (const double* src, size_t len) { double r; vDSP_sveD (src, 1, &r, len); return r; }
     static double mean       (const double* src, size_t len) { double r; vDSP_meanvD (src, 1, &r, len); return r; }
     static double meanSquare (const double* src, size_t len) { double r; vDSP_measqvD (src, 1, &r, len); return r; }

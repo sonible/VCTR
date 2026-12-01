@@ -115,10 +115,16 @@ public:
 
     //==============================================================================
     VCTR_FORCEDINLINE value_type reduceVectorOp() const
-    requires is::suitableForIppRealFloatVectorReductionOp<SrcType, value_type>
+    requires is::suitableForAccelerateRealFloatVectorReductionOp<SrcType, value_type, detail::dontPreferIfIppAndAccelerateAreAvailable> && std::same_as<ValueType<SrcType>, value_type>
+    {
+        return Expression::Accelerate::minAbs (src.data(), size());
+    }
+
+    VCTR_FORCEDINLINE value_type reduceVectorOp() const
+    requires is::suitableForIppRealFloatVectorReductionOp<SrcType, value_type, detail::preferIfIppAndAccelerateAreAvailable> && std::same_as<ValueType<SrcType>, value_type>
     {
         return Expression::IPP::minAbs (src.data(), sizeToInt (size()));
-    };
+    }
 
     //==============================================================================
     VCTR_FORWARD_PREPARE_SIMD_EVALUATION_UNARY_EXPRESSION_MEMBER_FUNCTIONS
