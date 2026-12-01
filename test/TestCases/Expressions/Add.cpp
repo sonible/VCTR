@@ -34,7 +34,7 @@ TEMPLATE_PRODUCT_TEST_CASE ("Addition", "[VCTR][Expressions][add]", (PlatformVec
     const vctr::Vector sum1 = filter << (c + srcA);
     const vctr::Vector sum2 = filter << (srcA + c);
     const vctr::Vector sum3 = filter << (srcA + srcB);
-    const vctr::Vector sum4 = vctr::addConstant<42> << srcA;
+    const vctr::Vector sum4 = filter << vctr::addConstant<42> << srcA;
 
     REQUIRE_THAT (sum1, vctr::EqualsTransformedBy<addition> (srcA, c));
     REQUIRE_THAT (sum2, vctr::EqualsTransformedBy<addition> (srcA, c));
