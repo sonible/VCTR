@@ -807,8 +807,7 @@ TEMPLATE_TEST_CASE ("SplitComplex subSpan", "[VCTR][SplitComplex][Span][subSpan]
 
     // The extent of the returned span follows the rules of the subSpan functions of the VCTR containers
     const auto checkAllSubSpans = [] <class Source> (Source& source) {
-        constexpr auto sourceExtent = splitComplexExtent<Source>;
-        constexpr auto staticIfSourceIsStatic = [] (size_t e) { return sourceExtent == std::dynamic_extent ? std::dynamic_extent : e; };
+        constexpr auto staticIfSourceIsStatic = [] (size_t e) { return splitComplexExtent<Source> == std::dynamic_extent ? std::dynamic_extent : e; };
 
         auto fromStatic = source.template subSpan<2>();
         STATIC_REQUIRE (splitComplexExtent<decltype (fromStatic)> == staticIfSourceIsStatic (6));
