@@ -70,6 +70,11 @@ private:
     CaseTrueExpressionChainBuilder caseTrue;
     CaseFalseExpressionChainBuilder caseFalse;
 
+    /** The SIMD paths blend the registers of both cases, so they need the same element type as the source. Cases
+        that change the element type, e.g. a static cast, are converted element-wise by the scalar path instead.
+     */
+    static constexpr bool casesKeepElementType = std::same_as<ValueType<CaseTrueExpressionChainBuilder>, value_type> && std::same_as<ValueType<CaseFalseExpressionChainBuilder>, value_type>;
+
     static constexpr value_type threshold = CaseConfig::ThresholdValue::value;
     mutable SIMDRegisterUnion<Expression> thresholdSIMDConst {};
 
@@ -115,7 +120,7 @@ public:
     //==============================================================================
 
     VCTR_FORCEDINLINE VCTR_TARGET ("avx") void prepareAVXEvaluation() const
-    requires (has::prepareAVXEvaluation<SrcType> && has::prepareAVXEvaluation<CaseTrueExpressionChainBuilder> && has::prepareAVXEvaluation<CaseFalseExpressionChainBuilder> && Expression::CommonElement::isRealFloat)
+    requires (has::prepareAVXEvaluation<SrcType> && has::prepareAVXEvaluation<CaseTrueExpressionChainBuilder> && has::prepareAVXEvaluation<CaseFalseExpressionChainBuilder> && casesKeepElementType && Expression::CommonElement::isRealFloat)
     {
         src.prepareAVXEvaluation();
         caseTrue.prepareAVXEvaluation();
@@ -125,7 +130,7 @@ public:
     }
 
     VCTR_FORCEDINLINE VCTR_TARGET ("avx2") void prepareAVXEvaluation() const
-    requires (has::prepareAVXEvaluation<SrcType> && has::prepareAVXEvaluation<CaseTrueExpressionChainBuilder> && has::prepareAVXEvaluation<CaseFalseExpressionChainBuilder> && Expression::CommonElement::isInt)
+    requires (has::prepareAVXEvaluation<SrcType> && has::prepareAVXEvaluation<CaseTrueExpressionChainBuilder> && has::prepareAVXEvaluation<CaseFalseExpressionChainBuilder> && casesKeepElementType && Expression::CommonElement::isInt)
     {
         src.prepareAVXEvaluation();
         caseTrue.prepareAVXEvaluation();
@@ -135,7 +140,7 @@ public:
     }
 
     VCTR_FORCEDINLINE VCTR_TARGET ("avx2") AVXRegister<value_type> getAVX (size_t i) const
-    requires archX64 && has::getAVX<SrcType> && has::getAVX<CaseTrueExpressionChainBuilder> && has::getAVX<CaseFalseExpressionChainBuilder> && Expression::CommonElement::isInt32
+    requires archX64 && has::getAVX<SrcType> && has::getAVX<CaseTrueExpressionChainBuilder> && has::getAVX<CaseFalseExpressionChainBuilder> && casesKeepElementType && Expression::CommonElement::isInt32
     {
         auto caseTrueResult = caseTrue.getAVX (i);
         auto caseFalseResult = caseFalse.getAVX (i);
@@ -146,7 +151,7 @@ public:
     }
 
     VCTR_FORCEDINLINE VCTR_TARGET ("fma") AVXRegister<value_type> getAVX (size_t i) const
-    requires archX64 && has::getAVX<SrcType> && has::getAVX<CaseTrueExpressionChainBuilder> && has::getAVX<CaseFalseExpressionChainBuilder> && Expression::CommonElement::isRealFloat
+    requires archX64 && has::getAVX<SrcType> && has::getAVX<CaseTrueExpressionChainBuilder> && has::getAVX<CaseFalseExpressionChainBuilder> && casesKeepElementType && Expression::CommonElement::isRealFloat
     {
         auto caseTrueResult = caseTrue.getAVX (i);
         auto caseFalseResult = caseFalse.getAVX (i);
@@ -157,7 +162,7 @@ public:
     }
 
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void prepareSSEEvaluation() const
-    requires has::prepareSSEEvaluation<SrcType> && has::prepareSSEEvaluation<CaseTrueExpressionChainBuilder> && has::prepareSSEEvaluation<CaseFalseExpressionChainBuilder>
+    requires has::prepareSSEEvaluation<SrcType> && has::prepareSSEEvaluation<CaseTrueExpressionChainBuilder> && has::prepareSSEEvaluation<CaseFalseExpressionChainBuilder> && casesKeepElementType
     {
         src.prepareSSEEvaluation();
         caseTrue.prepareSSEEvaluation();
@@ -167,7 +172,7 @@ public:
     }
 
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
-    requires archX64 && has::getSSE<SrcType> && has::getSSE<CaseTrueExpressionChainBuilder> && has::getSSE<CaseFalseExpressionChainBuilder> && (Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32)
+    requires archX64 && has::getSSE<SrcType> && has::getSSE<CaseTrueExpressionChainBuilder> && has::getSSE<CaseFalseExpressionChainBuilder> && casesKeepElementType && (Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32)
     {
         auto caseTrueResult = caseTrue.getSSE (i);
         auto caseFalseResult = caseFalse.getSSE (i);
@@ -178,7 +183,7 @@ public:
     }
 
     VCTR_FORCEDINLINE void prepareNeonEvaluation() const
-    requires has::prepareNeonEvaluation<SrcType> && has::prepareNeonEvaluation<CaseTrueExpressionChainBuilder> && has::prepareNeonEvaluation<CaseFalseExpressionChainBuilder>
+    requires has::prepareNeonEvaluation<SrcType> && has::prepareNeonEvaluation<CaseTrueExpressionChainBuilder> && has::prepareNeonEvaluation<CaseFalseExpressionChainBuilder> && casesKeepElementType
     {
         src.prepareNeonEvaluation();
         caseTrue.prepareNeonEvaluation();
@@ -188,7 +193,7 @@ public:
     }
 
     VCTR_FORCEDINLINE NeonRegister<value_type> getNeon (size_t i) const
-    requires archARM && has::getNeon<SrcType> && has::getNeon<CaseTrueExpressionChainBuilder> && has::getNeon<CaseFalseExpressionChainBuilder> && (Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32)
+    requires archARM && has::getNeon<SrcType> && has::getNeon<CaseTrueExpressionChainBuilder> && has::getNeon<CaseFalseExpressionChainBuilder> && casesKeepElementType && (Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32)
     {
         auto caseTrueResult = caseTrue.getNeon (i);
         auto caseFalseResult = caseFalse.getNeon (i);
