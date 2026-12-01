@@ -36,3 +36,12 @@ TEMPLATE_PRODUCT_TEST_CASE ("NormalizeSum", "[VCTR][Expressions][normalizeSum]",
 
     REQUIRE_THAT (normalizedSum, vctr::Equals (dividedBySum).withEpsilon (0.0001));
 }
+TEMPLATE_PRODUCT_TEST_CASE ("NormalizeSum of container", "[VCTR][Expressions][normalizeSum]", (VCTR_ALL_EVALUATION_STRATEGIES), (float, double))
+{
+    VCTR_TEST_DEFINES_IN_RANGE (1, 100, 11)
+
+    const vctr::Vector normalizedSum = filter << vctr::normalizeSum << srcUnaligned;
+    const auto sum = vctr::sum << srcUnaligned;
+
+    REQUIRE_THAT (normalizedSum, vctr::EqualsMappedBy ([&] (ElementType x) { return x / sum; }, srcUnaligned).withEpsilon (0.000001));
+}

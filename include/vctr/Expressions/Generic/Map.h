@@ -20,6 +20,21 @@
   ==============================================================================
 */
 
+namespace vctr::detail
+{
+/** Asserts that start, end and length of a map range are finite. */
+template <class RangeType>
+constexpr void assertFiniteMapRange (const RangeType& range)
+{
+    if (! std::is_constant_evaluated())
+    {
+        VCTR_ASSERT (std::isfinite (range.getStart()));
+        VCTR_ASSERT (std::isfinite (range.getEnd()));
+        VCTR_ASSERT (std::isfinite (range.getLength()));
+    }
+}
+} // namespace vctr::detail
+
 namespace vctr::expressions
 {
 
@@ -34,6 +49,10 @@ public:
 
     constexpr void applyRuntimeArgs (RangeType newSrcRange, RangeType newDstRange)
     {
+        detail::assertFiniteMapRange (newSrcRange);
+        detail::assertFiniteMapRange (newDstRange);
+        VCTR_ASSERT (newSrcRange.getLength() != value_type (0));
+
         srcRangeStartNegated = -newSrcRange.getStart();
         srcDstLenRatio = newDstRange.getLength() / newSrcRange.getLength();
         dstRangeStart = newDstRange.getStart();
@@ -70,11 +89,67 @@ public:
         return dst;
     }
 
+    //==============================================================================
+    // SIMD Implementation
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") void prepareAVXEvaluation() const
+    requires has::prepareAVXEvaluation<SrcType>
+    {
+        src.prepareAVXEvaluation();
+        srcRangeStartNegatedSIMD.avx = Expression::AVX::broadcast (srcRangeStartNegated);
+        srcDstLenRatioSIMD.avx = Expression::AVX::broadcast (srcDstLenRatio);
+        dstRangeStartSIMD.avx = Expression::AVX::broadcast (dstRangeStart);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && has::getAVX<SrcType>
+    {
+        using Reg = typename Expression::AVX;
+
+        return Reg::fma (Reg::add (src.getAVX (i), srcRangeStartNegatedSIMD.avx), srcDstLenRatioSIMD.avx, dstRangeStartSIMD.avx);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void prepareSSEEvaluation() const
+    requires has::prepareSSEEvaluation<SrcType>
+    {
+        src.prepareSSEEvaluation();
+        srcRangeStartNegatedSIMD.sse = Expression::SSE::broadcast (srcRangeStartNegated);
+        srcDstLenRatioSIMD.sse = Expression::SSE::broadcast (srcDstLenRatio);
+        dstRangeStartSIMD.sse = Expression::SSE::broadcast (dstRangeStart);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires archX64 && has::getSSE<SrcType>
+    {
+        using Reg = typename Expression::SSE;
+
+        return Reg::add (Reg::mul (Reg::add (src.getSSE (i), srcRangeStartNegatedSIMD.sse), srcDstLenRatioSIMD.sse), dstRangeStartSIMD.sse);
+    }
+
+    VCTR_FORCEDINLINE void prepareNeonEvaluation() const
+    requires has::prepareNeonEvaluation<SrcType>
+    {
+        src.prepareNeonEvaluation();
+        srcRangeStartNegatedSIMD.neon = Expression::Neon::broadcast (srcRangeStartNegated);
+        srcDstLenRatioSIMD.neon = Expression::Neon::broadcast (srcDstLenRatio);
+        dstRangeStartSIMD.neon = Expression::Neon::broadcast (dstRangeStart);
+    }
+
+    VCTR_FORCEDINLINE NeonRegister<value_type> getNeon (size_t i) const
+    requires archARM && has::getNeon<SrcType>
+    {
+        using Reg = typename Expression::Neon;
+
+        return Reg::fma (Reg::add (src.getNeon (i), srcRangeStartNegatedSIMD.neon), srcDstLenRatioSIMD.neon, dstRangeStartSIMD.neon);
+    }
+
 private:
     //==============================================================================
     value_type srcRangeStartNegated = 0;
     value_type srcDstLenRatio = 0;
     value_type dstRangeStart = 0;
+    mutable SIMDRegisterUnion<Expression> srcRangeStartNegatedSIMD {};
+    mutable SIMDRegisterUnion<Expression> srcDstLenRatioSIMD {};
+    mutable SIMDRegisterUnion<Expression> dstRangeStartSIMD {};
 };
 
 template <size_t extent, class SrcType, is::rangeWithValueType<ValueType<SrcType>> RangeType>
@@ -88,6 +163,8 @@ public:
 
     constexpr void applyRuntimeArgs (RangeType newDstRange)
     {
+        detail::assertFiniteMapRange (newDstRange);
+
         dstRangeStart = newDstRange.getStart();
         dstRangeLen = newDstRange.getLength();
     }
@@ -121,10 +198,62 @@ public:
         return dst;
     }
 
+    //==============================================================================
+    // SIMD Implementation
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") void prepareAVXEvaluation() const
+    requires has::prepareAVXEvaluation<SrcType>
+    {
+        src.prepareAVXEvaluation();
+        dstRangeLenSIMD.avx = Expression::AVX::broadcast (dstRangeLen);
+        dstRangeStartSIMD.avx = Expression::AVX::broadcast (dstRangeStart);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && has::getAVX<SrcType>
+    {
+        using Reg = typename Expression::AVX;
+
+        return Reg::fma (src.getAVX (i), dstRangeLenSIMD.avx, dstRangeStartSIMD.avx);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void prepareSSEEvaluation() const
+    requires has::prepareSSEEvaluation<SrcType>
+    {
+        src.prepareSSEEvaluation();
+        dstRangeLenSIMD.sse = Expression::SSE::broadcast (dstRangeLen);
+        dstRangeStartSIMD.sse = Expression::SSE::broadcast (dstRangeStart);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires archX64 && has::getSSE<SrcType>
+    {
+        using Reg = typename Expression::SSE;
+
+        return Reg::add (Reg::mul (src.getSSE (i), dstRangeLenSIMD.sse), dstRangeStartSIMD.sse);
+    }
+
+    VCTR_FORCEDINLINE void prepareNeonEvaluation() const
+    requires has::prepareNeonEvaluation<SrcType>
+    {
+        src.prepareNeonEvaluation();
+        dstRangeLenSIMD.neon = Expression::Neon::broadcast (dstRangeLen);
+        dstRangeStartSIMD.neon = Expression::Neon::broadcast (dstRangeStart);
+    }
+
+    VCTR_FORCEDINLINE NeonRegister<value_type> getNeon (size_t i) const
+    requires archARM && has::getNeon<SrcType>
+    {
+        using Reg = typename Expression::Neon;
+
+        return Reg::fma (src.getNeon (i), dstRangeLenSIMD.neon, dstRangeStartSIMD.neon);
+    }
+
 private:
     //==============================================================================
     value_type dstRangeStart = 0;
     value_type dstRangeLen = 0;
+    mutable SIMDRegisterUnion<Expression> dstRangeLenSIMD {};
+    mutable SIMDRegisterUnion<Expression> dstRangeStartSIMD {};
 };
 
 template <size_t extent, class SrcType, is::rangeWithValueType<ValueType<SrcType>> RangeType>
@@ -138,6 +267,9 @@ public:
 
     constexpr void applyRuntimeArgs (RangeType newSrcRange)
     {
+        detail::assertFiniteMapRange (newSrcRange);
+        VCTR_ASSERT (newSrcRange.getLength() != value_type (0));
+
         srcRangeStartNegated = -newSrcRange.getStart();
         srcRangeLen = newSrcRange.getLength();
     }
@@ -171,10 +303,62 @@ public:
         return dst;
     }
 
+    //==============================================================================
+    // SIMD Implementation
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") void prepareAVXEvaluation() const
+    requires has::prepareAVXEvaluation<SrcType>
+    {
+        src.prepareAVXEvaluation();
+        srcRangeStartNegatedSIMD.avx = Expression::AVX::broadcast (srcRangeStartNegated);
+        srcRangeLenSIMD.avx = Expression::AVX::broadcast (srcRangeLen);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && has::getAVX<SrcType>
+    {
+        using Reg = typename Expression::AVX;
+
+        return Reg::div (Reg::add (src.getAVX (i), srcRangeStartNegatedSIMD.avx), srcRangeLenSIMD.avx);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void prepareSSEEvaluation() const
+    requires has::prepareSSEEvaluation<SrcType>
+    {
+        src.prepareSSEEvaluation();
+        srcRangeStartNegatedSIMD.sse = Expression::SSE::broadcast (srcRangeStartNegated);
+        srcRangeLenSIMD.sse = Expression::SSE::broadcast (srcRangeLen);
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires archX64 && has::getSSE<SrcType>
+    {
+        using Reg = typename Expression::SSE;
+
+        return Reg::div (Reg::add (src.getSSE (i), srcRangeStartNegatedSIMD.sse), srcRangeLenSIMD.sse);
+    }
+
+    VCTR_FORCEDINLINE void prepareNeonEvaluation() const
+    requires has::prepareNeonEvaluation<SrcType>
+    {
+        src.prepareNeonEvaluation();
+        srcRangeStartNegatedSIMD.neon = Expression::Neon::broadcast (srcRangeStartNegated);
+        srcRangeLenSIMD.neon = Expression::Neon::broadcast (srcRangeLen);
+    }
+
+    VCTR_FORCEDINLINE NeonRegister<value_type> getNeon (size_t i) const
+    requires archARM && has::getNeon<SrcType>
+    {
+        using Reg = typename Expression::Neon;
+
+        return Reg::div (Reg::add (src.getNeon (i), srcRangeStartNegatedSIMD.neon), srcRangeLenSIMD.neon);
+    }
+
 private:
     //==============================================================================
     value_type srcRangeStartNegated = 0;
     value_type srcRangeLen = 0;
+    mutable SIMDRegisterUnion<Expression> srcRangeStartNegatedSIMD {};
+    mutable SIMDRegisterUnion<Expression> srcRangeLenSIMD {};
 };
 
 } // namespace vctr::expressions
@@ -185,6 +369,9 @@ namespace vctr
 /** Maps all source element values from srcValueRange to values in dstValueRange.
 
     The expression does not check if the source values are actually in the expected range.
+    All range bounds must be finite and the source range must not be empty, which is asserted in debug builds.
+    Due to floating point rounding, results for source values at or close to the end of the source range can exceed
+    the destination range by a few ULP. Clamp the result if you need a hard guarantee.
 
     @ingroup Expressions
  */
@@ -197,6 +384,9 @@ auto map (RangeType&& srcValueRange, RangeType&& dstValueRange)
 /** Maps all source element values from the range srcValueRangeStart to srcValueRangeEnd to values in [dstValueRangeStart, dstValueRangeEnd].
 
     The expression does not check if the source values are actually in the expected range.
+    All range bounds must be finite and the source range must not be empty, which is asserted in debug builds.
+    Due to floating point rounding, results for source values at or close to the end of the source range can exceed
+    the destination range by a few ULP. Clamp the result if you need a hard guarantee.
 
     @ingroup Expressions
  */
@@ -209,6 +399,9 @@ auto map (T srcValueRangeStart, T srcValueRangeEnd, T dstValueRangeStart, T dstV
 /** Maps all source element values from the range [0.0 to 1.0] to values in dstValueRange.
 
     The expression does not check if the source values are actually in the expected range.
+    All range bounds must be finite, which is asserted in debug builds.
+    Due to floating point rounding, results for source values at or close to the end of the source range can exceed
+    the destination range by a few ULP. Clamp the result if you need a hard guarantee.
 
     @ingroup Expressions
  */
@@ -221,6 +414,9 @@ auto mapFrom0To1 (RangeType&& dstValueRange)
 /** Maps all source element values from the range [0.0 to 1.0] to values in the range from [dstValueRangeStart to dstValueRangeEnd].
 
     The expression does not check if the source values are actually in the expected range.
+    All range bounds must be finite, which is asserted in debug builds.
+    Due to floating point rounding, results for source values at or close to the end of the source range can exceed
+    the destination range by a few ULP. Clamp the result if you need a hard guarantee.
 
     @ingroup Expressions
  */
@@ -233,6 +429,7 @@ auto mapFrom0To1 (T dstValueRangeStart, T dstValueRangeEnd)
 /** Maps all source element values from srcValueRange to values in the range [0.0 to 1.0].
 
     The expression does not check if the source values are actually in the expected range.
+    The range bounds must be finite and the range must not be empty, which is asserted in debug builds.
 
     @ingroup Expressions
  */
@@ -242,9 +439,10 @@ auto mapTo0To1 (RangeType&& srcValueRange)
     return makeTemplateExpressionChainBuilderWithRuntimeArgs<expressions::MapTo0To1, std::remove_cvref_t<RangeType>> (std::forward<RangeType> (srcValueRange));
 }
 
-/** Maps all source element values from teh range [srcValueRangeStart to srcValueRangeEnd] to values in the range [0.0 to 1.0].
+/** Maps all source element values from the range [srcValueRangeStart to srcValueRangeEnd] to values in the range [0.0 to 1.0].
 
     The expression does not check if the source values are actually in the expected range.
+    The range bounds must be finite and the range must not be empty, which is asserted in debug builds.
 
     @ingroup Expressions
  */
