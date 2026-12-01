@@ -70,6 +70,28 @@ public:
         Expression::IPP::ln (src.evalNextVectorOpInExpressionChain (dst), dst, sizeToInt (size()));
         return dst;
     }
+
+    //==============================================================================
+    // SIMD Implementation, based on vendor vector math libraries (Apple vForce, MSVC SVML)
+    VCTR_FORWARD_PREPARE_SIMD_EVALUATION_UNARY_EXPRESSION_MEMBER_FUNCTIONS
+
+    VCTR_FORCEDINLINE NeonRegister<value_type> getNeon (size_t i) const
+    requires archARM && platformApple && has::getNeon<SrcType> && std::same_as<float, SrcValueType>
+    {
+        return Expression::Neon::log (src.getNeon (i));
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && hasSVML && has::getAVX<SrcType> && is::realFloatNumber<SrcValueType>
+    {
+        return Expression::AVX::log (src.getAVX (i));
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires is::suitableForVfpOrSvmlSSERegisterFunction<value_type> && has::getSSE<SrcType> && is::realFloatNumber<SrcValueType>
+    {
+        return Expression::SSE::log (src.getSSE (i));
+    }
 };
 
 } // namespace vctr::expressions
