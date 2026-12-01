@@ -49,9 +49,17 @@ public:
         return Expression::AVX::mul (x, y);
     }
 
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx2") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && has::getAVX<SrcType> && (Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32)
+    {
+        auto x = src.getAVX (i);
+        auto y = Expression::AVX::mul (x, x);
+        return Expression::AVX::mul (x, y);
+    }
+
     // SSE Implementation
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
-    requires archX64 && has::getSSE<SrcType> && Expression::CommonElement::isRealFloat
+    requires archX64 && has::getSSE<SrcType> && (Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32)
     {
         auto x = src.getSSE (i);
         auto y = Expression::SSE::mul (x, x);
