@@ -331,6 +331,10 @@ concept suitableForAccelerateRealIntToFloatVectorOp = detail::isPreferredVectorO
 /** A combined concept to check if Apple Accelerate is a suitable option for a floating point vector reduction operation. */
 template <class Src, class DstType, detail::PlatformVectorOpPreference pref = detail::preferIfIppAndAccelerateAreAvailable>
 concept suitableForAccelerateRealFloatVectorReductionOp = detail::isPreferredVectorOp<pref> && Config::platformApple && has::data<Src> && realFloatNumber<DstType>;
+
+/** A combined concept to check if Apple Accelerate is a suitable option for a real or complex valued floating point vector reduction operation. */
+template <class Src, class DstType, detail::PlatformVectorOpPreference pref = detail::preferIfIppAndAccelerateAreAvailable>
+concept suitableForAccelerateRealOrComplexFloatVectorReductionOp = detail::isPreferredVectorOp<pref> && Config::platformApple && has::data<Src> && (realFloatNumber<DstType> || complexFloatNumber<DstType>);
 //==============================================================================
 /** A combined concept to check if Intel IPP is a suitable option for a real valued floating point vector operation. */
 template <class Src, class DstType, detail::PlatformVectorOpPreference pref = detail::preferIfIppAndAccelerateAreAvailable>
