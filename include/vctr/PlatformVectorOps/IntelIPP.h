@@ -55,6 +55,8 @@ public:
     static void sub (const float* srcA, float srcB,        float* dst, int len) { assertIppNoErr (ippsSubC_32f (srcA, srcB, dst, len)); }
     static void sub (float srcA,        const float* srcB, float* dst, int len) { assertIppNoErr (ippsSubCRev_32f (srcB, srcA, dst, len)); }
     static void mul (const float* srcA, const float* srcB, float* dst, int len) { assertIppNoErr (ippsMul_32f (srcA, srcB, dst, len)); }
+    static void max (const float* srcA, const float* srcB, float* dst, int len) { assertIppNoErr (ippsMaxEvery_32f (srcA, srcB, dst, Ipp32u (len))); }
+    static void min (const float* srcA, const float* srcB, float* dst, int len) { assertIppNoErr (ippsMinEvery_32f (srcA, srcB, dst, Ipp32u (len))); }
     static void mul (const float* srcA, float srcB,        float* dst, int len) { assertIppNoErr (ippsMulC_32f (srcA, srcB, dst, len)); }
     static void mul (float srcA,        float* srcDst,                 int len) { assertIppNoErr (ippsMulC_32f_I (srcA, srcDst, len)); }
     static void div (const float* srcA, const float* srcB, float* dst, int len) { assertIppNoErr (ippsDiv_32f (srcB, srcA, dst, len)); }
@@ -107,6 +109,8 @@ public:
     static void sub (const double* srcA, double srcB,        double* dst, int len) { assertIppNoErr (ippsSubC_64f (srcA, srcB, dst, len)); }
     static void sub (double srcA,        const double* srcB, double* dst, int len) { assertIppNoErr (ippsSubCRev_64f (srcB, srcA, dst, len)); }
     static void mul (const double* srcA, const double* srcB, double* dst, int len) { assertIppNoErr (ippsMul_64f (srcA, srcB, dst, len)); }
+    static void max (const double* srcA, const double* srcB, double* dst, int len) { assertIppNoErr (ippsMaxEvery_64f (srcA, srcB, dst, Ipp32u (len))); }
+    static void min (const double* srcA, const double* srcB, double* dst, int len) { assertIppNoErr (ippsMinEvery_64f (srcA, srcB, dst, Ipp32u (len))); }
     static void mul (const double* srcA, double srcB,        double* dst, int len) { assertIppNoErr (ippsMulC_64f (srcA, srcB, dst, len)); }
     static void mul (double srcA,        double* srcDst,                  int len) { assertIppNoErr (ippsMulC_64f_I (srcA, srcDst, len)); }
     static void div (const double* srcA, const double* srcB, double* dst, int len) { assertIppNoErr (ippsDiv_64f (srcB, srcA, dst, len)); }
