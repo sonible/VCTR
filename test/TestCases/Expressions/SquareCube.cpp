@@ -42,8 +42,19 @@ TEMPLATE_PRODUCT_TEST_CASE ("Square Root", "[VCTR][Expressions][sqrt]", (Platfor
     VCTR_TEST_DEFINES_IN_RANGE (0, 10000, 10)
 
     const vctr::Vector s = filter << vctr::sqrt << srcA;
-
     REQUIRE_THAT (s, vctr::EqualsTransformedBy<sqrt> (srcA).withEpsilon (0.000001));
+
+    const vctr::Vector u = filter << vctr::sqrt << srcUnaligned;
+    REQUIRE_THAT (u, vctr::EqualsTransformedBy<sqrt> (srcUnaligned).withEpsilon (0.000001));
+}
+
+TEMPLATE_PRODUCT_TEST_CASE ("Square Root of chained expression", "[VCTR][Expressions][sqrt]", (VCTR_ALL_EVALUATION_STRATEGIES), (float, double) )
+{
+    VCTR_TEST_DEFINES (11)
+
+    // Only evaluated with SIMD if every node in the chain supports it
+    const vctr::Vector s = filter << vctr::sqrt << (srcA * srcA + srcC * srcC);
+    REQUIRE_THAT (s, vctr::EqualsMappedBy ([] (ElementType a, ElementType c) { return std::sqrt (a * a + c * c); }, srcA, srcC).withEpsilon (0.000001));
 }
 
 TEMPLATE_PRODUCT_TEST_CASE ("Signed Square Root", "[VCTR][Expressions][signedSqrt]", (PlatformVectorOps, VCTR_NATIVE_SIMD), (float, double) )
@@ -51,8 +62,13 @@ TEMPLATE_PRODUCT_TEST_CASE ("Signed Square Root", "[VCTR][Expressions][signedSqr
     VCTR_TEST_DEFINES_IN_RANGE (-10000, 10000, 10)
 
     const vctr::Vector s = filter << vctr::signedSqrt << srcA;
-
     REQUIRE_THAT (s, vctr::EqualsTransformedBy<signedSqrt> (srcA).withEpsilon (0.000001));
+
+    const vctr::Vector u = filter << vctr::signedSqrt << srcUnaligned;
+    REQUIRE_THAT (u, vctr::EqualsTransformedBy<signedSqrt> (srcUnaligned).withEpsilon (0.000001));
+
+    const vctr::Vector c = filter << vctr::signedSqrt << (srcC - srcD);
+    REQUIRE_THAT (c, vctr::EqualsMappedBy ([] (ElementType a, ElementType b) { return signedSqrt (a - b); }, srcC, srcD).withEpsilon (0.000001));
 }
 
 TEMPLATE_PRODUCT_TEST_CASE ("Square", "[VCTR][Expressions][square]", (PlatformVectorOps, VCTR_NATIVE_SIMD), (float, double, int32_t, uint32_t, int64_t, uint64_t, std::complex<float>, std::complex<double>) )
