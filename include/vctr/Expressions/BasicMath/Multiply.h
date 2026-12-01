@@ -78,6 +78,19 @@ public:
         return Expression::AVX::mul (srcA.getAVX (i), srcB.getAVX (i));
     }
 
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx2") AVXRegister<value_type> getAVX (size_t i) const
+    requires (archX64 && has::getAVX<SrcAType> && has::getAVX<SrcBType> && Expression::allElementTypesSame && (Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32))
+    {
+        return Expression::AVX::mul (srcA.getAVX (i), srcB.getAVX (i));
+    }
+
+    // SSE Implementation
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires (archX64 && has::getSSE<SrcAType> && has::getSSE<SrcBType> && Expression::allElementTypesSame && (Expression::CommonElement::isRealFloat || (Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32)))
+    {
+        return Expression::SSE::mul (srcA.getSSE (i), srcB.getSSE (i));
+    }
+
     //==============================================================================
     // NEON Implementation
     NeonRegister<value_type> getNeon (size_t i) const
@@ -143,6 +156,12 @@ public:
         return Expression::AVX::mul (singleSIMD.avx, src.getAVX (i));
     }
 
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx2") AVXRegister<value_type> getAVX (size_t i) const
+    requires (archX64 && has::getAVX<SrcType> && Expression::allElementTypesSame && (Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32))
+    {
+        return Expression::AVX::mul (singleSIMD.avx, src.getAVX (i));
+    }
+
     // SSE Implementation
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void prepareSSEEvaluation() const
     requires has::prepareSSEEvaluation<SrcType>
@@ -152,7 +171,7 @@ public:
     }
 
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
-    requires (archX64 && has::getSSE<SrcType> && Expression::allElementTypesSame && Expression::CommonElement::isRealFloat)
+    requires (archX64 && has::getSSE<SrcType> && Expression::allElementTypesSame && (Expression::CommonElement::isRealFloat || (Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32)))
     {
         return Expression::SSE::mul (singleSIMD.sse, src.getSSE (i));
     }
@@ -228,7 +247,7 @@ public:
     }
 
     VCTR_FORCEDINLINE NeonRegister<value_type> getNeon (size_t i) const
-    requires (archARM && has::getNeon<SrcType> && Expression::allElementTypesSame && Expression::CommonElement::isRealFloat)
+    requires (archARM && has::getNeon<SrcType> && Expression::allElementTypesSame && ! (Expression::CommonElement::isInt64 || Expression::CommonElement::isUint64))
     {
         return Expression::Neon::mul (constantSIMD.neon, src.getNeon (i));
     }
@@ -247,6 +266,12 @@ public:
         return Expression::AVX::mul (constantSIMD.avx, src.getAVX (i));
     }
 
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx2") AVXRegister<value_type> getAVX (size_t i) const
+    requires (archX64 && has::getAVX<SrcType> && Expression::allElementTypesSame && (Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32))
+    {
+        return Expression::AVX::mul (constantSIMD.avx, src.getAVX (i));
+    }
+
     // SSE Implementation
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") void prepareSSEEvaluation() const
     requires has::prepareSSEEvaluation<SrcType>
@@ -256,7 +281,7 @@ public:
     }
 
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
-    requires (archX64 && has::getSSE<SrcType> && Expression::allElementTypesSame && Expression::CommonElement::isRealFloat)
+    requires (archX64 && has::getSSE<SrcType> && Expression::allElementTypesSame && (Expression::CommonElement::isRealFloat || (Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32)))
     {
         return Expression::SSE::mul (constantSIMD.sse, src.getSSE (i));
     }
