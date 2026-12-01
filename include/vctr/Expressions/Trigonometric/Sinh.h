@@ -64,17 +64,23 @@ public:
     //==============================================================================
     VCTR_FORWARD_PREPARE_SIMD_EVALUATION_UNARY_EXPRESSION_MEMBER_FUNCTIONS
 
-    // Apple specific SIMD Implementation
-    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
-    requires is::suitableForAccelerateSSEOp<value_type, SrcType>
+    // SIMD Implementation, based on vendor vector math libraries (Apple vForce, MSVC SVML)
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") AVXRegister<value_type> getAVX (size_t i) const
+    requires archX64 && hasSVML && has::getAVX<SrcType> && is::realFloatNumber<value_type>
     {
-        return { vsinhf (src.getSSE (i).value) };
+        return Expression::AVX::sinh (src.getAVX (i));
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SSERegister<value_type> getSSE (size_t i) const
+    requires is::suitableForVfpOrSvmlSSERegisterFunction<value_type> && has::getSSE<SrcType>
+    {
+        return Expression::SSE::sinh (src.getSSE (i));
     }
 
     NeonRegister<value_type> getNeon (size_t i) const
     requires is::suitableForAccelerateNeonOp<value_type, SrcType>
     {
-        return { vsinhf (src.getNeon (i).value) };
+        return Expression::Neon::sinh (src.getNeon (i));
     }
 };
 
