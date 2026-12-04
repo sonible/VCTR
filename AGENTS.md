@@ -60,6 +60,9 @@ scripts/verify.sh -b build-release -t 80   # other build dir, 80 tail lines on f
   (they have no includes of their own).
 - Member functions: `camelCase`, except forwarded std members which keep `snake_case` (`size()`, `push_back()`).
 - Style: `.clang-format` (Allman braces, space before call parentheses: `foo (x)`, `std::abs (v)`, but `size()` with no args).
+- Value conversions use functional casts: `value_type (x)`, `float (i)`, not `static_cast<value_type> (x)`. Keep
+  `static_cast` / `reinterpret_cast` for pointer and reference casts, where a functional cast is not possible or
+  would hide a `reinterpret_cast`.
 - Every file starts with the LGPL copyright header (at byte 0, then one blank line). After creating or editing C++
   files run `python3 .claude/skills/fix-file-headers/fix_headers.py <files>` (adds/repairs it; `--check` to only verify).
 - Public API gets a Doxygen `/** */` comment; expressions also need `@ingroup Expressions`.
