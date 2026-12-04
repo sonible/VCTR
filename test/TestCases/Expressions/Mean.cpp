@@ -32,8 +32,19 @@ TEMPLATE_PRODUCT_TEST_CASE ("Mean", "[VCTR][Expressions][mean]", (PlatformVector
     const auto meanU = vctr::mean << filter << srcUnaligned;
 
     const auto meanMemFn = srcA.mean();
-    const auto ref = ElementType (std::reduce (srcA.begin(), srcA.end()) / vctr::FloatType<vctr::RealType<ElementType>> (srcA.size()));
-    const auto refU = ElementType (std::reduce (srcUnaligned.begin(), srcUnaligned.end()) / vctr::FloatType<vctr::RealType<ElementType>> (srcUnaligned.size()));
+    const auto referenceMean = [] (const auto& src)
+    {
+        using Float = vctr::FloatType<vctr::RealType<ElementType>>;
+        const auto sum = std::reduce (src.begin(), src.end());
+
+        if constexpr (vctr::is::realNumber<ElementType>)
+            return ElementType (Float (sum) / Float (src.size()));
+        else
+            return ElementType (sum / Float (src.size()));
+    };
+
+    const auto ref = referenceMean (srcA);
+    const auto refU = referenceMean (srcUnaligned);
 
     const auto eps = vctr::RealType<ElementType> (0.001);
 

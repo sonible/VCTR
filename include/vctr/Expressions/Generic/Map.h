@@ -24,7 +24,7 @@ namespace vctr::detail
 {
 /** Asserts that start, end and length of a map range are finite. */
 template <class RangeType>
-constexpr void assertFiniteMapRange (const RangeType& range)
+constexpr void assertFiniteMapRange ([[maybe_unused]] const RangeType& range)
 {
     if (! std::is_constant_evaluated())
     {
