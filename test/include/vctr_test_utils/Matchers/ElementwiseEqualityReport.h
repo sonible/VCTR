@@ -291,8 +291,8 @@ bool computeElementwiseEqualityReport (ElementwiseEqualityReport& details, size_
             {
                 minAbsError = std::min (minAbsError, absError);
                 maxAbsError = std::max (maxAbsError, absError);
-                minRelError = std::min (minRelError, ElementwiseEqualityReport::relativeError (actual, reference));
-                maxRelError = std::max (maxRelError, ElementwiseEqualityReport::relativeError (actual, reference));
+                minRelError = std::min (minRelError, ElementwiseEqualityReport::relativeError (double (actual), double (reference)));
+                maxRelError = std::max (maxRelError, ElementwiseEqualityReport::relativeError (double (actual), double (reference)));
             }
 
             if (details.collectedMismatches.size() < ElementwiseEqualityReport::maxNumErrorValuesToReport)

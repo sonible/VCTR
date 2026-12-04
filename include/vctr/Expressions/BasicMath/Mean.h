@@ -83,9 +83,14 @@ public:
     template <size_t n>
     VCTR_FORCEDINLINE constexpr value_type finalizeReduction (const std::array<value_type, n>& sums) const
     {
+        using Float = FloatType<RealType<value_type>>;
+
         auto sum = n == 1 ? sums[0] : std::reduce (sums.begin(), sums.end());
 
-        return value_type (sum / FloatType<RealType<value_type>> (src.size()));
+        if constexpr (is::realNumber<value_type>)
+            return value_type (Float (sum) / Float (src.size()));
+        else
+            return value_type (sum / Float (src.size()));
     }
 };
 
@@ -153,9 +158,14 @@ public:
     template <size_t n>
     VCTR_FORCEDINLINE constexpr value_type finalizeReduction (const std::array<value_type, n>& sums) const
     {
+        using Float = FloatType<RealType<value_type>>;
+
         auto sum = n == 1 ? sums[0] : std::reduce (sums.begin(), sums.end());
 
-        return value_type (sum / FloatType<RealType<value_type>> (size()));
+        if constexpr (is::realNumber<value_type>)
+            return value_type (Float (sum) / Float (size()));
+        else
+            return value_type (sum / Float (size()));
     }
 };
 

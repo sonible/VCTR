@@ -19,3 +19,8 @@ if (APPLE)
 endif()
 
 target_link_libraries (vctr_test PRIVATE vctr vctr_test_utils vctr_test_cases Catch2::Catch2 gcem::gcem)
+
+# A few warning flags that are commonly used in sonible code
+if (CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+    target_compile_options (vctr_test PRIVATE -Wconversion -Wunused-parameter -Wunused-value -Wunused-variable -Wno-sign-conversion)
+endif()
