@@ -104,3 +104,44 @@ TEMPLATE_PRODUCT_TEST_CASE ("TransformedBy", "[VCTR][Expressions][transformation
 
     REQUIRE (counter == 10);
 }
+
+TEMPLATE_PRODUCT_TEST_CASE ("Expressions assigned to a destination of another element type", "[VCTR][Expressions][transformation]", (VCTR_ALL_EVALUATION_STRATEGIES), (float))
+{
+    VCTR_TEST_DEFINES (11)
+
+    // The expression's element type differs from the destination's, so the destination converts element-wise
+    vctr::Vector<float> floats (srcC.size());
+    for (size_t i = 0; i < floats.size(); ++i)
+        floats[i] = srcC[i] + (i % 2 == 0 ? 0.7f : -0.7f);
+
+    const vctr::Vector<int32_t> ints = vctr::transformedByStaticCastTo<int32_t> << srcC;
+
+    const auto intToFloatToDouble = [] (int32_t x) { return double (float (x)); };
+    const auto floatToIntToInt64 = [] (float x) { return int64_t (int32_t (x)); };
+
+    SECTION ("Construction")
+    {
+        const vctr::Vector<double> toDouble = filter << vctr::transformedByStaticCastTo<float> << ints;
+        const vctr::Vector<int64_t> toInt64 = filter << vctr::transformedByStaticCastTo<int32_t> << floats;
+        const vctr::Vector<double> sumToDouble = filter << (floats + floats);
+
+        REQUIRE_THAT (toDouble, vctr::EqualsMappedBy (intToFloatToDouble, ints));
+        REQUIRE_THAT (toInt64, vctr::EqualsMappedBy (floatToIntToInt64, floats));
+        REQUIRE_THAT (sumToDouble, vctr::EqualsMappedBy ([] (float x) { return double (x + x); }, floats));
+    }
+
+    SECTION ("Assignment")
+    {
+        vctr::Vector<double> toDouble (ints.size());
+        vctr::Vector<int64_t> toInt64 (floats.size());
+        vctr::Vector<double> sumToDouble (floats.size());
+
+        toDouble = filter << vctr::transformedByStaticCastTo<float> << ints;
+        toInt64 = filter << vctr::transformedByStaticCastTo<int32_t> << floats;
+        sumToDouble = filter << (floats + floats);
+
+        REQUIRE_THAT (toDouble, vctr::EqualsMappedBy (intToFloatToDouble, ints));
+        REQUIRE_THAT (toInt64, vctr::EqualsMappedBy (floatToIntToInt64, floats));
+        REQUIRE_THAT (sumToDouble, vctr::EqualsMappedBy ([] (float x) { return double (x + x); }, floats));
+    }
+}
