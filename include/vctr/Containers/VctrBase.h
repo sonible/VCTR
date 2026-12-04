@@ -1037,13 +1037,17 @@ protected:
                 }
             }
 
-            if constexpr (has::getNeon<Expression>)
+            // The SIMD paths store the expression's registers directly to the destination memory. If the element types
+            // differ, the scalar loop below converts each element instead.
+            constexpr bool elementTypesMatch = std::same_as<std::remove_cv_t<ValueType<Expression>>, ElementType>;
+
+            if constexpr (has::getNeon<Expression> && elementTypesMatch)
             {
                 assignExpressionTemplateNeon (e);
                 return;
             }
 
-            if constexpr (has::getAVX<Expression>)
+            if constexpr (has::getAVX<Expression> && elementTypesMatch)
             {
                 if constexpr (is::realFloatNumber<ElementType>)
                 {
@@ -1063,7 +1067,7 @@ protected:
                 }
             }
 
-            if constexpr (has::getSSE<Expression>)
+            if constexpr (has::getSSE<Expression> && elementTypesMatch)
             {
                 if (supportedCPUInstructionSets.sse4_1)
                 {
