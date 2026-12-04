@@ -135,7 +135,10 @@ struct NeonRegister<float>
 
     //==============================================================================
     // Type conversion
+    /** Converts with truncation towards zero, like a static_cast does. */
     static NeonRegister<int32_t> convertToInt (NeonRegister x);
+    /** Same as convertToInt, which already truncates on Neon. Exists for consistency with the x64 registers. */
+    static NeonRegister<int32_t> truncateToInt (NeonRegister x);
     static NeonRegister<int32_t> reinterpretAsInt (NeonRegister x);
     // clang-format on
 };
@@ -339,6 +342,7 @@ struct NeonRegister<uint64_t>
 };
 
 inline NeonRegister<int32_t> NeonRegister<float>::convertToInt (NeonRegister<float> x)       { return { vcvtq_s32_f32 (x.value) }; }
+inline NeonRegister<int32_t> NeonRegister<float>::truncateToInt (NeonRegister<float> x)      { return { vcvtq_s32_f32 (x.value) }; }
 inline NeonRegister<int32_t> NeonRegister<float>::reinterpretAsInt (NeonRegister<float> x)   { return { vreinterpretq_s32_f32 (x.value) }; }
 inline NeonRegister<int64_t> NeonRegister<double>::convertToInt (NeonRegister<double> x)     { return { vcvtq_s64_f64 (x.value) }; }
 inline NeonRegister<int64_t> NeonRegister<double>::reinterpretAsInt (NeonRegister<double> x) { return { vreinterpretq_s64_f64 (x.value) }; }

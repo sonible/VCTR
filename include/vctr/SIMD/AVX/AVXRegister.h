@@ -105,7 +105,10 @@ struct AVXRegister<float>
 
     //==============================================================================
     // Type conversion
+    /** Converts with the current rounding mode, which is round to nearest by default. */
     VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister<int32_t> convertToInt (AVXRegister x);
+    /** Converts with truncation towards zero, like a static_cast does. */
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister<int32_t> truncateToInt (AVXRegister x);
     VCTR_FORCEDINLINE VCTR_TARGET ("avx") static AVXRegister<int32_t> reinterpretAsInt (AVXRegister x);
     // clang-format on
 };
@@ -368,6 +371,7 @@ struct AVXRegister<uint64_t>
 };
 
 inline AVXRegister<int32_t> AVXRegister<float>::convertToInt (AVXRegister x)      { return { _mm256_cvtps_epi32 (x.value) }; }
+inline AVXRegister<int32_t> AVXRegister<float>::truncateToInt (AVXRegister x)     { return { _mm256_cvttps_epi32 (x.value) }; }
 inline AVXRegister<int32_t> AVXRegister<float>::reinterpretAsInt (AVXRegister x)  { return { _mm256_castps_si256 (x.value) }; }
 inline AVXRegister<int64_t> AVXRegister<double>::convertToInt (AVXRegister x)      { return { _mm256_cvtpd_epi64 (x.value) }; }
 inline AVXRegister<int64_t> AVXRegister<double>::reinterpretAsInt (AVXRegister x)  { return { _mm256_castpd_si256 (x.value) }; }

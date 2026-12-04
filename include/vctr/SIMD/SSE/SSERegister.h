@@ -145,7 +145,10 @@ struct SSERegister<float>
 
     //==============================================================================
     // Type conversion
+    /** Converts with the current rounding mode, which is round to nearest by default. */
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister<int32_t> convertToInt (SSERegister x);
+    /** Converts with truncation towards zero, like a static_cast does. */
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister<int32_t> truncateToInt (SSERegister x);
     VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SSERegister<int32_t> reinterpretAsInt (SSERegister x);
     // clang-format on
 };
@@ -411,6 +414,7 @@ struct SSERegister<uint64_t>
 };
 
 inline SSERegister<int32_t> SSERegister<float>::convertToInt (SSERegister x)      { return { _mm_cvtps_epi32 (x.value) }; }
+inline SSERegister<int32_t> SSERegister<float>::truncateToInt (SSERegister x)     { return { _mm_cvttps_epi32 (x.value) }; }
 inline SSERegister<int32_t> SSERegister<float>::reinterpretAsInt (SSERegister x)  { return { _mm_castps_si128 (x.value) }; }
 inline SSERegister<int64_t> SSERegister<double>::convertToInt (SSERegister x)     { return { _mm_cvtpd_epi64 (x.value) }; }
 inline SSERegister<int64_t> SSERegister<double>::reinterpretAsInt (SSERegister x) { return { _mm_castpd_si128 (x.value) }; }

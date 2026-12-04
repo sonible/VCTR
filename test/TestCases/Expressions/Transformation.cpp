@@ -88,6 +88,69 @@ TEMPLATE_PRODUCT_TEST_CASE ("TransformedByStaticCast", "[VCTR][Expressions][tran
     REQUIRE_THAT (castedToDouble, vctr::EqualsTransformedBy<toDoublePlus1> (srcA));
 }
 
+TEMPLATE_PRODUCT_TEST_CASE ("TransformedByStaticCast between int32 and float", "[VCTR][Expressions][transformation]", (VCTR_ALL_EVALUATION_STRATEGIES), (float))
+{
+    VCTR_TEST_DEFINES (11)
+
+    // Fractional values, so that truncating and rounding conversions give different results
+    vctr::Vector<float> floats (srcC.size());
+    for (size_t i = 0; i < floats.size(); ++i)
+        floats[i] = srcC[i] + (i % 2 == 0 ? 0.7f : -0.7f);
+
+    const vctr::Vector<int32_t> ints = vctr::transformedByStaticCastTo<int32_t> << srcC;
+
+    const vctr::Vector toInt = filter << vctr::transformedByStaticCastTo<int32_t> << floats;
+    REQUIRE_THAT (toInt, vctr::EqualsMappedBy ([] (float x) { return static_cast<int32_t> (x); }, floats));
+
+    const vctr::Vector toFloat = filter << vctr::transformedByStaticCastTo<float> << ints;
+    REQUIRE_THAT (toFloat, vctr::EqualsMappedBy ([] (int32_t x) { return static_cast<float> (x); }, ints));
+
+    const vctr::Vector toFloatChained = filter << vctr::transformedByStaticCastTo<float> << (ints + ints);
+    REQUIRE_THAT (toFloatChained, vctr::EqualsMappedBy ([] (int32_t x) { return static_cast<float> (x + x); }, ints));
+}
+
+TEMPLATE_PRODUCT_TEST_CASE ("TransformedByStaticCast between int32 and float through unaligned spans", "[VCTR][Expressions][transformation]", (VCTR_ALL_EVALUATION_STRATEGIES), (float))
+{
+    VCTR_TEST_DEFINES (12)
+
+    // Spans starting at index 1 of the Vectors are unaligned and not SIMD extended. With 11 elements, the evaluation
+    // ends with a scalar tail after the last full SIMD register.
+    vctr::Vector<float> floatStorage (srcC.size());
+    for (size_t i = 0; i < floatStorage.size(); ++i)
+        floatStorage[i] = srcC[i] + (i % 2 == 0 ? 0.7f : -0.7f);
+
+    const vctr::Vector<int32_t> intStorage = vctr::transformedByStaticCastTo<int32_t> << srcC;
+
+    const auto floats = floatStorage.subSpan (1);
+    const auto ints = intStorage.subSpan (1);
+    REQUIRE (floats.size() == 11);
+
+    SECTION ("Deduced Vector destination")
+    {
+        const vctr::Vector toInt = filter << vctr::transformedByStaticCastTo<int32_t> << floats;
+        const vctr::Vector toFloat = filter << vctr::transformedByStaticCastTo<float> << ints;
+
+        REQUIRE_THAT (toInt, vctr::EqualsMappedBy ([] (float x) { return static_cast<int32_t> (x); }, floats));
+        REQUIRE_THAT (toFloat, vctr::EqualsMappedBy ([] (int32_t x) { return static_cast<float> (x); }, ints));
+    }
+
+    SECTION ("Unaligned Span destination")
+    {
+        vctr::Vector<int32_t> toIntStorage (12, 0);
+        vctr::Vector<float> toFloatStorage (12, 0.0f);
+        auto toInt = toIntStorage.subSpan (1);
+        auto toFloat = toFloatStorage.subSpan (1);
+
+        toInt = filter << vctr::transformedByStaticCastTo<int32_t> << floats;
+        toFloat = filter << vctr::transformedByStaticCastTo<float> << ints;
+
+        REQUIRE_THAT (toInt, vctr::EqualsMappedBy ([] (float x) { return static_cast<int32_t> (x); }, floats));
+        REQUIRE_THAT (toFloat, vctr::EqualsMappedBy ([] (int32_t x) { return static_cast<float> (x); }, ints));
+        REQUIRE (toIntStorage[0] == 0);
+        REQUIRE (toFloatStorage[0] == 0.0f);
+    }
+}
+
 TEMPLATE_PRODUCT_TEST_CASE ("TransformedBy", "[VCTR][Expressions][transformation]", (PlatformVectorOps, VCTR_NATIVE_SIMD), (float, double, int32_t, int64_t))
 {
     VCTR_TEST_DEFINES (10)
@@ -103,4 +166,45 @@ TEMPLATE_PRODUCT_TEST_CASE ("TransformedBy", "[VCTR][Expressions][transformation
     REQUIRE_THAT (convertedToStringWithCount, vctr::EqualsTransformedBy<toStringPlus1> (srcA));
 
     REQUIRE (counter == 10);
+}
+
+TEMPLATE_PRODUCT_TEST_CASE ("Expressions assigned to a destination of another element type", "[VCTR][Expressions][transformation]", (VCTR_ALL_EVALUATION_STRATEGIES), (float))
+{
+    VCTR_TEST_DEFINES (11)
+
+    // The expression's element type differs from the destination's, so the destination converts element-wise
+    vctr::Vector<float> floats (srcC.size());
+    for (size_t i = 0; i < floats.size(); ++i)
+        floats[i] = srcC[i] + (i % 2 == 0 ? 0.7f : -0.7f);
+
+    const vctr::Vector<int32_t> ints = vctr::transformedByStaticCastTo<int32_t> << srcC;
+
+    const auto intToFloatToDouble = [] (int32_t x) { return static_cast<double> (static_cast<float> (x)); };
+    const auto floatToIntToInt64 = [] (float x) { return static_cast<int64_t> (static_cast<int32_t> (x)); };
+
+    SECTION ("Construction")
+    {
+        const vctr::Vector<double> toDouble = filter << vctr::transformedByStaticCastTo<float> << ints;
+        const vctr::Vector<int64_t> toInt64 = filter << vctr::transformedByStaticCastTo<int32_t> << floats;
+        const vctr::Vector<double> sumToDouble = filter << (floats + floats);
+
+        REQUIRE_THAT (toDouble, vctr::EqualsMappedBy (intToFloatToDouble, ints));
+        REQUIRE_THAT (toInt64, vctr::EqualsMappedBy (floatToIntToInt64, floats));
+        REQUIRE_THAT (sumToDouble, vctr::EqualsMappedBy ([] (float x) { return static_cast<double> (x + x); }, floats));
+    }
+
+    SECTION ("Assignment")
+    {
+        vctr::Vector<double> toDouble (ints.size());
+        vctr::Vector<int64_t> toInt64 (floats.size());
+        vctr::Vector<double> sumToDouble (floats.size());
+
+        toDouble = filter << vctr::transformedByStaticCastTo<float> << ints;
+        toInt64 = filter << vctr::transformedByStaticCastTo<int32_t> << floats;
+        sumToDouble = filter << (floats + floats);
+
+        REQUIRE_THAT (toDouble, vctr::EqualsMappedBy (intToFloatToDouble, ints));
+        REQUIRE_THAT (toInt64, vctr::EqualsMappedBy (floatToIntToInt64, floats));
+        REQUIRE_THAT (sumToDouble, vctr::EqualsMappedBy ([] (float x) { return static_cast<double> (x + x); }, floats));
+    }
 }
