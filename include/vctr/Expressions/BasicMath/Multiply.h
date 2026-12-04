@@ -36,9 +36,9 @@ public:
 
     VCTR_COMMON_BINARY_VEC_VEC_EXPRESSION_MEMBERS (MultiplyVectors, srcA, srcB)
 
-    VCTR_FORCEDINLINE constexpr auto operator[] (size_t i) const
+    VCTR_FORCEDINLINE constexpr value_type operator[] (size_t i) const
     {
-        return srcA[i] * srcB[i];
+        return value_type (srcA[i] * srcB[i]);
     }
 
     VCTR_FORCEDINLINE const value_type* evalNextVectorOpInExpressionChain (value_type* dst) const
