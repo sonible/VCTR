@@ -104,6 +104,9 @@ TEMPLATE_PRODUCT_TEST_CASE ("Addition of mixed or SIMD-unsupported element types
     const vctr::Vector filtered = filter << (a + b);
     const vctr::Vector unfiltered = a + b;
 
+    // operator[] must not leak the promoted int of 8 and 16 bit sources, filters would narrow it implicitly then
+    static_assert (std::same_as<decltype ((a + b)[0]), vctr::ValueType<decltype (a + b)>>);
+
     // The expression keeps the element type, while the reference below is subject to integer promotion
     using Result = vctr::ValueType<decltype (filtered)>;
 

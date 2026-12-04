@@ -57,3 +57,18 @@ TEMPLATE_PRODUCT_TEST_CASE ("Multiply in place", "[VCTR][Expressions][multiply]"
     REQUIRE_THAT (product1, vctr::EqualsTransformedBy<multiplication> (srcA, srcB).withEpsilon());
     REQUIRE_THAT (product2, vctr::EqualsTransformedBy<multiplication> (srcA, c).withEpsilon());
 }
+
+TEMPLATE_PRODUCT_TEST_CASE ("Multiply 8 and 16 bit integers", "[VCTR][Expressions][multiply]", (VCTR_ALL_EVALUATION_STRATEGIES), (int8_t, uint8_t, int16_t, uint16_t))
+{
+    using ElementType = typename TestType::ElementType;
+    [[maybe_unused]] constexpr auto& filter = TestType::filter;
+
+    const vctr::Vector<ElementType> a { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 };
+    const vctr::Vector<ElementType> b { 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1 };
+
+    // operator[] must not leak the promoted int, filters would narrow it implicitly then
+    static_assert (std::same_as<decltype ((a * b)[0]), ElementType>);
+
+    const vctr::Vector product = filter << (a * b);
+    REQUIRE_THAT (product, vctr::EqualsMappedBy ([] (ElementType x, ElementType y) { return ElementType (x * y); }, a, b));
+}

@@ -63,9 +63,9 @@ public:
         return false;
     }
 
-    VCTR_FORCEDINLINE constexpr auto operator[] (size_t i) const
+    VCTR_FORCEDINLINE constexpr value_type operator[] (size_t i) const
     {
-        return srcA[i] * srcB[i] + srcC[i];
+        return value_type (srcA[i] * srcB[i] + srcC[i]);
     }
 
     //==============================================================================
