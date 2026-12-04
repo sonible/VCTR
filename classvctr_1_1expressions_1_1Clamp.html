@@ -129,9 +129,36 @@ VCTR_FORCEDINLINE const value_type *&#160;</td><td class="memItemRight" valign="
 <tr class="memitem:a5c7532a1ec3d34f89e57acf5fde2129d"><td class="memItemLeft" align="right" valign="top"><a id="a5c7532a1ec3d34f89e57acf5fde2129d" name="a5c7532a1ec3d34f89e57acf5fde2129d"></a>
 VCTR_FORCEDINLINE const value_type *&#160;</td><td class="memItemRight" valign="bottom"><b>evalNextVectorOpInExpressionChain</b> (value_type *dst) const</td></tr>
 <tr class="separator:a5c7532a1ec3d34f89e57acf5fde2129d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a38fc79238b84e23b45563edf2a87a96c"><td class="memItemLeft" align="right" valign="top"><a id="a38fc79238b84e23b45563edf2a87a96c" name="a38fc79238b84e23b45563edf2a87a96c"></a>
+VCTR_FORCEDINLINE&#160;</td><td class="memItemRight" valign="bottom"><b>VCTR_TARGET</b> (&quot;avx&quot;) void prepareAVXEvaluation() const</td></tr>
+<tr class="separator:a38fc79238b84e23b45563edf2a87a96c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a185a0d779a61e827d35b6603df288dd7"><td class="memItemLeft" align="right" valign="top"><a id="a185a0d779a61e827d35b6603df288dd7" name="a185a0d779a61e827d35b6603df288dd7"></a>
+VCTR_FORCEDINLINE&#160;</td><td class="memItemRight" valign="bottom"><b>VCTR_TARGET</b> (&quot;avx2&quot;) void prepareAVXEvaluation() const</td></tr>
+<tr class="separator:a185a0d779a61e827d35b6603df288dd7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af728778d48c9daea97aeec1eafe7510d"><td class="memItemLeft" align="right" valign="top"><a id="af728778d48c9daea97aeec1eafe7510d" name="af728778d48c9daea97aeec1eafe7510d"></a>
+VCTR_FORCEDINLINE&#160;</td><td class="memItemRight" valign="bottom"><b>VCTR_TARGET</b> (&quot;fma&quot;) <a class="el" href="structvctr_1_1AVXRegister.html">AVXRegister</a>&lt; value_type &gt; getAVX(size_t i) const</td></tr>
+<tr class="separator:af728778d48c9daea97aeec1eafe7510d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afbc257e5d86a2987a4f7c4308b6789b2"><td class="memItemLeft" align="right" valign="top"><a id="afbc257e5d86a2987a4f7c4308b6789b2" name="afbc257e5d86a2987a4f7c4308b6789b2"></a>
+VCTR_FORCEDINLINE&#160;</td><td class="memItemRight" valign="bottom"><b>VCTR_TARGET</b> (&quot;avx2&quot;) <a class="el" href="structvctr_1_1AVXRegister.html">AVXRegister</a>&lt; value_type &gt; getAVX(size_t i) const</td></tr>
+<tr class="separator:afbc257e5d86a2987a4f7c4308b6789b2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a10c33b07434aa424abceeb66333daeaf"><td class="memItemLeft" align="right" valign="top"><a id="a10c33b07434aa424abceeb66333daeaf" name="a10c33b07434aa424abceeb66333daeaf"></a>
+VCTR_FORCEDINLINE&#160;</td><td class="memItemRight" valign="bottom"><b>VCTR_TARGET</b> (&quot;sse4.1&quot;) void prepareSSEEvaluation() const</td></tr>
+<tr class="separator:a10c33b07434aa424abceeb66333daeaf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7e76c3d28ad129a029e673ba7dcb571a"><td class="memItemLeft" align="right" valign="top"><a id="a7e76c3d28ad129a029e673ba7dcb571a" name="a7e76c3d28ad129a029e673ba7dcb571a"></a>
+VCTR_FORCEDINLINE&#160;</td><td class="memItemRight" valign="bottom"><b>VCTR_TARGET</b> (&quot;sse4.1&quot;) <a class="el" href="structvctr_1_1SSERegister.html">SSERegister</a>&lt; value_type &gt; getSSE(size_t i) const</td></tr>
+<tr class="separator:a7e76c3d28ad129a029e673ba7dcb571a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8f64e80f81c8a7731abc64cc35d3d6d9"><td class="memItemLeft" align="right" valign="top"><a id="a8f64e80f81c8a7731abc64cc35d3d6d9" name="a8f64e80f81c8a7731abc64cc35d3d6d9"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>prepareNeonEvaluation</b> () const</td></tr>
+<tr class="separator:a8f64e80f81c8a7731abc64cc35d3d6d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae19cf02da4fefad4fd30ab8a120f8429"><td class="memItemLeft" align="right" valign="top"><a id="ae19cf02da4fefad4fd30ab8a120f8429" name="ae19cf02da4fefad4fd30ab8a120f8429"></a>
+<a class="el" href="structvctr_1_1NeonRegister.html">NeonRegister</a>&lt; value_type &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>getNeon</b> (size_t i) const</td></tr>
+<tr class="separator:ae19cf02da4fefad4fd30ab8a120f8429"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
+<tr class="memitem:aaddf2b5c032486d008590710f06c0048"><td class="memItemLeft" align="right" valign="top">static constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classvctr_1_1expressions_1_1Clamp.html#aaddf2b5c032486d008590710f06c0048">supportsSIMDMinMax</a> = Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32</td></tr>
+<tr class="memdesc:aaddf2b5c032486d008590710f06c0048"><td class="mdescLeft">&#160;</td><td class="mdescRight">All SIMD register types offer min and max for these types.  <br /></td></tr>
+<tr class="separator:aaddf2b5c032486d008590710f06c0048"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9d630488273f0be136eb816119c50112"><td class="memItemLeft" align="right" valign="top"><a id="a9d630488273f0be136eb816119c50112" name="a9d630488273f0be136eb816119c50112"></a>
 static constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><b>clampLow</b> = ClampLow::value</td></tr>
 <tr class="separator:a9d630488273f0be136eb816119c50112"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -139,6 +166,33 @@ static constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><b>clam
 static constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><b>clampHigh</b> = ClampHigh::value</td></tr>
 <tr class="separator:ac21942b0c99eaf3eb405c7cb77602efe"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<h2 class="groupheader">Member Data Documentation</h2>
+<a id="aaddf2b5c032486d008590710f06c0048" name="aaddf2b5c032486d008590710f06c0048"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaddf2b5c032486d008590710f06c0048">&#9670;&#160;</a></span>supportsSIMDMinMax</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;size_t extent, class SrcType , is::constantWithType&lt; bool &gt; ClampLow, is::constantWithType&lt; bool &gt; ClampHigh&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr bool <a class="el" href="classvctr_1_1expressions_1_1Clamp.html">vctr::expressions::Clamp</a>&lt; extent, SrcType, <a class="el" href="classvctr_1_1expressions_1_1Clamp.html">ClampLow</a>, <a class="el" href="classvctr_1_1expressions_1_1Clamp.html">ClampHigh</a> &gt;::supportsSIMDMinMax = Expression::CommonElement::isRealFloat || Expression::CommonElement::isInt32 || Expression::CommonElement::isUint32</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>All SIMD register types offer min and max for these types. </p>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/vctr/Expressions/BasicMath/<a class="el" href="Clamp_8h_source.html">Clamp.h</a></li>
 </ul>

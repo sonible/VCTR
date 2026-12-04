@@ -94,6 +94,7 @@ $(document).ready(function(){initNavTree('classvctr_1_1expressions_1_1Map.html',
   <div class="summary">
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pub-attribs">Public Attributes</a> &#124;
 <a href="classvctr_1_1expressions_1_1Map-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">vctr::expressions::Map&lt; extent, SrcType, RangeType &gt; Class Template Reference</div></div>
 </div><!--header-->
@@ -128,6 +129,27 @@ VCTR_FORCEDINLINE const value_type *&#160;</td><td class="memItemRight" valign="
 <tr class="memitem:a138c8b9ba134f0f72e4a31ee090420df"><td class="memItemLeft" align="right" valign="top"><a id="a138c8b9ba134f0f72e4a31ee090420df" name="a138c8b9ba134f0f72e4a31ee090420df"></a>
 VCTR_FORCEDINLINE const value_type *&#160;</td><td class="memItemRight" valign="bottom"><b>evalNextVectorOpInExpressionChain</b> (value_type *dst) const</td></tr>
 <tr class="separator:a138c8b9ba134f0f72e4a31ee090420df"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af48806c1850667277af8af7204f19b35"><td class="memItemLeft" align="right" valign="top"><a id="af48806c1850667277af8af7204f19b35" name="af48806c1850667277af8af7204f19b35"></a>
+VCTR_FORCEDINLINE&#160;</td><td class="memItemRight" valign="bottom"><b>VCTR_TARGET</b> (&quot;avx&quot;) void prepareAVXEvaluation() const</td></tr>
+<tr class="separator:af48806c1850667277af8af7204f19b35"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
+Public Attributes</h2></td></tr>
+<tr class="memitem:a404413c0cd41a265148f5e75f2ab0dd8"><td class="memItemLeft" align="right" valign="top"><a id="a404413c0cd41a265148f5e75f2ab0dd8" name="a404413c0cd41a265148f5e75f2ab0dd8"></a>
+VCTR_FORCEDINLINE VCTR_TARGET(&quot;fma&quot;) <a class="el" href="structvctr_1_1AVXRegister.html">AVXRegister</a>&lt; value_type &gt; getAVX(size_t i) const &amp;&amp;has value_type&#160;</td><td class="memItemRight" valign="bottom"><b>srcDstLenRatio</b> = 0</td></tr>
+<tr class="separator:a404413c0cd41a265148f5e75f2ab0dd8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aafa521bbc5e745dc56df6a6fbd686258"><td class="memItemLeft" align="right" valign="top"><a id="aafa521bbc5e745dc56df6a6fbd686258" name="aafa521bbc5e745dc56df6a6fbd686258"></a>
+value_type&#160;</td><td class="memItemRight" valign="bottom"><b>dstRangeStart</b> = 0</td></tr>
+<tr class="separator:aafa521bbc5e745dc56df6a6fbd686258"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a622d356ea31660aa056f3a7113fd1133"><td class="memItemLeft" align="right" valign="top"><a id="a622d356ea31660aa056f3a7113fd1133" name="a622d356ea31660aa056f3a7113fd1133"></a>
+<a class="el" href="unionvctr_1_1ExpressionTemplateBase_1_1SIMDRegisterUnion.html">SIMDRegisterUnion</a>&lt; Expression &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>srcRangeStartNegatedSIMD</b> {}</td></tr>
+<tr class="separator:a622d356ea31660aa056f3a7113fd1133"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3b1c118b978af8ec5a5ade671bae7173"><td class="memItemLeft" align="right" valign="top"><a id="a3b1c118b978af8ec5a5ade671bae7173" name="a3b1c118b978af8ec5a5ade671bae7173"></a>
+<a class="el" href="unionvctr_1_1ExpressionTemplateBase_1_1SIMDRegisterUnion.html">SIMDRegisterUnion</a>&lt; Expression &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>srcDstLenRatioSIMD</b> {}</td></tr>
+<tr class="separator:a3b1c118b978af8ec5a5ade671bae7173"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a646f5e65c3a201761b40e5ffa1c6ea08"><td class="memItemLeft" align="right" valign="top"><a id="a646f5e65c3a201761b40e5ffa1c6ea08" name="a646f5e65c3a201761b40e5ffa1c6ea08"></a>
+<a class="el" href="unionvctr_1_1ExpressionTemplateBase_1_1SIMDRegisterUnion.html">SIMDRegisterUnion</a>&lt; Expression &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>dstRangeStartSIMD</b> {}</td></tr>
+<tr class="separator:a646f5e65c3a201761b40e5ffa1c6ea08"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/vctr/Expressions/Generic/<a class="el" href="Map_8h_source.html">Map.h</a></li>

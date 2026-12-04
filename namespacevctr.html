@@ -582,7 +582,7 @@ requires (sizeof... (RuntimeArgs) &gt; 0)</td></tr>
 <tr class="separator:gab4384c06fb1d554d76f83643447159e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga039f6eeff0c66a878832646d69ee05c8"><td class="memTemplParams" colspan="2">template&lt;is::realFloatNumber T&gt; </td></tr>
 <tr class="memitem:ga039f6eeff0c66a878832646d69ee05c8"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="group__Expressions.html#ga039f6eeff0c66a878832646d69ee05c8">mapTo0To1</a> (T srcValueRangeStart, T srcValueRangeEnd)</td></tr>
-<tr class="memdesc:ga039f6eeff0c66a878832646d69ee05c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maps all source element values from teh range [srcValueRangeStart to srcValueRangeEnd] to values in the range [0.0 to 1.0].  <br /></td></tr>
+<tr class="memdesc:ga039f6eeff0c66a878832646d69ee05c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maps all source element values from the range [srcValueRangeStart to srcValueRangeEnd] to values in the range [0.0 to 1.0].  <br /></td></tr>
 <tr class="separator:ga039f6eeff0c66a878832646d69ee05c8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gaea7f8d380f1eadb6615c56b8246544d9"><td class="memTemplParams" colspan="2">template&lt;class Fn &gt; </td></tr>
 <tr class="memitem:gaea7f8d380f1eadb6615c56b8246544d9"><td class="memTemplItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="group__Expressions.html#gaea7f8d380f1eadb6615c56b8246544d9">transformedBy</a> (Fn &amp;&amp;fn)</td></tr>
@@ -1473,7 +1473,7 @@ requires (sizeof... (RuntimeArgs) &gt; 0)</div>
 <div class="line">{</div>
 <div class="line">    <span class="keywordflow">return</span> makeExpressionChainBuilderWithRuntimeArgs&lt;Clamp&gt; (lowerBound, upperBound);</div>
 <div class="line">}</div>
-<div class="ttc" id="agroup__Expressions_html_gadb6fc764c304eda32439875e7b50d485"><div class="ttname"><a href="group__Expressions.html#gadb6fc764c304eda32439875e7b50d485">vctr::clamp</a></div><div class="ttdeci">constexpr auto clamp(T lowerBound, T upperBound)</div><div class="ttdoc">Ensures that the elements are not lower than lowerBound and not higher than upperBound.</div><div class="ttdef"><b>Definition:</b> Clamp.h:313</div></div>
+<div class="ttc" id="agroup__Expressions_html_gadb6fc764c304eda32439875e7b50d485"><div class="ttname"><a href="group__Expressions.html#gadb6fc764c304eda32439875e7b50d485">vctr::clamp</a></div><div class="ttdeci">constexpr auto clamp(T lowerBound, T upperBound)</div><div class="ttdoc">Ensures that the elements are not lower than lowerBound and not higher than upperBound.</div><div class="ttdef"><b>Definition:</b> Clamp.h:490</div></div>
 </div><!-- fragment --><p>The expression chain created like that will later pass the two arguments to the void applyRuntimeArgs member function of the expression in the same order as they were passed to makeExpressionChainBuilderWithRuntimeArgs – so in case you want to build an expression that takes runtime arguments, make sure to implement that function. </p>
 
 </div>

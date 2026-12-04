@@ -3,6 +3,7 @@ var hierarchy =
     [ "vctr::AlignedAllocator< ElementType, alignmentInBytes >", "classvctr_1_1AlignedAllocator.html", null ],
     [ "vctr::AVXRegister< T >", "structvctr_1_1AVXRegister.html", null ],
     [ "vctr::AVXRegister< typename CommonSrcElement::Type >", "structvctr_1_1AVXRegister.html", null ],
+    [ "vctr::AVXRegister< value_type >", "structvctr_1_1AVXRegister.html", null ],
     [ "vctr::BinaryCaseDistinctionConfig< caseTrueExpression, op, Threshold, caseFalseExpression >", "structvctr_1_1BinaryCaseDistinctionConfig.html", null ],
     [ "vctr::CombinedStorageInfo< First, Others >", "structvctr_1_1CombinedStorageInfo.html", null ],
     [ "vctr::CombinedStorageInfo< First, Others... >", "structvctr_1_1CombinedStorageInfo_3_01First_00_01Others_8_8_8_01_4.html", null ],

@@ -2024,7 +2024,7 @@ template&lt;is::range RangeType&gt; </div>
 </div><div class="memdoc">
 
 <p>Maps all source element values from srcValueRange to values in dstValueRange. </p>
-<p>The expression does not check if the source values are actually in the expected range. </p>
+<p>The expression does not check if the source values are actually in the expected range. All range bounds must be finite and the source range must not be empty, which is asserted in debug builds. Due to floating point rounding, results for source values at or close to the end of the source range can exceed the destination range by a few ULP. Clamp the result if you need a hard guarantee. </p>
 
 </div>
 </div>
@@ -2069,7 +2069,7 @@ template&lt;is::realFloatNumber T&gt; </div>
 </div><div class="memdoc">
 
 <p>Maps all source element values from the range srcValueRangeStart to srcValueRangeEnd to values in [dstValueRangeStart, dstValueRangeEnd]. </p>
-<p>The expression does not check if the source values are actually in the expected range. </p>
+<p>The expression does not check if the source values are actually in the expected range. All range bounds must be finite and the source range must not be empty, which is asserted in debug builds. Due to floating point rounding, results for source values at or close to the end of the source range can exceed the destination range by a few ULP. Clamp the result if you need a hard guarantee. </p>
 
 </div>
 </div>
@@ -2092,7 +2092,7 @@ template&lt;is::range RangeType&gt; </div>
 </div><div class="memdoc">
 
 <p>Maps all source element values from the range [0.0 to 1.0] to values in dstValueRange. </p>
-<p>The expression does not check if the source values are actually in the expected range. </p>
+<p>The expression does not check if the source values are actually in the expected range. All range bounds must be finite, which is asserted in debug builds. Due to floating point rounding, results for source values at or close to the end of the source range can exceed the destination range by a few ULP. Clamp the result if you need a hard guarantee. </p>
 
 </div>
 </div>
@@ -2125,7 +2125,7 @@ template&lt;is::realFloatNumber T&gt; </div>
 </div><div class="memdoc">
 
 <p>Maps all source element values from the range [0.0 to 1.0] to values in the range from [dstValueRangeStart to dstValueRangeEnd]. </p>
-<p>The expression does not check if the source values are actually in the expected range. </p>
+<p>The expression does not check if the source values are actually in the expected range. All range bounds must be finite, which is asserted in debug builds. Due to floating point rounding, results for source values at or close to the end of the source range can exceed the destination range by a few ULP. Clamp the result if you need a hard guarantee. </p>
 
 </div>
 </div>
@@ -2148,7 +2148,7 @@ template&lt;is::range RangeType&gt; </div>
 </div><div class="memdoc">
 
 <p>Maps all source element values from srcValueRange to values in the range [0.0 to 1.0]. </p>
-<p>The expression does not check if the source values are actually in the expected range. </p>
+<p>The expression does not check if the source values are actually in the expected range. The range bounds must be finite and the range must not be empty, which is asserted in debug builds. </p>
 
 </div>
 </div>
@@ -2180,8 +2180,8 @@ template&lt;is::realFloatNumber T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p>Maps all source element values from teh range [srcValueRangeStart to srcValueRangeEnd] to values in the range [0.0 to 1.0]. </p>
-<p>The expression does not check if the source values are actually in the expected range. </p>
+<p>Maps all source element values from the range [srcValueRangeStart to srcValueRangeEnd] to values in the range [0.0 to 1.0]. </p>
+<p>The expression does not check if the source values are actually in the expected range. The range bounds must be finite and the range must not be empty, which is asserted in debug builds. </p>
 
 </div>
 </div>

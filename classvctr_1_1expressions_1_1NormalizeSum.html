@@ -94,6 +94,7 @@ $(document).ready(function(){initNavTree('classvctr_1_1expressions_1_1NormalizeS
   <div class="summary">
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pub-attribs">Public Attributes</a> &#124;
 <a href="classvctr_1_1expressions_1_1NormalizeSum-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">vctr::expressions::NormalizeSum&lt; extent, SrcType &gt; Class Template Reference</div></div>
 </div><!--header-->
@@ -128,6 +129,15 @@ VCTR_FORCEDINLINE const value_type *&#160;</td><td class="memItemRight" valign="
 <tr class="memitem:ab535ef85086f9061ef9c2ab6065c99fe"><td class="memItemLeft" align="right" valign="top"><a id="ab535ef85086f9061ef9c2ab6065c99fe" name="ab535ef85086f9061ef9c2ab6065c99fe"></a>
 VCTR_FORCEDINLINE const value_type *&#160;</td><td class="memItemRight" valign="bottom"><b>evalNextVectorOpInExpressionChain</b> (value_type *dst) const</td></tr>
 <tr class="separator:ab535ef85086f9061ef9c2ab6065c99fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a66d9b87a104e76425ccab3960a3a4d47"><td class="memItemLeft" align="right" valign="top"><a id="a66d9b87a104e76425ccab3960a3a4d47" name="a66d9b87a104e76425ccab3960a3a4d47"></a>
+VCTR_FORCEDINLINE&#160;</td><td class="memItemRight" valign="bottom"><b>VCTR_TARGET</b> (&quot;avx&quot;) void prepareAVXEvaluation() const</td></tr>
+<tr class="separator:a66d9b87a104e76425ccab3960a3a4d47"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
+Public Attributes</h2></td></tr>
+<tr class="memitem:a87aeacc771171ae5c78a485f66ce0506"><td class="memItemLeft" align="right" valign="top"><a id="a87aeacc771171ae5c78a485f66ce0506" name="a87aeacc771171ae5c78a485f66ce0506"></a>
+VCTR_FORCEDINLINE VCTR_TARGET(&quot;fma&quot;) <a class="el" href="structvctr_1_1AVXRegister.html">AVXRegister</a>&lt; value_type &gt; getAVX(size_t i) const &amp;&amp;has <a class="el" href="unionvctr_1_1ExpressionTemplateBase_1_1SIMDRegisterUnion.html">SIMDRegisterUnion</a>&lt; Expression &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>srcSumSIMD</b> {}</td></tr>
+<tr class="separator:a87aeacc771171ae5c78a485f66ce0506"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/vctr/Expressions/BasicMath/<a class="el" href="NormalizeSum_8h_source.html">NormalizeSum.h</a></li>

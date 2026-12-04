@@ -19,5 +19,6 @@ var searchData=
   ['audioblockchannelreduction_16',['AudioBlockChannelReduction',['../classvctr_1_1expressions_1_1AudioBlockChannelReduction.html',1,'vctr::expressions']]],
   ['avxfilter_17',['AVXFilter',['../classvctr_1_1expressions_1_1AVXFilter.html',1,'vctr::expressions']]],
   ['avxregister_18',['AVXRegister',['../structvctr_1_1AVXRegister.html',1,'vctr']]],
-  ['avxregister_3c_20typename_20commonsrcelement_3a_3atype_20_3e_19',['AVXRegister&lt; typename CommonSrcElement::Type &gt;',['../structvctr_1_1AVXRegister.html',1,'vctr']]]
+  ['avxregister_3c_20typename_20commonsrcelement_3a_3atype_20_3e_19',['AVXRegister&lt; typename CommonSrcElement::Type &gt;',['../structvctr_1_1AVXRegister.html',1,'vctr']]],
+  ['avxregister_3c_20value_5ftype_20_3e_20',['AVXRegister&lt; value_type &gt;',['../structvctr_1_1AVXRegister.html',1,'vctr']]]
 ];
