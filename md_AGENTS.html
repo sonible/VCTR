@@ -148,6 +148,7 @@ Conventions</h1>
 <li><code>snake_case</code> headers are user-includable; <code>CamelCase</code> headers are implementation details that only work via <code><a class="el" href="vctr_8h_source.html">vctr.h</a></code> (they have no includes of their own).</li>
 <li>Member functions: <code>camelCase</code>, except forwarded std members which keep <code>snake_case</code> (<code>size()</code>, <code>push_back()</code>).</li>
 <li>Style: <code>.clang-format</code> (Allman braces, space before call parentheses: <code>foo (x)</code>, <code>std::abs (v)</code>, but <code>size()</code> with no args).</li>
+<li>Value conversions use functional casts: <code>value_type (x)</code>, <code>float (i)</code>, not <code>static_cast&lt;value_type&gt; (x)</code>. Keep <code>static_cast</code> / <code>reinterpret_cast</code> for pointer and reference casts, where a functional cast is not possible or would hide a <code>reinterpret_cast</code>.</li>
 <li>Every file starts with the LGPL copyright header (at byte 0, then one blank line). After creating or editing C++ files run <code>python3 .claude/skills/fix-file-headers/fix_headers.py &lt;files&gt;</code> (adds/repairs it; <code>--check</code> to only verify).</li>
 <li>Public API gets a Doxygen <code>/** */</code> comment; expressions also need <code>@ingroup Expressions</code>.</li>
 <li>Prefer <code>constexpr</code>; operations must be usable in compile-time contexts where possible (gcem for math when <code>std::is_constant_evaluated()</code>).</li>
