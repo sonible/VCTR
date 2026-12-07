@@ -65,6 +65,8 @@ target_sources (vctr_test_cases INTERFACE
 
         TestCases/Utils/CompileTimeRandomArray.cpp)
 
+target_link_libraries (vctr_test_cases INTERFACE vctr_test_utils)
+
 # The random test data is generated at compile time by vctr_utils/compile_time_random_array.h, which requires
 # VCTR_RANDOM_SEED to be defined. One seed is chosen per configure run and shared by all test cases. vctr_test prints
 # it at startup, pass it back via -D VCTR_TEST_RANDOM_SEED=<seed> to reproduce the test data of that build.
@@ -81,7 +83,7 @@ else()
 endif()
 
 message (STATUS "VCTR: Random seed for the unit test data: ${VCTR_TEST_EFFECTIVE_RANDOM_SEED}")
-target_compile_definitions (vctr_test_cases INTERFACE VCTR_RANDOM_SEED=${VCTR_TEST_EFFECTIVE_RANDOM_SEED}u)
+target_compile_definitions (vctr_test_utils INTERFACE VCTR_RANDOM_SEED=${VCTR_TEST_EFFECTIVE_RANDOM_SEED}u)
 
 if (VCTR_BUILD_TEST)
     add_subdirectory (TestMain)
