@@ -20,7 +20,7 @@
   ==============================================================================
 */
 
-#include <vctr_test_utils/vctr_test_common.h>
+#include <vctr_test_utils/vctr_split_complex_test_common.h>
 
 template <class T>
 T subtraction (T a, T b) { return a - b; }
@@ -81,5 +81,24 @@ TEMPLATE_PRODUCT_TEST_CASE ("Subtraction of mixed or SIMD-unsupported element ty
     {
         REQUIRE (filtered[i] == Result (a[i] - b[i]));
         REQUIRE (unfiltered[i] == Result (a[i] - b[i]));
+    }
+}
+
+TEMPLATE_TEST_CASE ("SplitComplex subtraction", "[VCTR][Expressions][SplitComplex][subtract]", float, double)
+{
+    // An odd size larger than any SIMD register, so that both the SIMD loop and the scalar tail are used
+    VCTR_SPLIT_COMPLEX_TEST_DEFINES (101)
+
+    SECTION ("Vector minus vector")
+    {
+        const vctr::SplitComplexVector<TestType> difference = splitA - splitB;
+        REQUIRE_THAT (interleaved (difference), vctr::EqualsTransformedBy<subtraction> (srcA, srcB).withEpsilon().withMargin (margin<TestType>));
+    }
+
+    SECTION ("Vector minus complex scalar")
+    {
+        const auto complexScalar = Complex (TestType (1.5), TestType (-2));
+        const vctr::SplitComplexVector<TestType> difference = splitA - complexScalar;
+        REQUIRE_THAT (interleaved (difference), vctr::EqualsTransformedBy<subtraction> (srcA, complexScalar).withEpsilon().withMargin (margin<TestType>));
     }
 }

@@ -20,7 +20,7 @@
   ==============================================================================
 */
 
-#include <vctr_test_utils/vctr_test_common.h>
+#include <vctr_test_utils/vctr_split_complex_test_common.h>
 
 #if VCTR_MSVC
 // MSVC emits warnings about instanciations of division<std::complex<uint32_t>> - which is probably a false warning
@@ -95,6 +95,85 @@ TEMPLATE_PRODUCT_TEST_CASE ("Division of mixed or SIMD-unsupported element types
     {
         REQUIRE (filtered[i] == Result (a[i] / b[i]));
         REQUIRE (unfiltered[i] == Result (a[i] / b[i]));
+    }
+}
+
+TEMPLATE_TEST_CASE ("SplitComplex division", "[VCTR][Expressions][SplitComplex][divide]", float, double)
+{
+    // An odd size larger than any SIMD register, so that both the SIMD loop and the scalar tail are used
+    VCTR_SPLIT_COMPLEX_TEST_DEFINES (101)
+
+    auto division = [] (Complex a, Complex b) { return a / b; };
+
+    SECTION ("Vector divided by vector")
+    {
+        const vctr::SplitComplexVector<TestType> quotient = splitA / splitB;
+        REQUIRE_THAT (interleaved (quotient), vctr::EqualsTransformedBy<division> (srcA, srcB).withEpsilon().withMargin (margin<TestType>));
+    }
+
+    SECTION ("Vector divided by real scalar")
+    {
+        const auto realScalar = TestType (-2.5);
+        const vctr::SplitComplexVector<TestType> quotient = splitA / realScalar;
+        REQUIRE_THAT (interleaved (quotient), vctr::EqualsTransformedBy<division> (srcA, Complex (realScalar)).withEpsilon().withMargin (margin<TestType>));
+    }
+
+    SECTION ("Vector divided by complex scalar")
+    {
+        const auto complexScalar = Complex (TestType (1.5), TestType (-2));
+        const vctr::SplitComplexVector<TestType> quotient = splitA / complexScalar;
+        REQUIRE_THAT (interleaved (quotient), vctr::EqualsTransformedBy<division> (srcA, complexScalar).withEpsilon().withMargin (margin<TestType>));
+    }
+}
+
+TEMPLATE_TEST_CASE ("SplitComplex division by small values", "[VCTR][Expressions][SplitComplex][divide]", float, double)
+{
+    using Complex = std::complex<TestType>;
+
+    // An odd size larger than any SIMD register, so that both the SIMD loop and the scalar tail are used
+    constexpr size_t size = 101;
+
+    // The squared magnitude of a value with parts of this size is a subnormal number whose reciprocal overflows
+    constexpr auto smallParts = std::same_as<TestType, float> ? TestType (1e-20) : TestType (1e-160);
+
+    // A subnormal number whose reciprocal overflows
+    constexpr auto subnormal = std::same_as<TestType, float> ? TestType (1e-39) : TestType (1e-310);
+
+    // A normal number whose square underflows to zero
+    constexpr auto tiny = std::same_as<TestType, float> ? TestType (1e-30) : TestType (1e-200);
+
+    const auto filled = [&] (Complex value)
+    {
+        vctr::SplitComplexVector<TestType> v (size);
+        v.fill (value);
+        return v;
+    };
+
+    const vctr::Vector<Complex> expected (size, Complex (1, 1));
+
+    SECTION ("Vector divided by vector")
+    {
+        const vctr::SplitComplexVector<TestType> quotient = filled ({ smallParts, smallParts }) / filled ({ smallParts, 0 });
+        REQUIRE_THAT (interleaved (quotient), vctr::Equals (expected).withEpsilon (vctr::detail::defaultEpsilon<TestType>));
+    }
+
+    SECTION ("Vector divided by real scalar")
+    {
+        const vctr::SplitComplexVector<TestType> quotient = filled ({ subnormal, subnormal }) / subnormal;
+        REQUIRE_THAT (interleaved (quotient), vctr::Equals (expected).withEpsilon (vctr::detail::defaultEpsilon<TestType>));
+    }
+
+    SECTION ("Vector divided by tiny complex scalar")
+    {
+        const vctr::SplitComplexVector<TestType> realDivisor = filled ({ tiny, tiny }) / Complex (tiny, 0);
+        REQUIRE_THAT (interleaved (realDivisor), vctr::Equals (expected).withEpsilon (vctr::detail::defaultEpsilon<TestType>));
+
+        const vctr::SplitComplexVector<TestType> imagDivisor = filled ({ -tiny, tiny }) / Complex (0, tiny);
+        REQUIRE_THAT (interleaved (imagDivisor), vctr::Equals (expected).withEpsilon (vctr::detail::defaultEpsilon<TestType>));
+
+        // 2i * tiny / ((1 + i) * tiny) = 1 + i
+        const vctr::SplitComplexVector<TestType> complexDivisor = filled ({ 0, 2 * tiny }) / Complex (tiny, tiny);
+        REQUIRE_THAT (interleaved (complexDivisor), vctr::Equals (expected).withEpsilon (vctr::detail::defaultEpsilon<TestType>));
     }
 }
 } // namespace test::divide

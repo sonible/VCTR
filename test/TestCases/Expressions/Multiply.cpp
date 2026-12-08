@@ -20,10 +20,13 @@
   ==============================================================================
 */
 
-#include <vctr_test_utils/vctr_test_common.h>
+#include <vctr_test_utils/vctr_split_complex_test_common.h>
 
 template <class T>
 T multiplication (T a, T b) { return a * b; }
+
+template <std::floating_point T>
+std::complex<T> multiplicationWithConjugate (std::complex<T> a, std::complex<T> b) { return a * std::conj (b); }
 
 TEMPLATE_PRODUCT_TEST_CASE ("Multiply", "[VCTR][Expressions][multiply]", (PlatformVectorOps, VCTR_NATIVE_SIMD), (float, double, int32_t, uint32_t, int64_t, uint64_t, std::complex<float>, std::complex<double>) )
 {
@@ -78,4 +81,49 @@ TEMPLATE_PRODUCT_TEST_CASE ("Multiply 8 and 16 bit integers", "[VCTR][Expression
 
     const vctr::Vector product = filter << (a * b);
     REQUIRE_THAT (product, vctr::EqualsMappedBy ([] (ElementType x, ElementType y) { return ElementType (x * y); }, a, b));
+}
+
+TEMPLATE_TEST_CASE ("SplitComplex multiplication", "[VCTR][Expressions][SplitComplex][multiply]", float, double)
+{
+    // An odd size larger than any SIMD register, so that both the SIMD loop and the scalar tail are used
+    VCTR_SPLIT_COMPLEX_TEST_DEFINES (101)
+
+    SECTION ("Vector times vector")
+    {
+        const vctr::SplitComplexVector<TestType> product = splitA * splitB;
+        REQUIRE_THAT (interleaved (product), vctr::EqualsTransformedBy<multiplication> (srcA, srcB).withEpsilon().withMargin (margin<TestType>));
+    }
+
+    SECTION ("Vector times real scalar")
+    {
+        const auto realScalar = TestType (-2.5);
+        const vctr::SplitComplexVector<TestType> scaledByReal = splitA * realScalar;
+        REQUIRE_THAT (interleaved (scaledByReal), vctr::EqualsTransformedBy<multiplication> (srcA, Complex (realScalar)).withEpsilon().withMargin (margin<TestType>));
+    }
+
+    SECTION ("Vector times complex scalar")
+    {
+        const auto complexScalar = Complex (TestType (1.5), TestType (-2));
+        const vctr::SplitComplexVector<TestType> scaledByComplex = splitA * complexScalar;
+        REQUIRE_THAT (interleaved (scaledByComplex), vctr::EqualsTransformedBy<multiplication> (srcA, complexScalar).withEpsilon().withMargin (margin<TestType>));
+    }
+}
+
+TEMPLATE_TEST_CASE ("SplitComplex multiplication with less elements than a SIMD register", "[VCTR][Expressions][SplitComplex][multiply]", float, double)
+{
+    VCTR_SPLIT_COMPLEX_TEST_DEFINES (3)
+
+    const vctr::SplitComplexVector<TestType> product = splitA * splitB;
+
+    REQUIRE_THAT (interleaved (product), vctr::EqualsTransformedBy<multiplication> (srcA, srcB).withEpsilon().withMargin (margin<TestType>));
+}
+
+TEMPLATE_TEST_CASE ("SplitComplex multiplyConjugate", "[VCTR][Expressions][SplitComplex][multiplyConjugate]", float, double)
+{
+    // An odd size larger than any SIMD register, so that both the SIMD loop and the scalar tail are used
+    VCTR_SPLIT_COMPLEX_TEST_DEFINES (101)
+
+    const vctr::SplitComplexVector<TestType> conjProd = vctr::multiplyConjugate (splitA, splitB);
+
+    REQUIRE_THAT (interleaved (conjProd), vctr::EqualsTransformedBy<multiplicationWithConjugate> (srcA, srcB).withEpsilon().withMargin (margin<TestType>));
 }
