@@ -45,7 +45,7 @@ TEMPLATE_TEST_CASE ("SplitComplex conjugate", "[VCTR][Expressions][SplitComplex]
     REQUIRE_THAT (interleaved (conjOfContainer), vctr::EqualsTransformedBy<conjugate> (srcA));
 
     const vctr::SplitComplexVector<TestType> conjOfExpression = vctr::conjugate << (splitA * splitB);
-    requireApproxEqual (conjOfExpression, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto, auto) { return std::conj (a * b); }));
+    requireChainResult (conjOfExpression, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto, auto) { return conjugateOf (a * b); });
 
     // Chained builders
     const vctr::SplitComplexVector<TestType> twice = vctr::conjugate << vctr::conjugate << splitA;

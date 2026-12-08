@@ -73,14 +73,14 @@ TEMPLATE_TEST_CASE ("SplitComplex Expression Chains", "[VCTR][Expressions][Split
     {
         vctr::SplitComplexVector<TestType> e (srcA.size());
         e = a + b * c - d;
-        requireApproxEqual (e, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a + b * c - d; }));
+        requireChainResult (e, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a + b * c - d; });
     }
 
     SECTION ("a + b * c - d into a SplitComplexArray")
     {
         vctr::SplitComplexArray<TestType, 17> e;
         e = a + b * c - d;
-        requireApproxEqual (e, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a + b * c - d; }));
+        requireChainResult (e, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a + b * c - d; });
     }
 
     SECTION ("a + b * c - d into a SplitComplexSpan")
@@ -88,17 +88,17 @@ TEMPLATE_TEST_CASE ("SplitComplex Expression Chains", "[VCTR][Expressions][Split
         vctr::SplitComplexVector<TestType> eData (srcA.size());
         vctr::SplitComplexSpan<TestType> e (eData);
         e = a + b * c - d;
-        requireApproxEqual (eData, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a + b * c - d; }));
+        requireChainResult (eData, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a + b * c - d; });
     }
 
     SECTION ("Constructing from a chain deduces a SplitComplexVector")
     {
         vctr::SplitComplexBase e = a + b * c - d;
         static_assert (std::same_as<decltype (e), vctr::SplitComplexVector<TestType>>);
-        requireApproxEqual (e, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a + b * c - d; }));
+        requireChainResult (e, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a + b * c - d; });
 
         const vctr::SplitComplexArray<TestType, 17> eArray = d * c - b / a;
-        requireApproxEqual (eArray, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return d * c - b / a; }));
+        requireChainResult (eArray, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return d * c - b / a; });
     }
 
     SECTION ("Permutations of operators and operand types")
@@ -106,12 +106,12 @@ TEMPLATE_TEST_CASE ("SplitComplex Expression Chains", "[VCTR][Expressions][Split
         vctr::SplitComplexVector<TestType> e (srcA.size());
 
         // clang-format off
-        e = d - c * b + a;   requireApproxEqual (e, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return d - c * b + a; }));
-        e = a * b + c * d;   requireApproxEqual (e, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a * b + c * d; }));
-        e = a * b * c * d;   requireApproxEqual (e, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a * b * c * d; }));
-        e = (a + b) * (c - d); requireApproxEqual (e, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return (a + b) * (c - d); }));
-        e = (a - b) / (c + d); requireApproxEqual (e, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return (a - b) / (c + d); }));
-        e = a / b + c / d;   requireApproxEqual (e, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a / b + c / d; }));
+        e = d - c * b + a;   requireChainResult (e, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return d - c * b + a; });
+        e = a * b + c * d;   requireChainResult (e, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a * b + c * d; });
+        e = a * b * c * d;   requireChainResult (e, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a * b * c * d; });
+        e = (a + b) * (c - d); requireChainResult (e, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return (a + b) * (c - d); });
+        e = (a - b) / (c + d); requireChainResult (e, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return (a - b) / (c + d); });
+        e = a / b + c / d;   requireChainResult (e, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a / b + c / d; });
         // clang-format on
     }
 
@@ -123,16 +123,16 @@ TEMPLATE_TEST_CASE ("SplitComplex Expression Chains", "[VCTR][Expressions][Split
         vctr::SplitComplexVector<TestType> e (srcA.size());
 
         e = a * complexScalar + b * realScalar - c;
-        requireApproxEqual (e, expectedChainResult (srcA, srcB, srcC, srcD, [&] (auto a, auto b, auto c, auto) { return a * complexScalar + b * realScalar - c; }));
+        requireChainResult (e, srcA, srcB, srcC, srcD, [&] (auto a, auto b, auto c, auto) { return a * complexScalar + b * realScalar - c; });
 
         e = (a + b) / complexScalar - d / realScalar;
-        requireApproxEqual (e, expectedChainResult (srcA, srcB, srcC, srcD, [&] (auto a, auto b, auto, auto d) { return (a + b) / complexScalar - d / realScalar; }));
+        requireChainResult (e, srcA, srcB, srcC, srcD, [&] (auto a, auto b, auto, auto d) { return (a + b) / complexScalar - d / realScalar; });
 
         e = vctr::multiplyConjugate (a + b, c) - d;
-        requireApproxEqual (e, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return (a + b) * std::conj (c) - d; }));
+        requireChainResult (e, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return (a + b) * conjugateOf (c) - d; });
 
         e = (vctr::conjugate << (a * b)) + c;
-        requireApproxEqual (e, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto) { return std::conj (a * b) + c; }));
+        requireChainResult (e, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto) { return conjugateOf (a * b) + c; });
 
         // Reducing a chain to a real valued vector
         const vctr::Vector<TestType> magnitudes = vctr::abs << (a * b - c);
@@ -145,22 +145,22 @@ TEMPLATE_TEST_CASE ("SplitComplex Expression Chains", "[VCTR][Expressions][Split
     {
         auto e = a;
         e = e * b + c * e - d;
-        requireApproxEqual (e, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a * b + c * a - d; }));
+        requireChainResult (e, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a * b + c * a - d; });
 
         // Through a span viewing the destination
         d = d * a - b * d + c;
-        requireApproxEqual (dData, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return d * a - b * d + c; }));
+        requireChainResult (dData, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return d * a - b * d + c; });
     }
 
     SECTION ("Compound assignment with chains")
     {
         auto e = a;
         e += b * c - d;
-        requireApproxEqual (e, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a + (b * c - d); }));
+        requireChainResult (e, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a + (b * c - d); });
 
         auto f = a;
         f *= (b + c) * d;
-        requireApproxEqual (f, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a * ((b + c) * d); }));
+        requireChainResult (f, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a * ((b + c) * d); });
     }
 }
 
@@ -171,10 +171,10 @@ TEMPLATE_TEST_CASE ("SplitComplex Expression Chains on larger containers", "[VCT
 
     vctr::SplitComplexVector<TestType> e (srcA.size());
     e = splitA + splitB * splitC - splitD;
-    requireApproxEqual (e, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a + b * c - d; }));
+    requireChainResult (e, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return a + b * c - d; });
 
     vctr::SplitComplexBase f = (splitA - splitB) / (splitC + splitD) * splitA;
-    requireApproxEqual (f, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return (a - b) / (c + d) * a; }));
+    requireChainResult (f, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return (a - b) / (c + d) * a; });
 }
 
 TEMPLATE_TEST_CASE ("SplitComplex expression properties", "[VCTR][Expressions][SplitComplex]", float, double)
@@ -206,7 +206,7 @@ TEMPLATE_TEST_CASE ("SplitComplex expression properties", "[VCTR][Expressions][S
     };
 
     const vctr::SplitComplexVector<TestType> chain = buildChain();
-    requireApproxEqual (chain, expectedChainResult (srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto) { return a * b + c; }));
+    requireChainResult (chain, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto) { return a * b + c; });
 }
 
 TEMPLATE_TEST_CASE ("SplitComplex expressions at compile time", "[VCTR][Expressions][SplitComplex]", float, double)

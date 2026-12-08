@@ -46,10 +46,13 @@ auto interleaved (const vctr::SplitComplexBase<ContainerType>& splitComplex)
     interleaved values.
 
     Used where the expected values are computed by a reference implementation that takes more than two sources, which
-    EqualsTransformedBy doesn't support.
+    EqualsTransformedBy doesn't support. Pass a larger absoluteMargin where the rounding errors can be larger than the
+    default margin, see requireChainResult.
  */
 template <class ContainerType, class Complex>
-void requireApproxEqual (const vctr::SplitComplexBase<ContainerType>& actual, const vctr::Vector<Complex>& expected)
+void requireApproxEqual (const vctr::SplitComplexBase<ContainerType>& actual,
+                         const vctr::Vector<Complex>& expected,
+                         double absoluteMargin = margin<typename Complex::value_type>)
 {
     using T = typename Complex::value_type;
 
@@ -58,8 +61,8 @@ void requireApproxEqual (const vctr::SplitComplexBase<ContainerType>& actual, co
     const vctr::Vector<T> expectedImag (expectedSplit.imag());
 
     REQUIRE (actual.size() == expected.size());
-    REQUIRE_THAT (actual.real(), vctr::Equals (expectedReal).withEpsilon (vctr::detail::defaultEpsilon<T>).withMargin (margin<T>));
-    REQUIRE_THAT (actual.imag(), vctr::Equals (expectedImag).withEpsilon (vctr::detail::defaultEpsilon<T>).withMargin (margin<T>));
+    REQUIRE_THAT (actual.real(), vctr::Equals (expectedReal).withEpsilon (vctr::detail::defaultEpsilon<T>).withMargin (absoluteMargin));
+    REQUIRE_THAT (actual.imag(), vctr::Equals (expectedImag).withEpsilon (vctr::detail::defaultEpsilon<T>).withMargin (absoluteMargin));
 }
 
 /** Computes the expected values of an expression chain by applying fn to the interleaved sources element-wise. */
@@ -71,6 +74,87 @@ vctr::Vector<Complex> expectedChainResult (const vctr::Vector<Complex>& a,
                                            Fn&& fn)
 {
     return vctr::Vector<Complex> (a.size(), [&] (size_t i) { return fn (a[i], b[i], c[i], d[i]); });
+}
+
+//==============================================================================
+/** An upper bound of the magnitude of a value in an expression chain.
+
+    Evaluating an expression chain with MagnitudeBound operands instead of complex values gives an upper bound of the
+    magnitudes of all its intermediate results, because + and - add the magnitudes of their operands, * multiplies and
+    / divides them. The rounding errors of the chain grow with these magnitudes rather than with the magnitude of its
+    result, which can be much smaller when large terms cancel each other.
+ */
+struct MagnitudeBound
+{
+    double value;
+};
+
+/** Returns the MagnitudeBound of a real or complex value, or the bound itself. */
+template <class T>
+MagnitudeBound toMagnitudeBound (T x)
+{
+    if constexpr (std::same_as<T, MagnitudeBound>)
+        return x;
+    else
+        return { double (std::abs (x)) };
+}
+
+template <class A, class B>
+concept hasMagnitudeBoundOperand = std::same_as<A, MagnitudeBound> || std::same_as<B, MagnitudeBound>;
+
+// clang-format off
+template <class A, class B> requires hasMagnitudeBoundOperand<A, B>
+MagnitudeBound operator+ (A a, B b) { return { toMagnitudeBound (a).value + toMagnitudeBound (b).value }; }
+
+template <class A, class B> requires hasMagnitudeBoundOperand<A, B>
+MagnitudeBound operator- (A a, B b) { return { toMagnitudeBound (a).value + toMagnitudeBound (b).value }; }
+
+template <class A, class B> requires hasMagnitudeBoundOperand<A, B>
+MagnitudeBound operator* (A a, B b) { return { toMagnitudeBound (a).value * toMagnitudeBound (b).value }; }
+
+template <class A, class B> requires hasMagnitudeBoundOperand<A, B>
+MagnitudeBound operator/ (A a, B b) { return { toMagnitudeBound (a).value / toMagnitudeBound (b).value }; }
+// clang-format on
+
+/** std::conj for reference implementations of expression chains, which also accepts a MagnitudeBound. */
+template <class T>
+T conjugateOf (T x)
+{
+    if constexpr (std::same_as<T, MagnitudeBound>)
+        return x;
+    else
+        return std::conj (x);
+}
+
+/** Checks the result of an expression chain against the reference implementation fn, applied to the interleaved
+    sources element-wise.
+
+    The absolute margin is scaled by the largest MagnitudeBound of the chain, so that the rounding errors of both
+    the expression and the reference stay within it even when the terms of an element cancel each other. Use
+    conjugateOf instead of std::conj in fn.
+ */
+template <class ContainerType, class Complex, class Fn>
+void requireChainResult (const vctr::SplitComplexBase<ContainerType>& actual,
+                         const vctr::Vector<Complex>& a,
+                         const vctr::Vector<Complex>& b,
+                         const vctr::Vector<Complex>& c,
+                         const vctr::Vector<Complex>& d,
+                         Fn&& fn)
+{
+    using T = typename Complex::value_type;
+
+    double maxMagnitude = 0.0;
+
+    for (size_t i = 0; i < a.size(); ++i)
+    {
+        const auto bound = fn (toMagnitudeBound (a[i]), toMagnitudeBound (b[i]), toMagnitudeBound (c[i]), toMagnitudeBound (d[i]));
+        maxMagnitude = std::max (maxMagnitude, bound.value);
+    }
+
+    // A few rounding errors per operation, for the expression and for the reference
+    const auto roundingErrorMargin = 16.0 * double (std::numeric_limits<T>::epsilon()) * maxMagnitude;
+
+    requireApproxEqual (actual, expectedChainResult (a, b, c, d, fn), std::max (margin<T>, roundingErrorMargin));
 }
 
 /** Defines a few things needed in nearly every split complex test case:
