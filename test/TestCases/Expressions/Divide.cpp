@@ -125,4 +125,39 @@ TEMPLATE_TEST_CASE ("SplitComplex division", "[VCTR][Expressions][SplitComplex][
         REQUIRE_THAT (interleaved (quotient), vctr::EqualsTransformedBy<division> (srcA, complexScalar).withEpsilon().withMargin (margin<TestType>));
     }
 }
+
+TEMPLATE_TEST_CASE ("SplitComplex division by small values", "[VCTR][Expressions][SplitComplex][divide]", float, double)
+{
+    using Complex = std::complex<TestType>;
+
+    // An odd size larger than any SIMD register, so that both the SIMD loop and the scalar tail are used
+    constexpr size_t size = 101;
+
+    // The squared magnitude of a value with parts of this size is a subnormal number whose reciprocal overflows
+    constexpr auto smallParts = std::same_as<TestType, float> ? TestType (1e-20) : TestType (1e-160);
+
+    // A subnormal number whose reciprocal overflows
+    constexpr auto subnormal = std::same_as<TestType, float> ? TestType (1e-39) : TestType (1e-310);
+
+    const auto filled = [&] (Complex value)
+    {
+        vctr::SplitComplexVector<TestType> v (size);
+        v.fill (value);
+        return v;
+    };
+
+    const vctr::Vector<Complex> expected (size, Complex (1, 1));
+
+    SECTION ("Vector divided by vector")
+    {
+        const vctr::SplitComplexVector<TestType> quotient = filled ({ smallParts, smallParts }) / filled ({ smallParts, 0 });
+        REQUIRE_THAT (interleaved (quotient), vctr::Equals (expected).withEpsilon (vctr::detail::defaultEpsilon<TestType>));
+    }
+
+    SECTION ("Vector divided by real scalar")
+    {
+        const vctr::SplitComplexVector<TestType> quotient = filled ({ subnormal, subnormal }) / subnormal;
+        REQUIRE_THAT (interleaved (quotient), vctr::Equals (expected).withEpsilon (vctr::detail::defaultEpsilon<TestType>));
+    }
+}
 } // namespace test::divide

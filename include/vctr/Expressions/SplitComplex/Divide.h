@@ -25,7 +25,8 @@ namespace vctr::expressions
 //==============================================================================
 /** Divides split-complex source a by split-complex source b.
 
-    Computes a * conj (b) * (1 / |b|²), which needs a single division per element.
+    Computes a * conj (b) / |b|². Both parts are divided by |b|² instead of multiplied with its reciprocal, which would
+    overflow for small values of |b|².
  */
 template <size_t extent, class SrcAType, class SrcBType>
 class SplitComplexDivide : SplitComplexExpressionTemplateBase
@@ -57,6 +58,43 @@ public:
         return SplitComplexOps::div (srcA.getNeon (i), srcB.getNeon (i));
     }
 };
+
+//==============================================================================
+/** Divides a split-complex source by a real single value.
+
+    Like the real valued division by a single value, both parts are divided instead of multiplied with the reciprocal
+    of the single value, which would overflow for small values.
+ */
+template <size_t extent, class SrcType>
+class SplitComplexDivideByReal : SplitComplexExpressionTemplateBase
+{
+public:
+    using value_type = ValueType<SrcType>;
+
+    VCTR_COMMON_BINARY_SINGLE_SPLIT_COMPLEX_EXPRESSION_MEMBERS (SplitComplexDivideByReal, src, single, value_type)
+
+    VCTR_FORCEDINLINE constexpr std::complex<value_type> operator[] (size_t i) const { return SplitComplexOps::divByReal (src[i], single); }
+
+    VCTR_FORWARD_PREPARE_SIMD_EVALUATION_UNARY_EXPRESSION_MEMBER_FUNCTIONS
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("fma") SplitComplexAVXRegister<value_type> getAVX (size_t i) const
+    requires (archX64 && has::getAVX<SrcType>)
+    {
+        return SplitComplexOps::divByReal (src.getAVX (i), AVXRegister<value_type>::broadcast (single));
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SplitComplexSSERegister<value_type> getSSE (size_t i) const
+    requires (archX64 && has::getSSE<SrcType>)
+    {
+        return SplitComplexOps::divByReal (src.getSSE (i), SSERegister<value_type>::broadcast (single));
+    }
+
+    SplitComplexNeonRegister<value_type> getNeon (size_t i) const
+    requires (archARM && has::getNeon<SrcType>)
+    {
+        return SplitComplexOps::divByReal (src.getNeon (i), NeonRegister<value_type>::broadcast (single));
+    }
+};
 } // namespace vctr::expressions
 
 namespace vctr
@@ -75,19 +113,18 @@ constexpr auto operator/ (SrcAType&& a, SrcBType&& b)
 
 /** Returns an expression that divides each value in a split-complex source by a real scalar.
 
-    The reciprocal of the scalar is computed once, so this is evaluated as a multiplication by a real scalar.
-
     @ingroup Expressions
  */
 template <is::anySplitComplexVectorOrExpression SrcType>
 constexpr auto operator/ (SrcType&& src, typename std::remove_cvref_t<SrcType>::value_type single)
 {
-    return std::forward<SrcType> (src) * (ValueType<SrcType> (1) / single);
+    return ::vctr::detail::makeSplitComplexExpressionFromSingleAndOperand<expressions::SplitComplexDivideByReal> (single, std::forward<SrcType> (src));
 }
 
 /** Returns an expression that divides each value in a split-complex source by a complex scalar.
 
-    The reciprocal of the scalar is computed once, so this is evaluated as a multiplication by a complex scalar.
+    The reciprocal of the scalar is computed once, so this is evaluated as a multiplication by a complex scalar. The
+    reciprocal is computed as conj (single) / |single|², which stays finite as long as |single|² is not zero.
 
     @ingroup Expressions
  */

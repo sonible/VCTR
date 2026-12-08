@@ -615,11 +615,21 @@ private:
         assignSplitComplexExpressionScalar (expression, 0);
     }
 
+    /** The type used to hold the expression while evaluating it.
+
+        Expressions that only hold views of their sources are copied into a local variable, which allows the compiler to
+        keep the source pointers in registers. Through a reference, it would have to reload them after every store.
+        Expressions that own containers, e.g. an rvalue Vector passed to makeSplitComplexExpression, are not trivially
+        copyable. Copying them would allocate and copy their storage, so they are evaluated through a reference.
+     */
+    template <class Expression>
+    using LocalExpression = std::conditional_t<std::is_trivially_copyable_v<Expression>, const Expression, const Expression&>;
+
     /** Evaluates the elements from startIdx to the end one at a time. Also used for the tail of the SIMD loops. */
     template <class Expression>
     constexpr void assignSplitComplexExpressionScalar (const Expression& expression, size_t startIdx)
     {
-        const auto e = expression;
+        LocalExpression<Expression> e = expression;
         auto* r = realParts.data();
         auto* i = imagParts.data();
         const auto n = size();
@@ -640,7 +650,7 @@ private:
         constexpr auto inc = NeonRegister<value_type>::numElements;
         const auto nSIMD = detail::previousMultipleOf<inc> (size());
 
-        const auto e = expression;
+        LocalExpression<Expression> e = expression;
         e.prepareNeonEvaluation();
         auto* r = realParts.data();
         auto* i = imagParts.data();
@@ -667,7 +677,7 @@ private:
         constexpr auto inc = AVXRegister<value_type>::numElements;
         const auto nSIMD = detail::previousMultipleOf<inc> (size());
 
-        const auto e = expression;
+        LocalExpression<Expression> e = expression;
         e.prepareAVXEvaluation();
         auto* r = realParts.data();
         auto* i = imagParts.data();
@@ -694,7 +704,7 @@ private:
         constexpr auto inc = SSERegister<value_type>::numElements;
         const auto nSIMD = detail::previousMultipleOf<inc> (size());
 
-        const auto e = expression;
+        LocalExpression<Expression> e = expression;
         e.prepareSSEEvaluation();
         auto* r = realParts.data();
         auto* i = imagParts.data();

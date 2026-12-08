@@ -98,9 +98,11 @@ struct SplitComplexOps
     template <class T>
     static constexpr std::complex<T> div (std::complex<T> a, std::complex<T> b)
     {
-        const auto invDenominator = T (1) / (b.real() * b.real() + b.imag() * b.imag());
+        // Dividing by the denominator rather than multiplying with its reciprocal keeps the result finite for small
+        // denominators, whose reciprocal would overflow.
+        const auto denominator = b.real() * b.real() + b.imag() * b.imag();
         const auto c = mulConj (a, b);
-        return { c.real() * invDenominator, c.imag() * invDenominator };
+        return { c.real() / denominator, c.imag() / denominator };
     }
 
     /** acc + a * b */
@@ -113,6 +115,9 @@ struct SplitComplexOps
 
     template <class T>
     static constexpr std::complex<T> scale (std::complex<T> a, T s) { return { a.real() * s, a.imag() * s }; }
+
+    template <class T>
+    static constexpr std::complex<T> divByReal (std::complex<T> a, T s) { return { a.real() / s, a.imag() / s }; }
 
     template <class T>
     static constexpr std::complex<T> conj (std::complex<T> a) { return { a.real(), -a.imag() }; }
@@ -162,9 +167,9 @@ struct SplitComplexOps
     requires Config::archX64
     {
         using R = AVXRegister<T>;
-        const auto invDenominator = R::div (R::broadcast (T (1)), R::fma (b.re, b.re, R::mul (b.im, b.im)));
+        const auto denominator = R::fma (b.re, b.re, R::mul (b.im, b.im));
         const auto c = mulConj (a, b);
-        return { R::mul (c.re, invDenominator), R::mul (c.im, invDenominator) };
+        return { R::div (c.re, denominator), R::div (c.im, denominator) };
     }
 
     template <class T>
@@ -191,6 +196,14 @@ struct SplitComplexOps
     {
         using R = AVXRegister<T>;
         return { R::mul (a.re, s), R::mul (a.im, s) };
+    }
+
+    template <class T>
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") static SplitComplexAVXRegister<T> divByReal (SplitComplexAVXRegister<T> a, AVXRegister<T> s)
+    requires Config::archX64
+    {
+        using R = AVXRegister<T>;
+        return { R::div (a.re, s), R::div (a.im, s) };
     }
 
     template <class T>
@@ -250,9 +263,9 @@ struct SplitComplexOps
     requires Config::archX64
     {
         using R = SSERegister<T>;
-        const auto invDenominator = R::div (R::broadcast (T (1)), R::add (R::mul (b.re, b.re), R::mul (b.im, b.im)));
+        const auto denominator = R::add (R::mul (b.re, b.re), R::mul (b.im, b.im));
         const auto c = mulConj (a, b);
-        return { R::mul (c.re, invDenominator), R::mul (c.im, invDenominator) };
+        return { R::div (c.re, denominator), R::div (c.im, denominator) };
     }
 
     template <class T>
@@ -275,6 +288,14 @@ struct SplitComplexOps
     {
         using R = SSERegister<T>;
         return { R::mul (a.re, s), R::mul (a.im, s) };
+    }
+
+    template <class T>
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") static SplitComplexSSERegister<T> divByReal (SplitComplexSSERegister<T> a, SSERegister<T> s)
+    requires Config::archX64
+    {
+        using R = SSERegister<T>;
+        return { R::div (a.re, s), R::div (a.im, s) };
     }
 
     template <class T>
@@ -335,9 +356,9 @@ struct SplitComplexOps
     requires Config::archARM
     {
         using R = NeonRegister<T>;
-        const auto invDenominator = R::div (R::broadcast (T (1)), R::fma (b.re, b.re, R::mul (b.im, b.im)));
+        const auto denominator = R::fma (b.re, b.re, R::mul (b.im, b.im));
         const auto c = mulConj (a, b);
-        return { R::mul (c.re, invDenominator), R::mul (c.im, invDenominator) };
+        return { R::div (c.re, denominator), R::div (c.im, denominator) };
     }
 
     template <class T>
@@ -364,6 +385,14 @@ struct SplitComplexOps
     {
         using R = NeonRegister<T>;
         return { R::mul (a.re, s), R::mul (a.im, s) };
+    }
+
+    template <class T>
+    static SplitComplexNeonRegister<T> divByReal (SplitComplexNeonRegister<T> a, NeonRegister<T> s)
+    requires Config::archARM
+    {
+        using R = NeonRegister<T>;
+        return { R::div (a.re, s), R::div (a.im, s) };
     }
 
     template <class T>

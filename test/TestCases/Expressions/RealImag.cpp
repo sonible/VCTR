@@ -157,3 +157,69 @@ TEMPLATE_TEST_CASE ("SplitComplex makeSplitComplexExpression", "[VCTR][Expressio
     const vctr::SplitComplexVector<TestType> fromExpressions = vctr::makeSplitComplexExpression (re * TestType (2), vctr::abs << im) * splitB;
     requireApproxEqual (fromExpressions, vctr::Vector<Complex> (srcA.size(), [&] (size_t i) { return Complex (srcA[i].real() * 2, std::abs (srcA[i].imag())) * srcB[i]; }));
 }
+
+// See VectorStdPMRCompatibility.cpp for why checking the availability of <memory_resource> is not enough
+#if __has_include (<memory_resource>) \
+    && (! defined (__ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__) \
+        || __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ >= 140000)
+
+#include <memory_resource>
+
+namespace
+{
+/** Counts the allocations made through the default memory resource while it exists.
+
+    Copying a container with a std::pmr::polymorphic_allocator allocates the copy through the default resource.
+ */
+class CountingDefaultResource : public std::pmr::memory_resource
+{
+public:
+    CountingDefaultResource() : previous (std::pmr::set_default_resource (this)) {}
+    ~CountingDefaultResource() override { std::pmr::set_default_resource (previous); }
+
+    size_t numAllocations = 0;
+
+private:
+    void* do_allocate (size_t bytes, size_t alignment) override
+    {
+        ++numAllocations;
+        return previous->allocate (bytes, alignment);
+    }
+
+    void do_deallocate (void* p, size_t bytes, size_t alignment) override { previous->deallocate (p, bytes, alignment); }
+
+    bool do_is_equal (const std::pmr::memory_resource& other) const noexcept override { return this == &other; }
+
+    std::pmr::memory_resource* previous;
+};
+} // namespace
+
+TEMPLATE_TEST_CASE ("SplitComplex makeSplitComplexExpression with owned sources", "[VCTR][Expressions][SplitComplex][makeSplitComplexExpression]", float, double)
+{
+    // An odd size larger than any SIMD register, so that both the SIMD loop and the scalar tail are used
+    VCTR_SPLIT_COMPLEX_TEST_DEFINES (101)
+
+    vctr::Vector<TestType, std::pmr::polymorphic_allocator> re (srcA.size());
+    vctr::Vector<TestType, std::pmr::polymorphic_allocator> im (srcA.size());
+
+    for (size_t i = 0; i < srcA.size(); ++i)
+    {
+        re[i] = srcA[i].real();
+        im[i] = srcA[i].imag();
+    }
+
+    // The expression owns the moved containers. Evaluating it must not copy them.
+    const auto expression = vctr::makeSplitComplexExpression (std::move (re), std::move (im));
+    vctr::SplitComplexVector<TestType> destination (srcA.size());
+
+    size_t numAllocations = 0;
+    {
+        CountingDefaultResource counter;
+        destination = expression;
+        numAllocations = counter.numAllocations;
+    }
+
+    REQUIRE (numAllocations == 0);
+    REQUIRE_THAT (interleaved (destination), vctr::Equals (srcA));
+}
+#endif
