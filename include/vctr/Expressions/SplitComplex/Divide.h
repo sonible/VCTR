@@ -80,7 +80,7 @@ constexpr auto operator/ (SrcAType&& a, SrcBType&& b)
     @ingroup Expressions
  */
 template <is::anySplitComplexVectorOrExpression SrcType>
-constexpr auto operator/ (SrcType&& src, ValueType<SrcType> single)
+constexpr auto operator/ (SrcType&& src, typename std::remove_cvref_t<SrcType>::value_type single)
 {
     return std::forward<SrcType> (src) * (ValueType<SrcType> (1) / single);
 }
@@ -92,7 +92,7 @@ constexpr auto operator/ (SrcType&& src, ValueType<SrcType> single)
     @ingroup Expressions
  */
 template <is::anySplitComplexVectorOrExpression SrcType>
-constexpr auto operator/ (SrcType&& src, std::complex<ValueType<SrcType>> single)
+constexpr auto operator/ (SrcType&& src, std::complex<typename std::remove_cvref_t<SrcType>::value_type> single)
 {
     return std::forward<SrcType> (src) * (std::conj (single) / std::norm (single));
 }
