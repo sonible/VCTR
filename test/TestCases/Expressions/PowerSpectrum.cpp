@@ -20,7 +20,7 @@
   ==============================================================================
 */
 
-#include <vctr_test_utils/vctr_test_common.h>
+#include <vctr_test_utils/vctr_split_complex_test_common.h>
 
 template <std::floating_point T>
 T getPowerSpectrum (std::complex<T> src) { return src.real() * src.real() + src.imag() * src.imag(); }
@@ -39,4 +39,24 @@ TEMPLATE_PRODUCT_TEST_CASE ("PowerSpectrum", "[VCTR][Expressions][Complex][power
 
     REQUIRE_THAT (powerSpectrum, vctr::EqualsTransformedBy<getPowerSpectrum> (srcA).withEpsilon (0.000001));
     REQUIRE_THAT (powerSpectrumU, vctr::EqualsTransformedBy<getPowerSpectrum> (srcUnaligned).withEpsilon (0.000001));
+}
+
+TEMPLATE_TEST_CASE ("SplitComplex powerSpectrum", "[VCTR][Expressions][SplitComplex][powerSpectrum]", float, double)
+{
+    // An odd size larger than any SIMD register, so that both the SIMD loop and the scalar tail are used
+    VCTR_SPLIT_COMPLEX_TEST_DEFINES (101)
+
+    // Split-complex sources result in a real valued expression
+    const vctr::Vector<TestType> ofContainer = vctr::powerSpectrum << splitA;
+    const vctr::Vector<TestType> expectedOfContainer (srcA.size(), [&] (size_t i) { return std::norm (srcA[i]); });
+    REQUIRE_THAT (ofContainer, vctr::Equals (expectedOfContainer).withEpsilon (vctr::detail::defaultEpsilon<TestType>));
+
+    const vctr::Vector<TestType> ofExpression = vctr::powerSpectrum << (splitA * splitB);
+    const vctr::Vector<TestType> expectedOfExpression (srcA.size(), [&] (size_t i) { return std::norm (srcA[i] * srcB[i]); });
+    REQUIRE_THAT (ofExpression, vctr::Equals (expectedOfExpression).withEpsilon (vctr::detail::defaultEpsilon<TestType>));
+
+    // Real valued expressions can be chained after it
+    const vctr::Vector<TestType> sqrtOfPowerSpectrum = vctr::sqrt << vctr::powerSpectrum << splitA;
+    const vctr::Vector<TestType> expectedMagnitude (srcA.size(), [&] (size_t i) { return std::abs (srcA[i]); });
+    REQUIRE_THAT (sqrtOfPowerSpectrum, vctr::Equals (expectedMagnitude).withEpsilon (vctr::detail::defaultEpsilon<TestType>));
 }

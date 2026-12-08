@@ -23,8 +23,9 @@
 namespace vctr::expressions
 {
 
+  // The version for split-complex sources is a partial specialisation in Expressions/SplitComplex/PowerSpectrum.h
   template <size_t extent, class SrcType>
-  requires is::complexFloatNumber<ValueType<SrcType>>
+  requires is::complexFloatNumber<ValueType<SrcType>> || is::splitComplexExpression<SrcType>
   class PowerSpectrum : public ExpressionTemplateBase
   {
   public:

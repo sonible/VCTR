@@ -20,7 +20,7 @@
   ==============================================================================
 */
 
-#include <vctr_test_utils/vctr_test_common.h>
+#include <vctr_test_utils/vctr_split_complex_test_common.h>
 
 template <class T>
 T addition (T a, T b) { return a + b; }
@@ -116,5 +116,24 @@ TEMPLATE_PRODUCT_TEST_CASE ("Addition of mixed or SIMD-unsupported element types
     {
         REQUIRE (filtered[i] == Result (a[i] + b[i]));
         REQUIRE (unfiltered[i] == Result (a[i] + b[i]));
+    }
+}
+
+TEMPLATE_TEST_CASE ("SplitComplex addition", "[VCTR][Expressions][SplitComplex][add]", float, double)
+{
+    // An odd size larger than any SIMD register, so that both the SIMD loop and the scalar tail are used
+    VCTR_SPLIT_COMPLEX_TEST_DEFINES (101)
+
+    SECTION ("Vector plus vector")
+    {
+        const vctr::SplitComplexVector<TestType> sum = splitA + splitB;
+        REQUIRE_THAT (interleaved (sum), vctr::EqualsTransformedBy<addition> (srcA, srcB).withEpsilon().withMargin (margin<TestType>));
+    }
+
+    SECTION ("Vector plus complex scalar")
+    {
+        const auto complexScalar = Complex (TestType (1.5), TestType (-2));
+        const vctr::SplitComplexVector<TestType> sum = splitA + complexScalar;
+        REQUIRE_THAT (interleaved (sum), vctr::EqualsTransformedBy<addition> (srcA, complexScalar).withEpsilon().withMargin (margin<TestType>));
     }
 }

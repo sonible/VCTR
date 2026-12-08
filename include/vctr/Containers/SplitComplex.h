@@ -57,56 +57,12 @@ struct SplitComplexContainerType<Array<std::complex<T>, e, s>>
 } // namespace detail
 
 
-/** An expression combining separate real and imaginary component expressions.
-
-    @tparam RealExpression The expression producing the real parts.
-    @tparam ImagExpression The expression producing the imaginary parts. Its value type must match RealExpression.
-
-    @ingroup Expressions
- */
-template <is::expression RealExpression, is::expression ImagExpression>
-requires (std::same_as<typename RealExpression::value_type, typename ImagExpression::value_type>)
-struct SplitComplexExpression
-{
-    /** The real valued type both component expressions produce. */
-    using value_type = typename RealExpression::value_type;
-
-    /** The expression producing the real parts. */
-    RealExpression realExpression;
-
-    /** The expression producing the imaginary parts. */
-    ImagExpression imagExpression;
-
-    /** Returns the expression producing the real parts. */
-    constexpr RealExpression& real() { return realExpression; }
-
-    /** @copydoc real() */
-    constexpr const RealExpression& real() const { return realExpression; }
-
-    /** Returns the expression producing the imaginary parts. */
-    constexpr ImagExpression& imag() { return imagExpression; }
-
-    /** @copydoc imag() */
-    constexpr const ImagExpression& imag() const { return imagExpression; }
-};
-
-namespace is
-{
-/** Evaluates to true if T derives from a specialization of SplitComplexExpression. */
-template <class T>
-concept derivedFromSplitComplexExpression = requires (T& d) { [] <expression... Ts> (const SplitComplexExpression<Ts...>&) {} (d); };
-
-/** Evaluates to true if T is a split-complex container or split-complex expression. */
-template <class T>
-concept anySplitComplexVectorOrExpression = derivedFromSplitComplexBase<T> || derivedFromSplitComplexExpression<T>;
-} // namespace is
-
 /** A container for complex values that stores the real and imaginary parts in two separate, equally sized buffers
     instead of interleaved like std::complex does.
 
     This layout allows element-wise complex math to be evaluated without any dependencies between neighbouring
     elements, which is ideal for SIMD vectorisation. The math operations are available as allocation free free
-    functions, see SplitComplexMath.h.
+    functions and operators in Expressions/SplitComplex.
 
     The ContainerTypeParam decides about ownership and size: Use SplitComplexVector for an owning, resizable container,
     SplitComplexArray for an owning container with a compile time size and SplitComplexSpan for a non-owning view.
@@ -211,14 +167,16 @@ public:
         *this = interleaved;
     }
 
-    /** Creates a split-complex container from a split-complex expression.
+    /** Creates a split-complex container from a split-complex expression. Only available for owning containers.
 
-        The real and imaginary component expressions are assigned to the corresponding parts of this container.
+        Allows implicit conversion from an expression. For containers with a compile time size, the size of the
+        expression has to match.
      */
-    template <is::expression RealExpression, is::expression ImagExpression>
-    constexpr SplitComplexBase (SplitComplexExpression<RealExpression, ImagExpression>&& expressions)
+    template <is::splitComplexExpression Expression>
+    requires (! is::view<ContainerType>)
+    constexpr SplitComplexBase (const Expression& expression)
     {
-        *this = expressions;
+        *this = expression;
     }
 
     //==============================================================================
@@ -266,16 +224,18 @@ public:
 
     /** Assigns the result of a split-complex expression to this container.
 
-        The underlying containers may resize if their size differs from the expression size.
+        A SplitComplexVector is resized if its size differs from the expression size, other containers need to have
+        the same size. The expression may read this container, e.g. x = x * y.
      */
-    template <is::expression RealExpression, is::expression ImagExpression>
+    template <is::splitComplexExpression Expression>
     requires isMutable
-    constexpr void operator= (const SplitComplexExpression<RealExpression, ImagExpression>& expressions)
+    constexpr void operator= (const Expression& expression)
     {
         if constexpr (is::vctrVector<ContainerType>)
-            resize (expressions.realExpression.size());
+            resize (expression.size());
 
-        assignSplitComplexExpression (expressions.realExpression, expressions.imagExpression);
+        VCTR_ASSERT (expression.size() == size());
+        assignSplitComplexExpression (expression);
     }
 
     /** Copies the elements of another SplitComplexBase of identical size. */
@@ -470,9 +430,9 @@ public:
     //==============================================================================
     // Math operators.
     //==============================================================================
-    // The compound assignment operators build the split-complex expressions defined in SplitComplexMath.h and
-    // assign them to this container. The assignment evaluates the real and the imaginary parts in a single pass,
-    // so it is safe that this container is also a source of the expression.
+    // The compound assignment operators build the split-complex expressions defined in Expressions/SplitComplex and
+    // assign them to this container. Every element is completely evaluated before it is stored, so it is safe that this
+    // container is also a source of the expression.
 
     /** Multiplies this by a split-complex vector or expression in place. */
     template <is::anySplitComplexVectorOrExpression V>
@@ -533,6 +493,18 @@ public:
         *this = self + v;
     }
 
+    /** Adds the product of two split-complex sources to this in place.
+
+        This is evaluated as a fused multiply-accumulate operation, see vctr::multiplyAccumulate.
+     */
+    template <size_t e, class SrcAType, class SrcBType>
+    constexpr void operator+= (const expressions::SplitComplexMultiply<e, SrcAType, SrcBType>& product)
+    requires isMutable
+    {
+        const auto& self = *this;
+        *this = product.addedTo (self);
+    }
+
     /** Adds a real constant to the real parts in place. */
     constexpr void operator+= (value_type c)
     requires isMutable
@@ -556,6 +528,18 @@ public:
     {
         const auto& self = *this;
         *this = self - v;
+    }
+
+    /** Subtracts the product of two split-complex sources from this in place.
+
+        This is evaluated as a fused multiply-subtract operation, see vctr::multiplySubtract.
+     */
+    template <size_t e, class SrcAType, class SrcBType>
+    constexpr void operator-= (const expressions::SplitComplexMultiply<e, SrcAType, SrcBType>& product)
+    requires isMutable
+    {
+        const auto& self = *this;
+        *this = product.subtractedFrom (self);
     }
 
     /** Subtracts a real constant from the real parts in place. */
@@ -585,150 +569,145 @@ private:
         return SplitComplexBase<SpanType> (realSpan, imagSpan);
     }
 
-    /** Evaluates the real and the imaginary expression in a single pass and writes the results to realParts and imagParts.
+    /** Evaluates the split-complex expression and writes the results to realParts and imagParts.
 
-        The destination may also be one of the sources, e.g. x = x * y, and both component expressions usually read
-        the real and the imaginary parts of their sources. Evaluating the two expressions one after another would
-        therefore overwrite the real parts before the imaginary expression has read them. To avoid that without
-        allocating a temporary buffer, both expressions are evaluated for the same index (or the same SIMD block of
-        indices) before any of the two results are stored. This is safe as long as the expressions are element-wise,
-        which is true for all split-complex operations.
+        The expression is copied into a local variable first. Since split-complex expressions hold all their sources by
+        value, this allows the compiler to keep the data pointers of the sources in registers, instead of reloading them
+        in every iteration because a store might have modified the expression.
+
+        The destination may also be one of the sources, e.g. x = x * y. Every element (or SIMD block of elements) is
+        completely evaluated before its real and imaginary results are stored, which is safe because all split-complex
+        expressions are element-wise.
 
         Like VctrBase::assignExpressionTemplate, this picks the best available SIMD instruction set at runtime and
         handles the remaining elements that don't fill a full SIMD register in a scalar loop.
      */
-    template <class RealExpression, class ImagExpression>
-    constexpr void assignSplitComplexExpression (const RealExpression& re, const ImagExpression& im)
+    template <class Expression>
+    constexpr void assignSplitComplexExpression (const Expression& expression)
     {
-        VCTR_ASSERT (re.size() == size());
-        VCTR_ASSERT (im.size() == size());
-
         if (! std::is_constant_evaluated())
         {
-            if constexpr (has::getNeon<RealExpression> && has::getNeon<ImagExpression>)
+            if constexpr (has::getNeon<Expression>)
             {
-                assignSplitComplexExpressionNeon (re, im);
+                assignSplitComplexExpressionNeon (expression);
                 return;
             }
 
-            if constexpr (has::getAVX<RealExpression> && has::getAVX<ImagExpression>)
+            if constexpr (has::getAVX<Expression>)
             {
                 if (Config::supportedCPUInstructionSets.fma)
                 {
-                    assignSplitComplexExpressionFMA (re, im);
+                    assignSplitComplexExpressionFMA (expression);
                     return;
                 }
             }
 
-            if constexpr (has::getSSE<RealExpression> && has::getSSE<ImagExpression>)
+            if constexpr (has::getSSE<Expression>)
             {
                 if (Config::supportedCPUInstructionSets.sse4_1)
                 {
-                    assignSplitComplexExpressionSSE4_1 (re, im);
+                    assignSplitComplexExpressionSSE4_1 (expression);
                     return;
                 }
             }
         }
 
-        assignSplitComplexExpressionScalar (re, im, 0);
+        assignSplitComplexExpressionScalar (expression, 0);
     }
 
     /** Evaluates the elements from startIdx to the end one at a time. Also used for the tail of the SIMD loops. */
-    template <class RealExpression, class ImagExpression>
-    constexpr void assignSplitComplexExpressionScalar (const RealExpression& re, const ImagExpression& im, size_t startIdx)
+    template <class Expression>
+    constexpr void assignSplitComplexExpressionScalar (const Expression& expression, size_t startIdx)
     {
+        const auto e = expression;
         auto* r = realParts.data();
         auto* i = imagParts.data();
         const auto n = size();
 
         for (auto idx = startIdx; idx < n; ++idx)
         {
-            const value_type realValue = re[idx];
-            const value_type imagValue = im[idx];
-            r[idx] = realValue;
-            i[idx] = imagValue;
+            const auto value = e[idx];
+            r[idx] = value.real();
+            i[idx] = value.imag();
         }
     }
 
     /** The Neon version of assignSplitComplexExpression. Evaluates full Neon registers, then the remaining elements one at a time. */
-    template <class RealExpression, class ImagExpression>
-    void assignSplitComplexExpressionNeon (const RealExpression& re, const ImagExpression& im)
+    template <class Expression>
+    void assignSplitComplexExpressionNeon (const Expression& expression)
     requires Config::archARM
     {
         constexpr auto inc = NeonRegister<value_type>::numElements;
         const auto nSIMD = detail::previousMultipleOf<inc> (size());
 
-        re.prepareNeonEvaluation();
-        im.prepareNeonEvaluation();
+        const auto e = expression;
+        e.prepareNeonEvaluation();
         auto* r = realParts.data();
         auto* i = imagParts.data();
 
         size_t idx = 0;
         for (; idx < nSIMD; idx += inc)
         {
-            const auto realValues = re.getNeon (idx);
-            const auto imagValues = im.getNeon (idx);
-            realValues.store (r + idx);
-            imagValues.store (i + idx);
+            const auto values = e.getNeon (idx);
+            values.re.store (r + idx);
+            values.im.store (i + idx);
         }
 
-        assignSplitComplexExpressionScalar (re, im, idx);
+        assignSplitComplexExpressionScalar (e, idx);
     }
 
     /** The AVX version of assignSplitComplexExpression, compiled with FMA support. Evaluates full AVX registers, then the
         remaining elements one at a time.
      */
-    template <class RealExpression, class ImagExpression>
+    template <class Expression>
     VCTR_TARGET ("fma")
-    void assignSplitComplexExpressionFMA (const RealExpression& re, const ImagExpression& im)
+    void assignSplitComplexExpressionFMA (const Expression& expression)
     requires Config::archX64
     {
         constexpr auto inc = AVXRegister<value_type>::numElements;
         const auto nSIMD = detail::previousMultipleOf<inc> (size());
 
-        re.prepareAVXEvaluation();
-        im.prepareAVXEvaluation();
+        const auto e = expression;
+        e.prepareAVXEvaluation();
         auto* r = realParts.data();
         auto* i = imagParts.data();
 
         size_t idx = 0;
         for (; idx < nSIMD; idx += inc)
         {
-            const auto realValues = re.getAVX (idx);
-            const auto imagValues = im.getAVX (idx);
-            realValues.storeUnaligned (r + idx);
-            imagValues.storeUnaligned (i + idx);
+            const auto values = e.getAVX (idx);
+            values.re.storeUnaligned (r + idx);
+            values.im.storeUnaligned (i + idx);
         }
 
-        assignSplitComplexExpressionScalar (re, im, idx);
+        assignSplitComplexExpressionScalar (e, idx);
     }
 
     /** The SSE 4.1 version of assignSplitComplexExpression. Evaluates full SSE registers, then the remaining elements
         one at a time.
      */
-    template <class RealExpression, class ImagExpression>
+    template <class Expression>
     VCTR_TARGET ("sse4.1")
-    void assignSplitComplexExpressionSSE4_1 (const RealExpression& re, const ImagExpression& im)
+    void assignSplitComplexExpressionSSE4_1 (const Expression& expression)
     requires Config::archX64
     {
         constexpr auto inc = SSERegister<value_type>::numElements;
         const auto nSIMD = detail::previousMultipleOf<inc> (size());
 
-        re.prepareSSEEvaluation();
-        im.prepareSSEEvaluation();
+        const auto e = expression;
+        e.prepareSSEEvaluation();
         auto* r = realParts.data();
         auto* i = imagParts.data();
 
         size_t idx = 0;
         for (; idx < nSIMD; idx += inc)
         {
-            const auto realValues = re.getSSE (idx);
-            const auto imagValues = im.getSSE (idx);
-            realValues.storeUnaligned (r + idx);
-            imagValues.storeUnaligned (i + idx);
+            const auto values = e.getSSE (idx);
+            values.re.storeUnaligned (r + idx);
+            values.im.storeUnaligned (i + idx);
         }
 
-        assignSplitComplexExpressionScalar (re, im, idx);
+        assignSplitComplexExpressionScalar (e, idx);
     }
 
     //==============================================================================
@@ -746,8 +725,8 @@ SplitComplexBase (const Interleaved&) -> SplitComplexBase<typename detail::Split
 /** Deduces a SplitComplexVector when constructing from a split-complex expression, like a Vector constructed from an
     expression.
  */
-template <is::expression RealExpression, is::expression ImagExpression>
-SplitComplexBase (SplitComplexExpression<RealExpression, ImagExpression>&&) -> SplitComplexBase<Vector<typename RealExpression::value_type>>;
+template <is::splitComplexExpression Expression>
+SplitComplexBase (const Expression&) -> SplitComplexBase<Vector<typename Expression::value_type>>;
 
 /** Compares lhs and rhs for equality.
 

@@ -120,3 +120,43 @@ Chaining multiple platform calls: first reads `src.evalNextVectorOpInExpressionC
   Optional: `reduceVectorOp()` (requires `...VectorReductionOp` concepts, uses `src.data()`) and
   `reduce{AVX,SSE,Neon}RegisterWise (Register& result, size_t i)`.
 - **constexpr math**: in `operator[]`, branch on `std::is_constant_evaluated()` and use `gcem::` there, `std::` otherwise.
+
+## Split-complex expressions
+
+Expressions on `SplitComplexBase` containers (`SplitComplexVector` etc.) live in `SplitComplex/`. They are a separate
+kind of expression: they derive (privately) from `SplitComplexExpressionTemplateBase`, are matched by
+`is::splitComplexExpression` and are **not** `is::expression`. Every element is evaluated as a whole:
+
+| Member | Returns |
+|---|---|
+| `operator[] (size_t)` | `std::complex<value_type>`, where `value_type` is the real type (`float` / `double`) |
+| `getAVX` / `getSSE` / `getNeon (size_t)` | `SplitComplexAVXRegister<value_type>` etc., a `{ re, im }` register pair |
+| `size()`, `isNotAliased (const void* re, const void* im)` | as for real expressions |
+
+Rules that differ from real expressions:
+
+- **Sources are held by value.** Operators wrap split-complex containers in a `SplitComplexSource` (data pointers and
+  size) and copy expressions, through `detail::makeSplitComplexExpressionFromOperands` /
+  `detail::makeSplitComplexExpressionFromSingleAndOperand`. `SplitComplexBase` copies the expression into a local
+  before its loops, so the compiler can keep the pointers in registers. Never store a source by reference.
+- Use the macros `VCTR_COMMON_UNARY_SPLIT_COMPLEX_EXPRESSION_MEMBERS`, `VCTR_COMMON_BINARY_SPLIT_COMPLEX_EXPRESSION_MEMBERS`
+  and `VCTR_COMMON_BINARY_SINGLE_SPLIT_COMPLEX_EXPRESSION_MEMBERS` (all in `SplitComplexExpressionTemplate.h`) and the
+  usual `VCTR_FORWARD_PREPARE_SIMD_EVALUATION_*` macros.
+- Put the math in `detail::SplitComplexOps` (one overload per scalar / AVX / SSE / Neon) and call it from the getters
+  as `SplitComplexOps::mul (…)`, so the scalar path and every SIMD path compute the same formula. The short name is a
+  protected alias in `SplitComplexExpressionTemplateBase` and a private one in
+  `VCTR_COMMON_UNARY_FROM_SPLIT_COMPLEX_EXPRESSION_MEMBERS`. Don't use the `std::complex` arithmetic operators
+  in `operator[]`, they handle infinity and NaN cases in a slow library call.
+- Every `getAVX` that calls a source's `getAVX` must be `VCTR_TARGET ("fma")`: the callee may be an `fma` target
+  function, which can't be inlined into an `avx` target caller.
+- Inside `namespace vctr::expressions`, write `::vctr::detail::…`, since `vctr::expressions::detail` shadows it.
+- An operation that turns split-complex values into real values (e.g. `PowerSpectrum`, `Abs`) is an ordinary real
+  expression derived from `ExpressionTemplateBase`; use `VCTR_COMMON_UNARY_FROM_SPLIT_COMPLEX_EXPRESSION_MEMBERS`.
+- To support `builder << splitComplexSource` for an existing builder, relax the primary template's constraint to
+  `… || is::splitComplexExpression<SrcType>` and add a constrained partial specialisation
+  `template <size_t extent, is::splitComplexExpression SrcType> class X<extent, SrcType>` in `SplitComplex/X.h`
+  (see `Conjugate`, `PowerSpectrum`, `Abs`).
+- Fused operations (`a * b + c`) get their own expression (`SplitComplexMultiplyAccumulate`), created by an explicit
+  function (`vctr::multiplyAccumulate`) and by the `SplitComplexBase::operator+=` overload for the multiply expression.
+- Tests go in `test/TestCases/Containers/SplitComplex.cpp`. Use sizes like 101 so the SIMD loop and the scalar tail
+  both run. The SSE and Neon paths are only used on machines without FMA resp. on ARM.

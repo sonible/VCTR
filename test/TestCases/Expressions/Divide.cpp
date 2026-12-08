@@ -20,7 +20,7 @@
   ==============================================================================
 */
 
-#include <vctr_test_utils/vctr_test_common.h>
+#include <vctr_test_utils/vctr_split_complex_test_common.h>
 
 #if VCTR_MSVC
 // MSVC emits warnings about instanciations of division<std::complex<uint32_t>> - which is probably a false warning
@@ -95,6 +95,34 @@ TEMPLATE_PRODUCT_TEST_CASE ("Division of mixed or SIMD-unsupported element types
     {
         REQUIRE (filtered[i] == Result (a[i] / b[i]));
         REQUIRE (unfiltered[i] == Result (a[i] / b[i]));
+    }
+}
+
+TEMPLATE_TEST_CASE ("SplitComplex division", "[VCTR][Expressions][SplitComplex][divide]", float, double)
+{
+    // An odd size larger than any SIMD register, so that both the SIMD loop and the scalar tail are used
+    VCTR_SPLIT_COMPLEX_TEST_DEFINES (101)
+
+    auto division = [] (Complex a, Complex b) { return a / b; };
+
+    SECTION ("Vector divided by vector")
+    {
+        const vctr::SplitComplexVector<TestType> quotient = splitA / splitB;
+        REQUIRE_THAT (interleaved (quotient), vctr::EqualsTransformedBy<division> (srcA, srcB).withEpsilon().withMargin (margin<TestType>));
+    }
+
+    SECTION ("Vector divided by real scalar")
+    {
+        const auto realScalar = TestType (-2.5);
+        const vctr::SplitComplexVector<TestType> quotient = splitA / realScalar;
+        REQUIRE_THAT (interleaved (quotient), vctr::EqualsTransformedBy<division> (srcA, Complex (realScalar)).withEpsilon().withMargin (margin<TestType>));
+    }
+
+    SECTION ("Vector divided by complex scalar")
+    {
+        const auto complexScalar = Complex (TestType (1.5), TestType (-2));
+        const vctr::SplitComplexVector<TestType> quotient = splitA / complexScalar;
+        REQUIRE_THAT (interleaved (quotient), vctr::EqualsTransformedBy<division> (srcA, complexScalar).withEpsilon().withMargin (margin<TestType>));
     }
 }
 } // namespace test::divide

@@ -20,7 +20,7 @@
   ==============================================================================
 */
 
-#include <vctr_test_utils/vctr_test_common.h>
+#include <vctr_test_utils/vctr_split_complex_test_common.h>
 
 template <std::floating_point T>
 T getRealPart (std::complex<T> src) { return src.real(); }
@@ -110,4 +110,50 @@ TEMPLATE_PRODUCT_TEST_CASE ("RealImagToComplex", "[VCTR][Expressions][Complex][r
 
     REQUIRE_THAT (realE, vctr::EqualsTransformedBy<getRealPart> (cplxE));
     REQUIRE_THAT (imagE, vctr::EqualsTransformedBy<getImagPart> (cplxE));
+}
+
+TEMPLATE_TEST_CASE ("SplitComplex realImagToComplex", "[VCTR][Expressions][SplitComplex][realImagToComplex]", float, double)
+{
+    // An odd size larger than any SIMD register, so that both the SIMD loop and the scalar tail are used
+    VCTR_SPLIT_COMPLEX_TEST_DEFINES (101)
+
+    // Containers convert back to exactly the values they were created from
+    const vctr::Vector<Complex> fromVector = vctr::realImagToComplex (splitA);
+    REQUIRE_THAT (fromVector, vctr::Equals (srcA));
+
+    const vctr::SplitComplexArray<TestType, 101> array (srcB);
+    const vctr::Vector<Complex> fromArray = vctr::realImagToComplex (array);
+    REQUIRE_THAT (fromArray, vctr::Equals (srcB));
+
+    const vctr::Array<Complex, 101> toArray = vctr::realImagToComplex (array);
+    REQUIRE_THAT (toArray, vctr::Equals (srcB));
+
+    const vctr::SplitComplexSpan<const TestType> span (splitC);
+    const vctr::Vector<Complex> fromSpan = vctr::realImagToComplex (span);
+    REQUIRE_THAT (fromSpan, vctr::Equals (srcC));
+
+    // A temporary expression is evaluated straight into the interleaved destination
+    const vctr::Vector<Complex> product = vctr::realImagToComplex (splitA * splitB);
+    REQUIRE_THAT (product, vctr::EqualsMappedBy ([] (Complex a, Complex b) { return a * b; }, srcA, srcB).withEpsilon().withMargin (margin<TestType>));
+
+    const auto sumExpression = splitA + splitB;
+    const vctr::Vector<Complex> sum = vctr::realImagToComplex (sumExpression);
+    REQUIRE_THAT (sum, vctr::EqualsMappedBy ([] (Complex a, Complex b) { return a + b; }, srcA, srcB).withEpsilon().withMargin (margin<TestType>));
+}
+
+TEMPLATE_TEST_CASE ("SplitComplex makeSplitComplexExpression", "[VCTR][Expressions][SplitComplex][makeSplitComplexExpression]", float, double)
+{
+    // An odd size larger than any SIMD register, so that both the SIMD loop and the scalar tail are used
+    VCTR_SPLIT_COMPLEX_TEST_DEFINES (101)
+
+    const vctr::Vector<TestType> re (splitA.real());
+    const vctr::Vector<TestType> im (splitA.imag());
+
+    // Real valued containers
+    const vctr::SplitComplexVector<TestType> fromContainers = vctr::makeSplitComplexExpression (re, im);
+    REQUIRE_THAT (interleaved (fromContainers), vctr::Equals (srcA));
+
+    // Real valued expressions, combined with a split-complex operand
+    const vctr::SplitComplexVector<TestType> fromExpressions = vctr::makeSplitComplexExpression (re * TestType (2), vctr::abs << im) * splitB;
+    requireApproxEqual (fromExpressions, vctr::Vector<Complex> (srcA.size(), [&] (size_t i) { return Complex (srcA[i].real() * 2, std::abs (srcA[i].imag())) * srcB[i]; }));
 }

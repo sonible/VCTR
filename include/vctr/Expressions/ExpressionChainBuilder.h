@@ -247,6 +247,46 @@ struct ExpressionChainBuilderWithRuntimeArgs
         }
     }
 
+    /** Returns an expression which views the split-complex container passed in as source.
+
+        Like any split-complex expression, it captures the data pointers of the container by value. The container
+        must therefore outlive the expression and must not reallocate before the expression is evaluated.
+     */
+    template <is::derivedFromSplitComplexBase Src>
+    constexpr auto operator<< (const Src& src) const
+    {
+        using Source = expressions::SplitComplexSource<extentOf<Src>, const typename Src::value_type>;
+
+        auto expression = Expression<extentOf<Src>, Source> { Source (src) };
+        expression.template iterateOverRuntimeArgChain<0> (runtimeArgs);
+
+        if constexpr (is::reductionExpression<decltype (expression)>)
+        {
+            return ReductionExpression::reduce (expression);
+        }
+        else
+        {
+            return expression;
+        }
+    }
+
+    /** Returns an expression which holds a copy of the split-complex expression passed in as source */
+    template <is::splitComplexExpression SrcExpression>
+    constexpr auto operator<< (SrcExpression&& e) const
+    {
+        auto expression = Expression<extentOf<SrcExpression>, std::remove_cvref_t<SrcExpression>> (std::forward<SrcExpression> (e));
+        expression.template iterateOverRuntimeArgChain<0> (runtimeArgs);
+
+        if constexpr (is::reductionExpression<decltype (expression)>)
+        {
+            return ReductionExpression::reduce (expression);
+        }
+        else
+        {
+            return expression;
+        }
+    }
+
     /** Returns an ExpressionChainBuilder instance which is the combination of the builder instance passed in,
         prepended by the expression represented by this builder.
      */
