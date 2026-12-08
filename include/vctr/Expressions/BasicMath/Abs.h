@@ -23,6 +23,7 @@
 namespace vctr::expressions
 {
 
+// The version for split-complex sources is a partial specialisation in Expressions/SplitComplex/Abs.h
 template <size_t extent, class SrcType>
 class Abs : public ExpressionTemplateBase
 {

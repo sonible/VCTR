@@ -20,7 +20,7 @@
   ==============================================================================
 */
 
-#include <vctr_test_utils/vctr_test_common.h>
+#include <vctr_test_utils/vctr_split_complex_test_common.h>
 
 template <class T, class Result, class Expected>
 void requireMultiplyAccumulateResult (const Result& result, const Expected& expected)
@@ -161,4 +161,44 @@ TEMPLATE_PRODUCT_TEST_CASE ("MultiplyAccumulate and MultiplySubtract of 8 and 16
 
     REQUIRE_THAT (mac, vctr::EqualsMappedBy ([] (ElementType x, ElementType y, ElementType z) { return ElementType (x * y + z); }, a, b, c));
     REQUIRE_THAT (msub, vctr::EqualsMappedBy ([] (ElementType x, ElementType y, ElementType z) { return ElementType (z - x * y); }, a, b, c));
+}
+
+TEMPLATE_TEST_CASE ("SplitComplex multiplyAccumulate and multiplySubtract", "[VCTR][Expressions][SplitComplex][multiplyAccumulate]", float, double)
+{
+    // An odd size larger than any SIMD register, so that both the SIMD loop and the scalar tail are used
+    VCTR_SPLIT_COMPLEX_TEST_DEFINES (101)
+
+    const auto mac = [] (auto a, auto b, auto c, auto) { return a * b + c; };
+    const auto msub = [] (auto a, auto b, auto c, auto) { return c - a * b; };
+
+    SECTION ("Free functions")
+    {
+        const vctr::SplitComplexVector<TestType> macResult = vctr::multiplyAccumulate (splitA, splitB, splitC);
+        requireChainResult (macResult, srcA, srcB, srcC, srcD, mac);
+
+        const vctr::SplitComplexVector<TestType> msubResult = vctr::multiplySubtract (splitA, splitB, splitC);
+        requireChainResult (msubResult, srcA, srcB, srcC, srcD, msub);
+
+        // Expressions and spans as operands
+        const vctr::SplitComplexSpan<const TestType> spanB (splitB);
+        const vctr::SplitComplexVector<TestType> macOfExpressions = vctr::multiplyAccumulate (splitA + splitD, spanB, splitC * splitD);
+        requireChainResult (macOfExpressions, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return (a + d) * b + c * d; });
+    }
+
+    SECTION ("Compound assignment with a product of other sources")
+    {
+        auto x = splitC;
+        x += splitA * splitB;
+        requireChainResult (x, srcA, srcB, srcC, srcD, mac);
+
+        auto y = splitC;
+        y -= splitA * splitB;
+        requireChainResult (y, srcA, srcB, srcC, srcD, msub);
+
+        // Through a span, with an expression as factor
+        auto zData = splitC;
+        vctr::SplitComplexSpan<TestType> z (zData);
+        z += (splitA + splitD) * splitB;
+        requireChainResult (zData, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto d) { return c + (a + d) * b; });
+    }
 }

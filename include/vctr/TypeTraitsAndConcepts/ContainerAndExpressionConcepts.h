@@ -462,6 +462,20 @@ namespace vctr
 // containers. Defined in Containers/SplitComplex.h.
 template <is::anyVctrWithRealFloatValueType ContainerTypeParam>
 class SplitComplexBase;
+
+// Forward declaration, needed by the concept below. Defined in Expressions/SplitComplex/SplitComplexExpressionTemplate.h.
+struct SplitComplexExpressionTemplateBase;
+
+namespace expressions
+{
+// Forward declaration, needed by ExpressionChainBuilder. Defined in Expressions/SplitComplex/SplitComplexExpressionTemplate.h.
+template <size_t extent, class ElementType>
+class SplitComplexSource;
+
+// Forward declaration, needed by ExpressionChainBuilder. Defined in Expressions/SplitComplex/SplitComplexExpressionTemplate.h.
+template <size_t extent, class Container>
+class SplitComplexOwningSource;
+} // namespace expressions
 } // namespace vctr
 
 namespace vctr::is
@@ -470,5 +484,18 @@ namespace vctr::is
 /** Evaluates to true if T derives from a specialization of SplitComplexBase. */
 template <class T>
 concept derivedFromSplitComplexBase = requires (T& d) { [] <class ContainerType> (const SplitComplexBase<ContainerType>&) {} (d); };
+
+/** Evaluates to true if T is a split-complex expression template, which is a class derived from
+    SplitComplexExpressionTemplateBase.
+
+    Split-complex expression templates usually derive privately from their base class, like the real valued expression
+    templates do. std::is_base_of ignores the access, in contrast to std::derived_from.
+ */
+template <class T>
+concept splitComplexExpression = std::is_base_of_v<SplitComplexExpressionTemplateBase, std::remove_cvref_t<T>>;
+
+/** Evaluates to true if T is a split-complex container or split-complex expression. */
+template <class T>
+concept anySplitComplexVectorOrExpression = derivedFromSplitComplexBase<T> || splitComplexExpression<T>;
 
 } // namespace vctr::is

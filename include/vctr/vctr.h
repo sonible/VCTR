@@ -219,8 +219,17 @@ VCTR_END_IGNORE_WARNING_MSVC
 #include "Expressions/DSP/Decibels.h"
 
 #include "Generators/Linspace.h"
+#include "Expressions/SplitComplex/SplitComplexExpressionTemplate.h"
+#include "Expressions/SplitComplex/Add.h"
+#include "Expressions/SplitComplex/MultiplyAccumulate.h"
+#include "Expressions/SplitComplex/Multiply.h"
+#include "Expressions/SplitComplex/Divide.h"
+#include "Expressions/SplitComplex/Conjugate.h"
+#include "Expressions/SplitComplex/PowerSpectrum.h"
+#include "Expressions/SplitComplex/Abs.h"
+#include "Expressions/SplitComplex/RealImagToComplex.h"
+#include "Expressions/SplitComplex/RealImagToSplitComplex.h"
 #include "Containers/SplitComplex.h"
-#include "Containers/SplitComplexMath.h"
 
 #include "Miscellaneous/StdOstreamOperator.h"
 

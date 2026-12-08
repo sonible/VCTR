@@ -151,6 +151,18 @@
 #define VCTR_TARGET(arch) __attribute__ ((target (arch)))
 #endif
 
+/** Qualifies a pointer as restrict, i.e. promises the compiler that the object it points to is only accessed through
+    this pointer while it is in scope.
+
+    Use it for pointer function parameters, which all supported compilers honour. Don't use __restrict directly: the
+    macOS SDK defines __restrict as an empty macro in C++, which silently removes the qualifier.
+ */
+#if VCTR_MSVC
+#define VCTR_RESTRICT __restrict
+#else
+#define VCTR_RESTRICT __restrict__
+#endif
+
 #if VCTR_WINDOWS && VCTR_X64
 // This is needed for the CPU instruction set check found below
 #include <intrin.h>
