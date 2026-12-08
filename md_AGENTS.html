@@ -153,6 +153,7 @@ Conventions</h1>
 <li>Public API gets a Doxygen <code>/** */</code> comment; expressions also need <code>@ingroup Expressions</code>.</li>
 <li>Prefer <code>constexpr</code>; operations must be usable in compile-time contexts where possible (gcem for math when <code>std::is_constant_evaluated()</code>).</li>
 <li><code>extent</code> = compile-time size or <code>std::dynamic_extent</code> (same meaning as in <code>std::span</code>).</li>
+<li>Branches that only hold a plan, report or other not-yet-started work (e.g. a markdown file describing what to implement) are named <code>todo/&lt;topic&gt;</code>, e.g. <code>todo/expression-evaluation-paths</code>. Implementation work starts from <code>develop</code> on its own branch, not on the <code>todo/</code> branch.</li>
 </ul>
 <h1><a class="anchor" id="autotoc_md5"></a>
 Testing</h1>
