@@ -136,9 +136,21 @@ template&lt;size_t i, class RuntimeArgs &gt; </td></tr>
 <tr class="memitem:a9b0dc66bacfb39180034a788870f3d3f"><td class="memItemLeft" align="right" valign="top"><a id="a9b0dc66bacfb39180034a788870f3d3f" name="a9b0dc66bacfb39180034a788870f3d3f"></a>
 VCTR_FORCEDINLINE constexpr value_type&#160;</td><td class="memItemRight" valign="bottom"><b>operator[]</b> (size_t i) const</td></tr>
 <tr class="separator:a9b0dc66bacfb39180034a788870f3d3f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a146d924ae0813c30cff3777ddef36794"><td class="memItemLeft" align="right" valign="top"><a id="a146d924ae0813c30cff3777ddef36794" name="a146d924ae0813c30cff3777ddef36794"></a>
+<tr class="memitem:a27f2bc28cc2646326dc1d43e4eb06fd7"><td class="memItemLeft" align="right" valign="top"><a id="a27f2bc28cc2646326dc1d43e4eb06fd7" name="a27f2bc28cc2646326dc1d43e4eb06fd7"></a>
 VCTR_FORCEDINLINE&#160;</td><td class="memItemRight" valign="bottom"><b>VCTR_TARGET</b> (&quot;avx&quot;) void prepareAVXEvaluation() const</td></tr>
-<tr class="separator:a146d924ae0813c30cff3777ddef36794"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="separator:a27f2bc28cc2646326dc1d43e4eb06fd7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a66688327bfd6e7ee2449f92078d1c825"><td class="memItemLeft" align="right" valign="top"><a id="a66688327bfd6e7ee2449f92078d1c825" name="a66688327bfd6e7ee2449f92078d1c825"></a>
+VCTR_FORCEDINLINE&#160;</td><td class="memItemRight" valign="bottom"><b>VCTR_TARGET</b> (&quot;avx2&quot;) void prepareAVXEvaluation() const</td></tr>
+<tr class="separator:a66688327bfd6e7ee2449f92078d1c825"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a46f8823e350e3c73f23d72bb325fba07"><td class="memItemLeft" align="right" valign="top"><a id="a46f8823e350e3c73f23d72bb325fba07" name="a46f8823e350e3c73f23d72bb325fba07"></a>
+VCTR_FORCEDINLINE&#160;</td><td class="memItemRight" valign="bottom"><b>VCTR_TARGET</b> (&quot;avx2&quot;) <a class="el" href="structvctr_1_1AVXRegister.html">AVXRegister</a>&lt; value_type &gt; getAVX(size_t i) const &amp;&amp;has</td></tr>
+<tr class="separator:a46f8823e350e3c73f23d72bb325fba07"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adfd6195c6912f15520c0ca44df4003fa"><td class="memItemLeft" align="right" valign="top"><a id="adfd6195c6912f15520c0ca44df4003fa" name="adfd6195c6912f15520c0ca44df4003fa"></a>
+VCTR_FORCEDINLINE void&#160;</td><td class="memItemRight" valign="bottom"><b>prepareNeonEvaluation</b> () const</td></tr>
+<tr class="separator:adfd6195c6912f15520c0ca44df4003fa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aac857c1cc24351b7c6b3dca0804fbbb6"><td class="memItemLeft" align="right" valign="top"><a id="aac857c1cc24351b7c6b3dca0804fbbb6" name="aac857c1cc24351b7c6b3dca0804fbbb6"></a>
+VCTR_FORCEDINLINE <a class="el" href="structvctr_1_1NeonRegister.html">NeonRegister</a>&lt; value_type &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>getNeon</b> (size_t i) const &amp;&amp;has</td></tr>
+<tr class="separator:aac857c1cc24351b7c6b3dca0804fbbb6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/vctr/Expressions/Generic/<a class="el" href="BinaryCaseDistinction_8h_source.html">BinaryCaseDistinction.h</a></li>

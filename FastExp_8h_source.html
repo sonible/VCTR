@@ -364,8 +364,8 @@ $(document).ready(function(){initNavTree('FastExp_8h_source.html',''); initResiz
 <div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span> </div>
 <div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>        <span class="keyword">auto</span> resi = Expression::AVX::mul (c_e.avx, Expression::AVX::add (w, Expression::AVX::add (expoBias.avx, approx)));</div>
 <div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span> </div>
-<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>        <span class="comment">// ConvertToInt requires AVX512 features for double registers, so this implementation is constrained to float</span></div>
-<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>        <span class="keywordflow">return</span> <a class="code hl_struct" href="structvctr_1_1AVXRegister.html">AVXRegister&lt;IntType&gt;::reinterpretAsFp</a> (Expression::AVX::convertToInt (resi));</div>
+<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>        <span class="comment">// Converting double to int64 requires AVX512 features, so this implementation is constrained to float</span></div>
+<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>        <span class="keywordflow">return</span> <a class="code hl_struct" href="structvctr_1_1AVXRegister.html">AVXRegister&lt;IntType&gt;::reinterpretAsFp</a> (Expression::AVX::truncateToInt (resi));</div>
 <div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>    }</div>
 <div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span> </div>
 <div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>    <span class="comment">//==============================================================================</span></div>
@@ -403,8 +403,8 @@ $(document).ready(function(){initNavTree('FastExp_8h_source.html',''); initResiz
 <div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span> </div>
 <div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>        <span class="keyword">auto</span> resi = Expression::SSE::mul (c_e.sse, Expression::SSE::add (w, Expression::SSE::add (expoBias.sse, approx)));</div>
 <div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span> </div>
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>        <span class="comment">// ConvertToInt requires AVX512 features for double registers, so this implementation is constrained to float</span></div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>        <span class="keywordflow">return</span> <a class="code hl_struct" href="structvctr_1_1SSERegister.html">SSERegister&lt;IntType&gt;::reinterpretAsFp</a> (Expression::SSE::convertToInt (resi));</div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>        <span class="comment">// Converting double to int64 requires AVX512 features, so this implementation is constrained to float</span></div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>        <span class="keywordflow">return</span> <a class="code hl_struct" href="structvctr_1_1SSERegister.html">SSERegister&lt;IntType&gt;::reinterpretAsFp</a> (Expression::SSE::truncateToInt (resi));</div>
 <div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>    }</div>
 <div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span> </div>
 <div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>    <span class="comment">//==============================================================================</span></div>
@@ -442,7 +442,7 @@ $(document).ready(function(){initNavTree('FastExp_8h_source.html',''); initResiz
 <div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span> </div>
 <div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>        <span class="keyword">auto</span> resi = Expression::Neon::mul (c_e.neon, Expression::Neon::add (w, Expression::Neon::add (expoBias.neon, approx)));</div>
 <div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span> </div>
-<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>        <span class="keywordflow">return</span> <a class="code hl_struct" href="structvctr_1_1NeonRegister.html">NeonRegister&lt;IntType&gt;::reinterpretAsFp</a> (Expression::Neon::convertToInt (resi));</div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>        <span class="keywordflow">return</span> <a class="code hl_struct" href="structvctr_1_1NeonRegister.html">NeonRegister&lt;IntType&gt;::reinterpretAsFp</a> (Expression::Neon::truncateToInt (resi));</div>
 <div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>    }</div>
 <div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span> </div>
 <div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span><span class="keyword">private</span>:</div>
