@@ -119,6 +119,19 @@ struct Extent<T>
     static constexpr size_t value = ExpressionInspector<T>::extent;
 };
 
+template <has::size T>
+requires is::splitComplexExpression<T>
+struct Extent<T>
+{
+    static constexpr size_t value = ExpressionInspector<T>::extent;
+};
+
+template <class ContainerType>
+struct Extent<SplitComplexBase<ContainerType>>
+{
+    static constexpr size_t value = Extent<std::remove_const_t<ContainerType>>::value;
+};
+
 template <class T>
 struct RealType
 {

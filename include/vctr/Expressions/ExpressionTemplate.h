@@ -130,7 +130,8 @@ struct ExpressionTemplateBase : Config
 namespace detail
 {
 
-template <size_t i, class RuntimeArgs, is::expression Expression>
+template <size_t i, class RuntimeArgs, class Expression>
+requires is::expression<Expression> || is::splitComplexExpression<Expression>
 constexpr void tryApplyingRuntimeArgsToThisExpression (const RuntimeArgs& args, Expression& e)
 {
     if constexpr (RuntimeArgs::template hasValue<i>())
@@ -150,7 +151,8 @@ constexpr void tryApplyingRuntimeArgsToThisExpression (const RuntimeArgs& args, 
     }
 }
 
-template <size_t i, class RuntimeArgs, is::anyVctrOrExpression Src>
+template <size_t i, class RuntimeArgs, class Src>
+requires is::anyVctrOrExpression<Src> || is::anySplitComplexVectorOrExpression<Src>
 constexpr void tryApplyingRuntimeArgsToSrc (const RuntimeArgs& args, Src& src)
 {
     if constexpr (has::iterateOverRuntimeArgChain<Src, i, RuntimeArgs> && i < RuntimeArgs::size())
