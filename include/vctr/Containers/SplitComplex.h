@@ -505,6 +505,15 @@ public:
         *this = product.addedTo (self);
     }
 
+    /** Overload for a temporary product, which moves its sources into the fused expression instead of copying them. */
+    template <size_t e, class SrcAType, class SrcBType>
+    constexpr void operator+= (expressions::SplitComplexMultiply<e, SrcAType, SrcBType>&& product)
+    requires isMutable
+    {
+        const auto& self = *this;
+        *this = std::move (product).addedTo (self);
+    }
+
     /** Adds a real constant to the real parts in place. */
     constexpr void operator+= (value_type c)
     requires isMutable
@@ -540,6 +549,15 @@ public:
     {
         const auto& self = *this;
         *this = product.subtractedFrom (self);
+    }
+
+    /** Overload for a temporary product, which moves its sources into the fused expression instead of copying them. */
+    template <size_t e, class SrcAType, class SrcBType>
+    constexpr void operator-= (expressions::SplitComplexMultiply<e, SrcAType, SrcBType>&& product)
+    requires isMutable
+    {
+        const auto& self = *this;
+        *this = std::move (product).subtractedFrom (self);
     }
 
     /** Subtracts a real constant from the real parts in place. */

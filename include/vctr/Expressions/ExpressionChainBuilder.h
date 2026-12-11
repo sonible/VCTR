@@ -270,6 +270,27 @@ struct ExpressionChainBuilderWithRuntimeArgs
         }
     }
 
+    /** Returns an expression which owns the split-complex container passed in as source. */
+    template <is::derivedFromSplitComplexBase Src>
+    requires (! std::is_lvalue_reference_v<Src>)
+    constexpr auto operator<< (Src&& src) const
+    {
+        using Container = std::remove_cvref_t<Src>;
+        using Source = expressions::SplitComplexOwningSource<extentOf<Container>, Container>;
+
+        auto expression = Expression<extentOf<Container>, Source> { Source (Container (std::forward<Src> (src))) };
+        expression.template iterateOverRuntimeArgChain<0> (runtimeArgs);
+
+        if constexpr (is::reductionExpression<decltype (expression)>)
+        {
+            return ReductionExpression::reduce (expression);
+        }
+        else
+        {
+            return expression;
+        }
+    }
+
     /** Returns an expression which holds a copy of the split-complex expression passed in as source */
     template <is::splitComplexExpression SrcExpression>
     constexpr auto operator<< (SrcExpression&& e) const

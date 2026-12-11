@@ -29,6 +29,9 @@ namespace
 {
 template <std::floating_point T>
 std::complex<T> multiplication (std::complex<T> a, std::complex<T> b) { return a * b; }
+
+template <std::floating_point T>
+T magnitude (std::complex<T> a) { return std::abs (a); }
 } // namespace
 
 TEMPLATE_TEST_CASE ("SplitComplex Math with mixed container types", "[VCTR][Expressions][SplitComplex]", float, double)
@@ -234,4 +237,63 @@ TEMPLATE_TEST_CASE ("SplitComplex expressions at compile time", "[VCTR][Expressi
 
     REQUIRE (result.real() == Catch::Approx (expected.real()));
     REQUIRE (result.imag() == Catch::Approx (expected.imag()));
+}
+
+TEMPLATE_TEST_CASE ("SplitComplex expressions own temporary containers", "[VCTR][Expressions][SplitComplex]", float, double)
+{
+    VCTR_SPLIT_COMPLEX_TEST_DEFINES (17)
+
+    const auto temporaryVector = [&] { return vctr::SplitComplexVector<TestType> (srcA); };
+    const auto temporaryArray = [&] { return vctr::SplitComplexArray<TestType, 17> (srcA); };
+
+    // Overwrites memory that the freed temporaries might have used, so that reading it through a dangling pointer gives
+    // wrong results
+    const auto clobberFreedMemory = [&]
+    {
+        for (int i = 0; i < 4; ++i)
+        {
+            vctr::SplitComplexVector<TestType> garbage (srcA.size());
+            garbage.fill (Complex (TestType (-1234), TestType (5678)));
+        }
+    };
+
+    SECTION ("Temporary vector operand")
+    {
+        auto product = temporaryVector() * splitB;
+        clobberFreedMemory();
+
+        const vctr::SplitComplexVector<TestType> result = product;
+        REQUIRE_THAT (interleaved (result), vctr::EqualsTransformedBy<multiplication> (srcA, srcB).withEpsilon().withMargin (margin<TestType>));
+    }
+
+    SECTION ("Temporary array operand, moved expression")
+    {
+        auto product = temporaryArray() * splitB;
+        auto moved = std::move (product);
+        clobberFreedMemory();
+
+        const vctr::SplitComplexVector<TestType> result = moved;
+        REQUIRE_THAT (interleaved (result), vctr::EqualsTransformedBy<multiplication> (srcA, srcB).withEpsilon().withMargin (margin<TestType>));
+    }
+
+    SECTION ("Temporary vector passed to the expression chain builder")
+    {
+        auto magnitudes = vctr::abs << temporaryVector();
+        clobberFreedMemory();
+
+        const vctr::Vector<TestType> result = magnitudes;
+        REQUIRE_THAT (result, vctr::EqualsTransformedBy<magnitude<TestType>> (srcA).withEpsilon());
+    }
+
+    SECTION ("Compound assignment moves the sources of a temporary product")
+    {
+        auto x = splitC;
+        auto product = temporaryVector() * splitB;
+        x += std::move (product);
+
+        requireChainResult (x, srcA, srcB, srcC, srcD, [] (auto a, auto b, auto c, auto) { return c + a * b; });
+
+        // The owned container was moved into the fused expression instead of being copied
+        REQUIRE (product.size() == 0);
+    }
 }

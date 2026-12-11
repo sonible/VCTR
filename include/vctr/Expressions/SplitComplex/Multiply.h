@@ -57,28 +57,56 @@ public:
     //==============================================================================
     /** Returns an expression that computes acc + this product as a fused multiply-accumulate operation.
 
-        Used by the compound assignment operators of SplitComplexBase.
+        Used by the compound assignment operators of SplitComplexBase. This copies the sources of the product, use the
+        rvalue overload to move them instead.
      */
     template <is::anySplitComplexVectorOrExpression Acc>
-    constexpr auto addedTo (Acc&& acc) const
+    constexpr auto addedTo (Acc&& acc) const&
     {
-        VCTR_ASSERT (acc.size() == size());
-        constexpr auto commonExtent = getCommonExtent<Acc, SplitComplexMultiply>();
-        using AccType = ::vctr::detail::SplitComplexOperandType<Acc>;
-        return SplitComplexMultiplyAccumulate<commonExtent, AccType, SrcAType, SrcBType> (::vctr::detail::makeSplitComplexOperand (std::forward<Acc> (acc)), srcA, srcB);
+        return makeFused<SplitComplexMultiplyAccumulate> (std::forward<Acc> (acc), srcA, srcB);
+    }
+
+    /** Returns an expression that computes acc + this product as a fused multiply-accumulate operation.
+
+        Used by the compound assignment operators of SplitComplexBase. The sources of the product are moved into the
+        returned expression.
+     */
+    template <is::anySplitComplexVectorOrExpression Acc>
+    constexpr auto addedTo (Acc&& acc) &&
+    {
+        return makeFused<SplitComplexMultiplyAccumulate> (std::forward<Acc> (acc), std::move (srcA), std::move (srcB));
     }
 
     /** Returns an expression that computes acc - this product as a fused multiply-subtract operation.
 
-        Used by the compound assignment operators of SplitComplexBase.
+        Used by the compound assignment operators of SplitComplexBase. This copies the sources of the product, use the
+        rvalue overload to move them instead.
      */
     template <is::anySplitComplexVectorOrExpression Acc>
-    constexpr auto subtractedFrom (Acc&& acc) const
+    constexpr auto subtractedFrom (Acc&& acc) const&
     {
-        VCTR_ASSERT (acc.size() == size());
+        return makeFused<SplitComplexMultiplySubtract> (std::forward<Acc> (acc), srcA, srcB);
+    }
+
+    /** Returns an expression that computes acc - this product as a fused multiply-subtract operation.
+
+        Used by the compound assignment operators of SplitComplexBase. The sources of the product are moved into the
+        returned expression.
+     */
+    template <is::anySplitComplexVectorOrExpression Acc>
+    constexpr auto subtractedFrom (Acc&& acc) &&
+    {
+        return makeFused<SplitComplexMultiplySubtract> (std::forward<Acc> (acc), std::move (srcA), std::move (srcB));
+    }
+
+private:
+    template <template <size_t, class...> class FusedExpression, class Acc, class SrcA, class SrcB>
+    static constexpr auto makeFused (Acc&& acc, SrcA&& a, SrcB&& b)
+    {
+        VCTR_ASSERT (acc.size() == a.size());
         constexpr auto commonExtent = getCommonExtent<Acc, SplitComplexMultiply>();
         using AccType = ::vctr::detail::SplitComplexOperandType<Acc>;
-        return SplitComplexMultiplySubtract<commonExtent, AccType, SrcAType, SrcBType> (::vctr::detail::makeSplitComplexOperand (std::forward<Acc> (acc)), srcA, srcB);
+        return FusedExpression<commonExtent, AccType, SrcAType, SrcBType> (::vctr::detail::makeSplitComplexOperand (std::forward<Acc> (acc)), std::forward<SrcA> (a), std::forward<SrcB> (b));
     }
 };
 

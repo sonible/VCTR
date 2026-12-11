@@ -471,6 +471,10 @@ namespace expressions
 // Forward declaration, needed by ExpressionChainBuilder. Defined in Expressions/SplitComplex/SplitComplexExpressionTemplate.h.
 template <size_t extent, class ElementType>
 class SplitComplexSource;
+
+// Forward declaration, needed by ExpressionChainBuilder. Defined in Expressions/SplitComplex/SplitComplexExpressionTemplate.h.
+template <size_t extent, class Container>
+class SplitComplexOwningSource;
 } // namespace expressions
 } // namespace vctr
 

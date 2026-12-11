@@ -425,7 +425,8 @@ struct SplitComplexOps
     chained expressions are copied. This allows the assignment to copy the whole expression into a local variable before
     evaluating it, so that the compiler can keep the data pointers in registers instead of reloading them from memory
     in every iteration. A consequence is that a split-complex expression must not outlive the containers it reads
-    from, and that these containers must not reallocate before the expression is evaluated.
+    from, and that these containers must not reallocate before the expression is evaluated. Containers passed as
+    rvalues are moved into a SplitComplexOwningSource instead, see detail::makeSplitComplexOperand.
 
     Derive split-complex expression templates privately from this class, like real valued expression templates derive
     from ExpressionTemplateBase. The is::splitComplexExpression concept checks for this base class. See
@@ -632,13 +633,85 @@ private:
     const value_type* im;
     size_t numElements;
 };
+
+//==============================================================================
+/** The source expression that owns a split-complex container passed as an rvalue.
+
+    Like the real valued expressions own containers passed to them as rvalues, this keeps a temporary container alive
+    as long as the expression, e.g. in auto e = makeSplitComplexVector() * b. The data pointers are read from the owned
+    container on every access, since moving the expression may move the storage of the container, e.g. for a
+    SplitComplexArray.
+
+    Expressions holding a SplitComplexOwningSource with a heap allocated container are not trivially copyable and are
+    therefore evaluated through a reference, see SplitComplexBase::LocalExpression.
+
+    @tparam extent      The extent of the owned container.
+    @tparam Container   The split-complex container type, e.g. SplitComplexVector<float>.
+ */
+template <size_t extent, class Container>
+class SplitComplexOwningSource : SplitComplexExpressionTemplateBase
+{
+public:
+    using value_type = typename Container::value_type;
+
+    /** Creates a source that owns the split-complex container c. */
+    constexpr explicit SplitComplexOwningSource (Container&& c)
+        : container (std::move (c))
+    {}
+
+    constexpr size_t size() const { return container.size(); }
+
+    constexpr bool isNotAliased (const void* otherRe, const void* otherIm) const
+    {
+        const void* re = container.real().data();
+        const void* im = container.imag().data();
+        return otherRe != re && otherRe != im && otherIm != re && otherIm != im;
+    }
+
+    VCTR_FORCEDINLINE constexpr std::complex<value_type> operator[] (size_t i) const { return { container.real()[i], container.imag()[i] }; }
+
+    //==============================================================================
+    void prepareNeonEvaluation() const {}
+
+    void prepareAVXEvaluation() const {}
+
+    void prepareSSEEvaluation() const {}
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("avx") SplitComplexAVXRegister<value_type> getAVX (size_t i) const
+    requires (archX64 && is::realFloatNumber<value_type>)
+    {
+        return { AVXRegister<value_type>::loadUnaligned (container.real().data() + i), AVXRegister<value_type>::loadUnaligned (container.imag().data() + i) };
+    }
+
+    VCTR_FORCEDINLINE VCTR_TARGET ("sse4.1") SplitComplexSSERegister<value_type> getSSE (size_t i) const
+    requires (archX64 && is::realFloatNumber<value_type>)
+    {
+        return { SSERegister<value_type>::loadUnaligned (container.real().data() + i), SSERegister<value_type>::loadUnaligned (container.imag().data() + i) };
+    }
+
+    SplitComplexNeonRegister<value_type> getNeon (size_t i) const
+    requires (archARM && is::realFloatNumber<value_type>)
+    {
+        return { NeonRegister<value_type>::load (container.real().data() + i), NeonRegister<value_type>::load (container.imag().data() + i) };
+    }
+
+private:
+    Container container;
+};
 } // namespace vctr::expressions
 
 namespace vctr::detail
 {
 /** Turns an operand of a split-complex operation into the type a split-complex expression stores it as.
 
-    Split-complex containers are wrapped in a SplitComplexSource, split-complex expressions are copied.
+    - Split-complex containers passed as lvalues are wrapped in a SplitComplexSource, which only holds their data
+      pointers and size. The container must outlive the expression.
+    - Split-complex containers passed as rvalues are moved into a SplitComplexOwningSource, so that temporaries live as
+      long as the expression.
+    - Split-complex expressions are copied if passed as lvalues and moved if passed as rvalues. For expressions that only
+      view their sources, this copies a few pointers and sizes, which is what allows the evaluation to keep them in
+      registers. An expression that owns containers, e.g. one with a SplitComplexOwningSource, copies their storage
+      when copied, so pass such expressions as rvalues.
  */
 template <is::anySplitComplexVectorOrExpression Src>
 constexpr auto makeSplitComplexOperand (Src&& src)
@@ -646,7 +719,11 @@ constexpr auto makeSplitComplexOperand (Src&& src)
     if constexpr (is::derivedFromSplitComplexBase<Src>)
     {
         using Container = std::remove_cvref_t<Src>;
-        return expressions::SplitComplexSource<extentOf<Container>, const typename Container::value_type> (src);
+
+        if constexpr (std::is_lvalue_reference_v<Src>)
+            return expressions::SplitComplexSource<extentOf<Container>, const typename Container::value_type> (src);
+        else
+            return expressions::SplitComplexOwningSource<extentOf<Container>, Container> (Container (std::forward<Src> (src)));
     }
     else
     {

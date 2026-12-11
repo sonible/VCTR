@@ -135,8 +135,9 @@ kind of expression: they derive (privately) from `SplitComplexExpressionTemplate
 
 Rules that differ from real expressions:
 
-- **Sources are held by value.** Operators wrap split-complex containers in a `SplitComplexSource` (data pointers and
-  size) and copy expressions, through `detail::makeSplitComplexExpressionFromOperands` /
+- **Sources are held by value.** Operators wrap split-complex lvalue containers in a `SplitComplexSource` (data
+  pointers and size), move rvalue containers into a `SplitComplexOwningSource` and copy or move expressions, all via
+  `detail::makeSplitComplexOperand`, called by `detail::makeSplitComplexExpressionFromOperands` /
   `detail::makeSplitComplexExpressionFromSingleAndOperand`. `SplitComplexBase` copies the expression into a local
   before its loops, so the compiler can keep the pointers in registers. Never store a source by reference.
 - Use the macros `VCTR_COMMON_UNARY_SPLIT_COMPLEX_EXPRESSION_MEMBERS`, `VCTR_COMMON_BINARY_SPLIT_COMPLEX_EXPRESSION_MEMBERS`
