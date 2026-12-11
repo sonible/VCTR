@@ -114,6 +114,9 @@ jobs:
 
     runs-on: ${{ matrix.configs.runner }}
 
+    # Without this, a hanging step blocks a runner for GitHub's default of 360 minutes.
+    timeout-minutes: 60
+
     env:
       # Either `default` or the absolute path to a profile file in .github/conan/profiles
       CONAN_PROFILE: ${{ matrix.configs.conan_profile == 'default' && 'default' || format('{0}/.github/conan/profiles/{1}', github.workspace, matrix.configs.conan_profile) }}
@@ -136,9 +139,12 @@ jobs:
         run: sudo apt-get install ninja-build && pip3 install conan
         if: runner.os == 'Linux'
 
+      # Ninja comes from pip rather than Homebrew: Homebrew no longer ships bottles for Intel macOS, so a brew
+      # install there may build the formula and its dependencies from source, which takes more than an hour.
       - name: (macOS) Install dependencies
-        run: brew install ninja z3  && pip3 install conan
+        run: pip3 install conan ninja
         if: runner.os == 'macOS'
+        timeout-minutes: 10
 
       - name: (Windows) Install dependencies
         run: choco install ninja -y && pip3 install conan
