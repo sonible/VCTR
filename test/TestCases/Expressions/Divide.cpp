@@ -139,6 +139,9 @@ TEMPLATE_TEST_CASE ("SplitComplex division by small values", "[VCTR][Expressions
     // A subnormal number whose reciprocal overflows
     constexpr auto subnormal = std::same_as<TestType, float> ? TestType (1e-39) : TestType (1e-310);
 
+    // A normal number whose square underflows to zero
+    constexpr auto tiny = std::same_as<TestType, float> ? TestType (1e-30) : TestType (1e-200);
+
     const auto filled = [&] (Complex value)
     {
         vctr::SplitComplexVector<TestType> v (size);
@@ -158,6 +161,19 @@ TEMPLATE_TEST_CASE ("SplitComplex division by small values", "[VCTR][Expressions
     {
         const vctr::SplitComplexVector<TestType> quotient = filled ({ subnormal, subnormal }) / subnormal;
         REQUIRE_THAT (interleaved (quotient), vctr::Equals (expected).withEpsilon (vctr::detail::defaultEpsilon<TestType>));
+    }
+
+    SECTION ("Vector divided by tiny complex scalar")
+    {
+        const vctr::SplitComplexVector<TestType> realDivisor = filled ({ tiny, tiny }) / Complex (tiny, 0);
+        REQUIRE_THAT (interleaved (realDivisor), vctr::Equals (expected).withEpsilon (vctr::detail::defaultEpsilon<TestType>));
+
+        const vctr::SplitComplexVector<TestType> imagDivisor = filled ({ -tiny, tiny }) / Complex (0, tiny);
+        REQUIRE_THAT (interleaved (imagDivisor), vctr::Equals (expected).withEpsilon (vctr::detail::defaultEpsilon<TestType>));
+
+        // 2i * tiny / ((1 + i) * tiny) = 1 + i
+        const vctr::SplitComplexVector<TestType> complexDivisor = filled ({ 0, 2 * tiny }) / Complex (tiny, tiny);
+        REQUIRE_THAT (interleaved (complexDivisor), vctr::Equals (expected).withEpsilon (vctr::detail::defaultEpsilon<TestType>));
     }
 }
 } // namespace test::divide

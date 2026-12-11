@@ -27,6 +27,10 @@ namespace vctr::expressions
 
     Computes a * conj (b) / |b|². Both parts are divided by |b|² instead of multiplied with its reciprocal, which would
     overflow for small values of |b|².
+
+    |b|² is not scaled, to keep the SIMD implementations fast. The result is therefore only accurate as long as |b|² is
+    a normal number, which is the case for |b| above about 1.1e-19 for float and 1.5e-154 for double. Below about
+    2.6e-23 for float and 1.5e-162 for double, |b|² becomes zero and the result is infinity or NaN.
  */
 template <size_t extent, class SrcAType, class SrcBType>
 class SplitComplexDivide : SplitComplexExpressionTemplateBase
@@ -101,6 +105,9 @@ namespace vctr
 {
 /** Returns an expression that divides split-complex source a by split-complex source b.
 
+    The result is accurate as long as the squared magnitude |b|² of the divisors is a normal number, which is the case
+    for |b| above about 1.1e-19 for float and 1.5e-154 for double. See SplitComplexDivide for the details.
+
     @ingroup Expressions
  */
 template <is::anySplitComplexVectorOrExpression SrcAType, is::anySplitComplexVectorOrExpression SrcBType>
@@ -123,14 +130,26 @@ constexpr auto operator/ (SrcType&& src, typename std::remove_cvref_t<SrcType>::
 
 /** Returns an expression that divides each value in a split-complex source by a complex scalar.
 
-    The reciprocal of the scalar is computed once, so this is evaluated as a multiplication by a complex scalar. The
-    reciprocal is computed as conj (single) / |single|², which stays finite as long as |single|² is not zero.
+    The reciprocal of the scalar is computed once, so this is evaluated as a multiplication by a complex scalar. To
+    compute the reciprocal, the scalar is scaled by its larger part first, so that its squared magnitude neither
+    underflows nor overflows. The reciprocal is therefore accurate as long as 1 / |single| is representable.
 
     @ingroup Expressions
  */
 template <is::anySplitComplexVectorOrExpression SrcType>
 constexpr auto operator/ (SrcType&& src, std::complex<typename std::remove_cvref_t<SrcType>::value_type> single)
 {
-    return std::forward<SrcType> (src) * (std::conj (single) / std::norm (single));
+    using T = typename std::remove_cvref_t<SrcType>::value_type;
+
+    const auto absRe = single.real() < T (0) ? -single.real() : single.real();
+    const auto absIm = single.imag() < T (0) ? -single.imag() : single.imag();
+    const auto scale = absRe > absIm ? absRe : absIm;
+
+    // conj (single) / |single|² = conj (scaled) / (|scaled|² * scale), with |scaled|² between 1 and 2
+    const auto scaledRe = single.real() / scale;
+    const auto scaledIm = single.imag() / scale;
+    const auto denominator = (scaledRe * scaledRe + scaledIm * scaledIm) * scale;
+
+    return std::forward<SrcType> (src) * std::complex<T> (scaledRe / denominator, -scaledIm / denominator);
 }
 } // namespace vctr
