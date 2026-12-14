@@ -120,16 +120,57 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a6e48680d5e447265a2694dbb33d7553d"><td class="memItemLeft" align="right" valign="top"><a id="a6e48680d5e447265a2694dbb33d7553d" name="a6e48680d5e447265a2694dbb33d7553d"></a>
 VCTR_FORCEDINLINE constexpr value_type&#160;</td><td class="memItemRight" valign="bottom"><b>operator[]</b> (size_t i) const</td></tr>
 <tr class="separator:a6e48680d5e447265a2694dbb33d7553d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3117dbf5766bc34d230605c8c3466930"><td class="memItemLeft" align="right" valign="top"><a id="a3117dbf5766bc34d230605c8c3466930" name="a3117dbf5766bc34d230605c8c3466930"></a>
+<tr class="memitem:ac41e054ba91f78a22caa737923599180"><td class="memItemLeft" align="right" valign="top"><a id="ac41e054ba91f78a22caa737923599180" name="ac41e054ba91f78a22caa737923599180"></a>
 VCTR_FORCEDINLINE const value_type *&#160;</td><td class="memItemRight" valign="bottom"><b>evalNextVectorOpInExpressionChain</b> (value_type *dst) const</td></tr>
-<tr class="separator:a3117dbf5766bc34d230605c8c3466930"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="separator:ac41e054ba91f78a22caa737923599180"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac41e054ba91f78a22caa737923599180"><td class="memItemLeft" align="right" valign="top"><a id="ac41e054ba91f78a22caa737923599180" name="ac41e054ba91f78a22caa737923599180"></a>
+VCTR_FORCEDINLINE const value_type *&#160;</td><td class="memItemRight" valign="bottom"><b>evalNextVectorOpInExpressionChain</b> (value_type *dst) const</td></tr>
+<tr class="separator:ac41e054ba91f78a22caa737923599180"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afb547b601aeec0d466658c86dbb84619"><td class="memItemLeft" align="right" valign="top"><a id="afb547b601aeec0d466658c86dbb84619" name="afb547b601aeec0d466658c86dbb84619"></a>
+VCTR_FORCEDINLINE&#160;</td><td class="memItemRight" valign="bottom"><b>VCTR_TARGET</b> (&quot;avx&quot;) void prepareAVXEvaluation() const</td></tr>
+<tr class="separator:afb547b601aeec0d466658c86dbb84619"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a754a0ceaff64e0b6cc9ae04ee0ca661f"><td class="memItemLeft" align="right" valign="top"><a id="a754a0ceaff64e0b6cc9ae04ee0ca661f" name="a754a0ceaff64e0b6cc9ae04ee0ca661f"></a>
 static constexpr value_type&#160;</td><td class="memItemRight" valign="bottom"><b>base</b> = ConstantType::value</td></tr>
 <tr class="separator:a754a0ceaff64e0b6cc9ae04ee0ca661f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaca3a6d96f7c3107ad6893c56acc1592"><td class="memItemLeft" align="right" valign="top">static constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classvctr_1_1expressions_1_1PowConstantBase.html#aaca3a6d96f7c3107ad6893c56acc1592">hasPositiveRealBase</a></td></tr>
+<tr class="separator:aaca3a6d96f7c3107ad6893c56acc1592"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<h2 class="groupheader">Member Data Documentation</h2>
+<a id="aaca3a6d96f7c3107ad6893c56acc1592" name="aaca3a6d96f7c3107ad6893c56acc1592"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaca3a6d96f7c3107ad6893c56acc1592">&#9670;&#160;</a></span>hasPositiveRealBase</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;size_t extent, class SrcType , is::constant ConstantType&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr bool <a class="el" href="classvctr_1_1expressions_1_1PowConstantBase.html">vctr::expressions::PowConstantBase</a>&lt; extent, SrcType, ConstantType &gt;::hasPositiveRealBase</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">= []</div>
+<div class="line">    {</div>
+<div class="line">        <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (<a class="code hl_concept" href="conceptvctr_1_1is_1_1realNumber.html">is::realNumber&lt;value_type&gt;</a>)</div>
+<div class="line">            <span class="keywordflow">return</span> base &gt; value_type (0);</div>
+<div class="line">        <span class="keywordflow">else</span></div>
+<div class="line">            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line">    }()</div>
+<div class="ttc" id="aconceptvctr_1_1is_1_1realNumber_html"><div class="ttname"><a href="conceptvctr_1_1is_1_1realNumber.html">vctr::is::realNumber</a></div><div class="ttdoc">Constrains a type to represent a real valued number.</div><div class="ttdef"><b>Definition:</b> NumericTypeConcepts.h:83</div></div>
+</div><!-- fragment -->
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/vctr/Expressions/Exp/<a class="el" href="Pow_8h_source.html">Pow.h</a></li>
 </ul>
