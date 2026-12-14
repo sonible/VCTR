@@ -498,4 +498,8 @@ concept splitComplexExpression = std::is_base_of_v<SplitComplexExpressionTemplat
 template <class T>
 concept anySplitComplexVectorOrExpression = derivedFromSplitComplexBase<T> || splitComplexExpression<T>;
 
+/** Constrains a type to be a VCTR split-complex container or view with parts of type ValueType, e.g. vctr::SplitComplexArray<ValueType, N>. */
+template <class T, class ValueType>
+concept splitComplexWithValueType = derivedFromSplitComplexBase<T> && std::same_as<typename std::remove_cvref_t<T>::value_type, ValueType>;    
+
 } // namespace vctr::is
