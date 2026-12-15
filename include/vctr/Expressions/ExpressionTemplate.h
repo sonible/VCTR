@@ -23,6 +23,28 @@
 namespace vctr
 {
 
+namespace detail
+{
+/** The common type of First and Rest according to std::common_type, or First if there is none.
+
+    std::common_type has no type for class types with ambiguous conversions, e.g. a type that can be constructed from
+    a float and also converts to a float, like juce::var. ExpressionTypes uses this, so that expressions with such
+    element types, e.g. transformedByStaticCastTo<juce::var> << floatVector, can still instantiate it.
+ */
+template <class First, class... Rest>
+struct CommonTypeOrFirst
+{
+    using type = First;
+};
+
+template <class First, class... Rest>
+requires requires { typename std::common_type<First, Rest...>::type; }
+struct CommonTypeOrFirst<First, Rest...>
+{
+    using type = std::common_type_t<First, Rest...>;
+};
+} // namespace detail
+
 /** The base class to every expression template.
 
     You should derive any expression template from this class. It supplies some handy
@@ -70,11 +92,17 @@ struct ExpressionTemplateBase : Config
             static constexpr auto isDouble = std::same_as<double, Type>;
         };
 
-        /** The common type for all source element types along with its traits */
-        using CommonSrcElement = ElementTraits<std::common_type_t<std::remove_const_t<ValueType<SrcTypes>>...>>;
+        /** The common type for all source element types along with its traits.
 
-        /** The common type for all source element types and the return type along with its traits */
-        using CommonElement = ElementTraits<std::common_type_t<ReturnElementType, typename CommonSrcElement::Type>>;
+            If the source element types have no common type, this is the first source element type.
+         */
+        using CommonSrcElement = ElementTraits<typename detail::CommonTypeOrFirst<std::remove_const_t<ValueType<SrcTypes>>...>::type>;
+
+        /** The common type for all source element types and the return type along with its traits.
+
+            If they have no common type, this is the return type, e.g. for transformedByStaticCastTo<juce::var>.
+         */
+        using CommonElement = ElementTraits<typename detail::CommonTypeOrFirst<ReturnElementType, typename CommonSrcElement::Type>::type>;
 
         /** Indicates if all source element types and the return types are same */
         static constexpr auto allElementTypesSame = are::same<ReturnElementType, std::remove_const_t<ValueType<SrcTypes>>...>;

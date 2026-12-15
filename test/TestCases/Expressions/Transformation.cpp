@@ -31,6 +31,40 @@ double toDoublePlus1 (T in) { return double (in + T (1)); }
 template <vctr::is::realNumber T>
 std::string toStringPlus1 (T in) { return std::to_string (in + T (1)); }
 
+namespace
+{
+// Like juce::var, this can be constructed from and converted to a float, so std::common_type<VarLike, float> has no type
+struct VarLike
+{
+    VarLike() = default;
+    VarLike (int v) : value (v) {}
+    VarLike (double v) : value (v) {}
+
+    operator float() const { return float (value); }
+    operator double() const { return value; }
+
+    double value = 0.0;
+};
+} // namespace
+
+TEST_CASE ("TransformedByStaticCast to a class type without a common type with the source", "[VCTR][Expressions][transformation]")
+{
+    // MSVC instantiates the ExpressionTypes of the cast expression, which needs a common element type
+    using Types = vctr::ExpressionTemplateBase::ExpressionTypes<VarLike, vctr::Vector<float>>;
+    STATIC_REQUIRE (std::same_as<Types::CommonSrcElement::Type, float>);
+    STATIC_REQUIRE (std::same_as<Types::CommonElement::Type, VarLike>);
+    STATIC_REQUIRE_FALSE (Types::CommonElement::isRealFloat);
+
+    // Types with a common type are unchanged
+    using IntFloatTypes = vctr::ExpressionTemplateBase::ExpressionTypes<int32_t, vctr::Vector<float>>;
+    STATIC_REQUIRE (std::same_as<IntFloatTypes::CommonElement::Type, float>);
+
+    const vctr::Vector<VarLike> converted = vctr::transformedByStaticCastTo<VarLike> << vctr::Vector<float> { 1.0f, 2.5f };
+    REQUIRE (converted.size() == 2);
+    REQUIRE (converted[0].value == 1.0);
+    REQUIRE (converted[1].value == 2.5);
+}
+
 TEST_CASE ("TransformedByDynamicCast", "[VCTR][Expressions][transformation]")
 {
     struct A
