@@ -146,10 +146,11 @@ requires (! is::view&lt;<a class="el" href="classvctr_1_1SplitComplexBase.html#a
 <tr class="memitem:a1a76a91dbc7893b4f20381d0f98a281a"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a1a76a91dbc7893b4f20381d0f98a281a">SplitComplexBase</a> (const Interleaved &amp;interleaved)</td></tr>
 <tr class="memdesc:a1a76a91dbc7893b4f20381d0f98a281a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a <a class="el" href="classvctr_1_1SplitComplexBase.html" title="A container for complex values that stores the real and imaginary parts in two separate,...">SplitComplexBase</a> by deinterleaving a container of std::complex values.  <br /></td></tr>
 <tr class="separator:a1a76a91dbc7893b4f20381d0f98a281a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a03357555dc6f2b4039cf529d4894289a"><td class="memTemplParams" colspan="2">template&lt;is::expression RealExpression, is::expression ImagExpression&gt; </td></tr>
-<tr class="memitem:a03357555dc6f2b4039cf529d4894289a"><td class="memTemplItemLeft" align="right" valign="top">constexpr&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a03357555dc6f2b4039cf529d4894289a">SplitComplexBase</a> (<a class="el" href="structvctr_1_1SplitComplexExpression.html">SplitComplexExpression</a>&lt; RealExpression, ImagExpression &gt; &amp;&amp;expressions)</td></tr>
-<tr class="memdesc:a03357555dc6f2b4039cf529d4894289a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a split-complex container from a split-complex expression.  <br /></td></tr>
-<tr class="separator:a03357555dc6f2b4039cf529d4894289a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a80f5937318e7530e81f34c19330ceed8"><td class="memTemplParams" colspan="2">template&lt;is::splitComplexExpression Expression&gt; <br />
+requires (! is::view&lt;<a class="el" href="classvctr_1_1SplitComplexBase.html#ac12bec61783291ef0e1a6415e338a0b3">ContainerType</a>&gt;)</td></tr>
+<tr class="memitem:a80f5937318e7530e81f34c19330ceed8"><td class="memTemplItemLeft" align="right" valign="top">constexpr&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a80f5937318e7530e81f34c19330ceed8">SplitComplexBase</a> (const Expression &amp;expression)</td></tr>
+<tr class="memdesc:a80f5937318e7530e81f34c19330ceed8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a split-complex container from a split-complex expression.  <br /></td></tr>
+<tr class="separator:a80f5937318e7530e81f34c19330ceed8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1d9f92aa340f6e558527c1ec42705212"><td class="memItemLeft" align="right" valign="top">constexpr&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a1d9f92aa340f6e558527c1ec42705212">SplitComplexBase</a> (const <a class="el" href="classvctr_1_1SplitComplexBase.html">SplitComplexBase</a> &amp;)=default</td></tr>
 <tr class="memdesc:a1d9f92aa340f6e558527c1ec42705212"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy constructor.  <br /></td></tr>
 <tr class="separator:a1d9f92aa340f6e558527c1ec42705212"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -168,11 +169,11 @@ requires (! is::view&lt;<a class="el" href="classvctr_1_1SplitComplexBase.html#a
 <tr class="memitem:a36628775cd265cd71eea1ccb89dcdb5a"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="classvctr_1_1SplitComplexBase.html">SplitComplexBase</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a36628775cd265cd71eea1ccb89dcdb5a">operator=</a> (<a class="el" href="classvctr_1_1SplitComplexBase.html">SplitComplexBase</a> &amp;&amp;other)</td></tr>
 <tr class="memdesc:a36628775cd265cd71eea1ccb89dcdb5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy and move assignment of owning containers, e.g.    <br /></td></tr>
 <tr class="separator:a36628775cd265cd71eea1ccb89dcdb5a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a16de300fdad304955d6e93329d3a2a2c"><td class="memTemplParams" colspan="2">template&lt;is::expression RealExpression, is::expression ImagExpression&gt; <br />
+<tr class="memitem:ad5679166ae30b06effc33e3ed75de629"><td class="memTemplParams" colspan="2">template&lt;is::splitComplexExpression Expression&gt; <br />
 requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb386ca3e59e2a6f222">isMutable</a></td></tr>
-<tr class="memitem:a16de300fdad304955d6e93329d3a2a2c"><td class="memTemplItemLeft" align="right" valign="top">constexpr void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a16de300fdad304955d6e93329d3a2a2c">operator=</a> (const <a class="el" href="structvctr_1_1SplitComplexExpression.html">SplitComplexExpression</a>&lt; RealExpression, ImagExpression &gt; &amp;expressions)</td></tr>
-<tr class="memdesc:a16de300fdad304955d6e93329d3a2a2c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Assigns the result of a split-complex expression to this container.  <br /></td></tr>
-<tr class="separator:a16de300fdad304955d6e93329d3a2a2c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad5679166ae30b06effc33e3ed75de629"><td class="memTemplItemLeft" align="right" valign="top">constexpr void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#ad5679166ae30b06effc33e3ed75de629">operator=</a> (const Expression &amp;expression)</td></tr>
+<tr class="memdesc:ad5679166ae30b06effc33e3ed75de629"><td class="mdescLeft">&#160;</td><td class="mdescRight">Assigns the result of a split-complex expression to this container.  <br /></td></tr>
+<tr class="separator:ad5679166ae30b06effc33e3ed75de629"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7a0132f2d97a2c1a98c202b5baf3a282"><td class="memTemplParams" colspan="2">template&lt;class Other &gt; <br />
 requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb386ca3e59e2a6f222">isMutable</a></td></tr>
 <tr class="memitem:a7a0132f2d97a2c1a98c202b5baf3a282"><td class="memTemplItemLeft" align="right" valign="top">&amp;&amp;std::convertible_to&lt; typename <a class="el" href="classvctr_1_1SplitComplexBase.html">SplitComplexBase</a>&lt; Other &gt;<a class="el" href="classvctr_1_1SplitComplexBase.html#aaa8b03d9c8e204f6e46e6b6d1e020828">::value_type</a>, <a class="el" href="classvctr_1_1SplitComplexBase.html#aaa8b03d9c8e204f6e46e6b6d1e020828">value_type</a> &gt; constexpr void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a7a0132f2d97a2c1a98c202b5baf3a282">operator=</a> (const <a class="el" href="classvctr_1_1SplitComplexBase.html">SplitComplexBase</a>&lt; Other &gt; &amp;other)</td></tr>
@@ -274,6 +275,16 @@ requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb
 <tr class="memitem:a5db81959e6dda998524ed403fdc8b69b"><td class="memTemplItemLeft" align="right" valign="top">constexpr void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a5db81959e6dda998524ed403fdc8b69b">operator+=</a> (const V &amp;v)</td></tr>
 <tr class="memdesc:a5db81959e6dda998524ed403fdc8b69b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a split-complex vector or expression to this in place.  <br /></td></tr>
 <tr class="separator:a5db81959e6dda998524ed403fdc8b69b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa9873f8d0214da0b715e6f457e70716f"><td class="memTemplParams" colspan="2">template&lt;size_t e, class SrcAType , class SrcBType &gt; <br />
+requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb386ca3e59e2a6f222">isMutable</a></td></tr>
+<tr class="memitem:aa9873f8d0214da0b715e6f457e70716f"><td class="memTemplItemLeft" align="right" valign="top">constexpr void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#aa9873f8d0214da0b715e6f457e70716f">operator+=</a> (const <a class="el" href="classvctr_1_1expressions_1_1SplitComplexMultiply.html">expressions::SplitComplexMultiply</a>&lt; e, SrcAType, SrcBType &gt; &amp;<a class="el" href="group__Expressions.html#gadf6fcf508e6ecb24be32e479ae6660a7">product</a>)</td></tr>
+<tr class="memdesc:aa9873f8d0214da0b715e6f457e70716f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds the product of two split-complex sources to this in place.  <br /></td></tr>
+<tr class="separator:aa9873f8d0214da0b715e6f457e70716f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a439b5f59d4a6a859df17c661fe73f7d4"><td class="memTemplParams" colspan="2">template&lt;size_t e, class SrcAType , class SrcBType &gt; <br />
+requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb386ca3e59e2a6f222">isMutable</a></td></tr>
+<tr class="memitem:a439b5f59d4a6a859df17c661fe73f7d4"><td class="memTemplItemLeft" align="right" valign="top">constexpr void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a439b5f59d4a6a859df17c661fe73f7d4">operator+=</a> (<a class="el" href="classvctr_1_1expressions_1_1SplitComplexMultiply.html">expressions::SplitComplexMultiply</a>&lt; e, SrcAType, SrcBType &gt; &amp;&amp;<a class="el" href="group__Expressions.html#gadf6fcf508e6ecb24be32e479ae6660a7">product</a>)</td></tr>
+<tr class="memdesc:a439b5f59d4a6a859df17c661fe73f7d4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Overload for a temporary product, which moves its sources into the fused expression instead of copying them.  <br /></td></tr>
+<tr class="separator:a439b5f59d4a6a859df17c661fe73f7d4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3ed672f603829132f5cd5fa6af6b1586"><td class="memItemLeft" align="right" valign="top">constexpr void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a3ed672f603829132f5cd5fa6af6b1586">operator+=</a> (<a class="el" href="classvctr_1_1SplitComplexBase.html#aaa8b03d9c8e204f6e46e6b6d1e020828">value_type</a> c)</td></tr>
 <tr class="memdesc:a3ed672f603829132f5cd5fa6af6b1586"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a real constant to the real parts in place.  <br /></td></tr>
 <tr class="separator:a3ed672f603829132f5cd5fa6af6b1586"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -285,6 +296,16 @@ requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb
 <tr class="memitem:aef72309c92eb50a4ce6b2126d2972684"><td class="memTemplItemLeft" align="right" valign="top">constexpr void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#aef72309c92eb50a4ce6b2126d2972684">operator-=</a> (const V &amp;v)</td></tr>
 <tr class="memdesc:aef72309c92eb50a4ce6b2126d2972684"><td class="mdescLeft">&#160;</td><td class="mdescRight">Subtracts a split-complex vector or expression from this in place.  <br /></td></tr>
 <tr class="separator:aef72309c92eb50a4ce6b2126d2972684"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a24135d2c29f7b4c503800def3dc65f89"><td class="memTemplParams" colspan="2">template&lt;size_t e, class SrcAType , class SrcBType &gt; <br />
+requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb386ca3e59e2a6f222">isMutable</a></td></tr>
+<tr class="memitem:a24135d2c29f7b4c503800def3dc65f89"><td class="memTemplItemLeft" align="right" valign="top">constexpr void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a24135d2c29f7b4c503800def3dc65f89">operator-=</a> (const <a class="el" href="classvctr_1_1expressions_1_1SplitComplexMultiply.html">expressions::SplitComplexMultiply</a>&lt; e, SrcAType, SrcBType &gt; &amp;<a class="el" href="group__Expressions.html#gadf6fcf508e6ecb24be32e479ae6660a7">product</a>)</td></tr>
+<tr class="memdesc:a24135d2c29f7b4c503800def3dc65f89"><td class="mdescLeft">&#160;</td><td class="mdescRight">Subtracts the product of two split-complex sources from this in place.  <br /></td></tr>
+<tr class="separator:a24135d2c29f7b4c503800def3dc65f89"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0149b98011f1bf87c8d1741c5c1112ec"><td class="memTemplParams" colspan="2">template&lt;size_t e, class SrcAType , class SrcBType &gt; <br />
+requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb386ca3e59e2a6f222">isMutable</a></td></tr>
+<tr class="memitem:a0149b98011f1bf87c8d1741c5c1112ec"><td class="memTemplItemLeft" align="right" valign="top">constexpr void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a0149b98011f1bf87c8d1741c5c1112ec">operator-=</a> (<a class="el" href="classvctr_1_1expressions_1_1SplitComplexMultiply.html">expressions::SplitComplexMultiply</a>&lt; e, SrcAType, SrcBType &gt; &amp;&amp;<a class="el" href="group__Expressions.html#gadf6fcf508e6ecb24be32e479ae6660a7">product</a>)</td></tr>
+<tr class="memdesc:a0149b98011f1bf87c8d1741c5c1112ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Overload for a temporary product, which moves its sources into the fused expression instead of copying them.  <br /></td></tr>
+<tr class="separator:a0149b98011f1bf87c8d1741c5c1112ec"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a337d4073c5148d5826f949c329c1aa23"><td class="memItemLeft" align="right" valign="top">constexpr void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classvctr_1_1SplitComplexBase.html#a337d4073c5148d5826f949c329c1aa23">operator-=</a> (<a class="el" href="classvctr_1_1SplitComplexBase.html#aaa8b03d9c8e204f6e46e6b6d1e020828">value_type</a> c)</td></tr>
 <tr class="memdesc:a337d4073c5148d5826f949c329c1aa23"><td class="mdescLeft">&#160;</td><td class="mdescRight">Subtracts a real constant from the real parts in place.  <br /></td></tr>
 <tr class="separator:a337d4073c5148d5826f949c329c1aa23"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -301,9 +322,9 @@ Static Public Attributes</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt;<br />
 class vctr::SplitComplexBase&lt; ContainerTypeParam &gt;</div><p>A container for complex values that stores the real and imaginary parts in two separate, equally sized buffers instead of interleaved like std::complex does. </p>
-<p>This layout allows element-wise complex math to be evaluated without any dependencies between neighbouring elements, which is ideal for SIMD vectorisation. The math operations are available as allocation free free functions, see <a class="el" href="SplitComplexMath_8h_source.html">SplitComplexMath.h</a>.</p>
+<p>This layout allows element-wise complex math to be evaluated without any dependencies between neighbouring elements, which is ideal for SIMD vectorisation. The math operations are available as allocation free free functions and operators in Expressions/SplitComplex.</p>
 <p>The ContainerTypeParam decides about ownership and size: Use SplitComplexVector for an owning, resizable container, SplitComplexArray for an owning container with a compile time size and SplitComplexSpan for a non-owning view. Use SplitComplexSpan&lt;const T&gt; for a read-only view.</p>
-<p>Interleaved std::complex containers convert to split-complex containers through the constructor and assignment operator. To convert a split-complex container or expression back into interleaved values, use <a class="el" href="group__Expressions.html#ga72bc177ce449e47d56cdd067aa6887ad" title="Returns an expression that converts a split-complex source into interleaved std::complex values.">vctr::realImagToComplex</a>.</p>
+<p>Interleaved std::complex containers convert to split-complex containers through the constructor and assignment operator. To convert a split-complex container or expression back into interleaved values, use <a class="el" href="group__Expressions.html#gab30ac4ae0e824c09df5f9a9ac5d0cb8b" title="Combines a sequence of real parts and a sequence of imaginary parts into a sequence of complex number...">vctr::realImagToComplex</a>.</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">ContainerTypeParam</td><td>Any VCTR container holding a real floating point value_type, e.g. Vector&lt;float&gt;, Array&lt;float, n&gt;, Span&lt;float&gt; or Span&lt;float, n&gt;. A const qualifier on the container type is ignored, use a const value type to make the elements read-only. </td></tr>
@@ -596,15 +617,16 @@ requires (! is::view&lt;<a class="el" href="classvctr_1_1SplitComplexBase.html#a
 
 </div>
 </div>
-<a id="a03357555dc6f2b4039cf529d4894289a" name="a03357555dc6f2b4039cf529d4894289a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a03357555dc6f2b4039cf529d4894289a">&#9670;&#160;</a></span>SplitComplexBase() <span class="overload">[7/9]</span></h2>
+<a id="a80f5937318e7530e81f34c19330ceed8" name="a80f5937318e7530e81f34c19330ceed8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a80f5937318e7530e81f34c19330ceed8">&#9670;&#160;</a></span>SplitComplexBase() <span class="overload">[7/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
 <div class="memtemplate">
-template&lt;is::expression RealExpression, is::expression ImagExpression&gt; </div>
+template&lt;is::splitComplexExpression Expression&gt; <br />
+requires (! is::view&lt;<a class="el" href="classvctr_1_1SplitComplexBase.html#ac12bec61783291ef0e1a6415e338a0b3">ContainerType</a>&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -612,8 +634,8 @@ template&lt;is::expression RealExpression, is::expression ImagExpression&gt; </d
         <tr>
           <td class="memname">constexpr <a class="el" href="classvctr_1_1SplitComplexBase.html">vctr::SplitComplexBase</a>&lt; ContainerTypeParam &gt;::SplitComplexBase </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structvctr_1_1SplitComplexExpression.html">SplitComplexExpression</a>&lt; RealExpression, ImagExpression &gt; &amp;&amp;&#160;</td>
-          <td class="paramname"><em>expressions</em></td><td>)</td>
+          <td class="paramtype">const Expression &amp;&#160;</td>
+          <td class="paramname"><em>expression</em></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -625,7 +647,8 @@ template&lt;is::expression RealExpression, is::expression ImagExpression&gt; </d
 </div><div class="memdoc">
 
 <p>Creates a split-complex container from a split-complex expression. </p>
-<p>The real and imaginary component expressions are assigned to the corresponding parts of this container. </p>
+<p>Only available for owning containers.</p>
+<p>Allows implicit conversion from an expression. For containers with a compile time size, the size of the expression has to match. </p>
 
 </div>
 </div>
@@ -967,7 +990,7 @@ template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
 </div>
 </div>
 <a id="a431a73f757390de993b815e6b3a3662b" name="a431a73f757390de993b815e6b3a3662b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a431a73f757390de993b815e6b3a3662b">&#9670;&#160;</a></span>operator+=() <span class="overload">[1/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a431a73f757390de993b815e6b3a3662b">&#9670;&#160;</a></span>operator+=() <span class="overload">[1/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -996,8 +1019,42 @@ template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
 
 </div>
 </div>
+<a id="aa9873f8d0214da0b715e6f457e70716f" name="aa9873f8d0214da0b715e6f457e70716f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa9873f8d0214da0b715e6f457e70716f">&#9670;&#160;</a></span>operator+=() <span class="overload">[2/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
+<div class="memtemplate">
+template&lt;size_t e, class SrcAType , class SrcBType &gt; <br />
+requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb386ca3e59e2a6f222">isMutable</a></div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr void <a class="el" href="classvctr_1_1SplitComplexBase.html">vctr::SplitComplexBase</a>&lt; ContainerTypeParam &gt;::operator+= </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classvctr_1_1expressions_1_1SplitComplexMultiply.html">expressions::SplitComplexMultiply</a>&lt; e, SrcAType, SrcBType &gt; &amp;&#160;</td>
+          <td class="paramname"><em>product</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Adds the product of two split-complex sources to this in place. </p>
+<p>This is evaluated as a fused multiply-accumulate operation, see <a class="el" href="group__Expressions.html#ga820b75d2fcb9c18915ce358c4029af93" title="Computes the multiply-accumulate operation (a * b) + c.">vctr::multiplyAccumulate</a>. </p>
+
+</div>
+</div>
 <a id="a5db81959e6dda998524ed403fdc8b69b" name="a5db81959e6dda998524ed403fdc8b69b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5db81959e6dda998524ed403fdc8b69b">&#9670;&#160;</a></span>operator+=() <span class="overload">[2/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a5db81959e6dda998524ed403fdc8b69b">&#9670;&#160;</a></span>operator+=() <span class="overload">[3/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1029,8 +1086,41 @@ requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb
 
 </div>
 </div>
+<a id="a439b5f59d4a6a859df17c661fe73f7d4" name="a439b5f59d4a6a859df17c661fe73f7d4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a439b5f59d4a6a859df17c661fe73f7d4">&#9670;&#160;</a></span>operator+=() <span class="overload">[4/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
+<div class="memtemplate">
+template&lt;size_t e, class SrcAType , class SrcBType &gt; <br />
+requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb386ca3e59e2a6f222">isMutable</a></div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr void <a class="el" href="classvctr_1_1SplitComplexBase.html">vctr::SplitComplexBase</a>&lt; ContainerTypeParam &gt;::operator+= </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classvctr_1_1expressions_1_1SplitComplexMultiply.html">expressions::SplitComplexMultiply</a>&lt; e, SrcAType, SrcBType &gt; &amp;&amp;&#160;</td>
+          <td class="paramname"><em>product</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Overload for a temporary product, which moves its sources into the fused expression instead of copying them. </p>
+
+</div>
+</div>
 <a id="a3ed672f603829132f5cd5fa6af6b1586" name="a3ed672f603829132f5cd5fa6af6b1586"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3ed672f603829132f5cd5fa6af6b1586">&#9670;&#160;</a></span>operator+=() <span class="overload">[3/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3ed672f603829132f5cd5fa6af6b1586">&#9670;&#160;</a></span>operator+=() <span class="overload">[5/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1060,7 +1150,7 @@ template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
 </div>
 </div>
 <a id="ab21474da45f312ae3435ae6c778894e4" name="ab21474da45f312ae3435ae6c778894e4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab21474da45f312ae3435ae6c778894e4">&#9670;&#160;</a></span>operator-=() <span class="overload">[1/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab21474da45f312ae3435ae6c778894e4">&#9670;&#160;</a></span>operator-=() <span class="overload">[1/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1089,8 +1179,42 @@ template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
 
 </div>
 </div>
+<a id="a24135d2c29f7b4c503800def3dc65f89" name="a24135d2c29f7b4c503800def3dc65f89"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a24135d2c29f7b4c503800def3dc65f89">&#9670;&#160;</a></span>operator-=() <span class="overload">[2/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
+<div class="memtemplate">
+template&lt;size_t e, class SrcAType , class SrcBType &gt; <br />
+requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb386ca3e59e2a6f222">isMutable</a></div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr void <a class="el" href="classvctr_1_1SplitComplexBase.html">vctr::SplitComplexBase</a>&lt; ContainerTypeParam &gt;::operator-= </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classvctr_1_1expressions_1_1SplitComplexMultiply.html">expressions::SplitComplexMultiply</a>&lt; e, SrcAType, SrcBType &gt; &amp;&#160;</td>
+          <td class="paramname"><em>product</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Subtracts the product of two split-complex sources from this in place. </p>
+<p>This is evaluated as a fused multiply-subtract operation, see <a class="el" href="group__Expressions.html#ga8af8d6a5ae5a924f83ddea9f4e9815f2" title="Computes the multiply-subtract operation c - (a * b).">vctr::multiplySubtract</a>. </p>
+
+</div>
+</div>
 <a id="aef72309c92eb50a4ce6b2126d2972684" name="aef72309c92eb50a4ce6b2126d2972684"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aef72309c92eb50a4ce6b2126d2972684">&#9670;&#160;</a></span>operator-=() <span class="overload">[2/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aef72309c92eb50a4ce6b2126d2972684">&#9670;&#160;</a></span>operator-=() <span class="overload">[3/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1122,8 +1246,41 @@ requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb
 
 </div>
 </div>
+<a id="a0149b98011f1bf87c8d1741c5c1112ec" name="a0149b98011f1bf87c8d1741c5c1112ec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0149b98011f1bf87c8d1741c5c1112ec">&#9670;&#160;</a></span>operator-=() <span class="overload">[4/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
+<div class="memtemplate">
+template&lt;size_t e, class SrcAType , class SrcBType &gt; <br />
+requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb386ca3e59e2a6f222">isMutable</a></div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr void <a class="el" href="classvctr_1_1SplitComplexBase.html">vctr::SplitComplexBase</a>&lt; ContainerTypeParam &gt;::operator-= </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classvctr_1_1expressions_1_1SplitComplexMultiply.html">expressions::SplitComplexMultiply</a>&lt; e, SrcAType, SrcBType &gt; &amp;&amp;&#160;</td>
+          <td class="paramname"><em>product</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Overload for a temporary product, which moves its sources into the fused expression instead of copying them. </p>
+
+</div>
+</div>
 <a id="a337d4073c5148d5826f949c329c1aa23" name="a337d4073c5148d5826f949c329c1aa23"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a337d4073c5148d5826f949c329c1aa23">&#9670;&#160;</a></span>operator-=() <span class="overload">[3/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a337d4073c5148d5826f949c329c1aa23">&#9670;&#160;</a></span>operator-=() <span class="overload">[5/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1245,8 +1402,42 @@ template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
 
 </div>
 </div>
+<a id="ad5679166ae30b06effc33e3ed75de629" name="ad5679166ae30b06effc33e3ed75de629"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad5679166ae30b06effc33e3ed75de629">&#9670;&#160;</a></span>operator=() <span class="overload">[1/7]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
+<div class="memtemplate">
+template&lt;is::splitComplexExpression Expression&gt; <br />
+requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb386ca3e59e2a6f222">isMutable</a></div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr void <a class="el" href="classvctr_1_1SplitComplexBase.html">vctr::SplitComplexBase</a>&lt; ContainerTypeParam &gt;::operator= </td>
+          <td>(</td>
+          <td class="paramtype">const Expression &amp;&#160;</td>
+          <td class="paramname"><em>expression</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Assigns the result of a split-complex expression to this container. </p>
+<p>A SplitComplexVector is resized if its size differs from the expression size, other containers need to have the same size. The expression may read this container, e.g. x = x * y. </p>
+
+</div>
+</div>
 <a id="a5dba5a07a97c9a0814702fa92dd13bc5" name="a5dba5a07a97c9a0814702fa92dd13bc5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5dba5a07a97c9a0814702fa92dd13bc5">&#9670;&#160;</a></span>operator=() <span class="overload">[1/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a5dba5a07a97c9a0814702fa92dd13bc5">&#9670;&#160;</a></span>operator=() <span class="overload">[2/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1279,7 +1470,7 @@ requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb
 </div>
 </div>
 <a id="aa44a840a4b6d664e6c2b60666ab1c6b6" name="aa44a840a4b6d664e6c2b60666ab1c6b6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa44a840a4b6d664e6c2b60666ab1c6b6">&#9670;&#160;</a></span>operator=() <span class="overload">[2/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa44a840a4b6d664e6c2b60666ab1c6b6">&#9670;&#160;</a></span>operator=() <span class="overload">[3/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1310,7 +1501,7 @@ template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
 </div>
 </div>
 <a id="a8ab80168c8f139128db45e9501dcfbb6" name="a8ab80168c8f139128db45e9501dcfbb6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8ab80168c8f139128db45e9501dcfbb6">&#9670;&#160;</a></span>operator=() <span class="overload">[3/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8ab80168c8f139128db45e9501dcfbb6">&#9670;&#160;</a></span>operator=() <span class="overload">[4/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1341,7 +1532,7 @@ template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
 </div>
 </div>
 <a id="a7a0132f2d97a2c1a98c202b5baf3a282" name="a7a0132f2d97a2c1a98c202b5baf3a282"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7a0132f2d97a2c1a98c202b5baf3a282">&#9670;&#160;</a></span>operator=() <span class="overload">[4/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a0132f2d97a2c1a98c202b5baf3a282">&#9670;&#160;</a></span>operator=() <span class="overload">[5/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1370,40 +1561,6 @@ requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb
 </div><div class="memdoc">
 
 <p>Copies the elements of another <a class="el" href="classvctr_1_1SplitComplexBase.html" title="A container for complex values that stores the real and imaginary parts in two separate,...">SplitComplexBase</a> of identical size. </p>
-
-</div>
-</div>
-<a id="a16de300fdad304955d6e93329d3a2a2c" name="a16de300fdad304955d6e93329d3a2a2c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a16de300fdad304955d6e93329d3a2a2c">&#9670;&#160;</a></span>operator=() <span class="overload">[5/7]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;is::anyVctrWithRealFloatValueType ContainerTypeParam&gt; </div>
-<div class="memtemplate">
-template&lt;is::expression RealExpression, is::expression ImagExpression&gt; <br />
-requires <a class="el" href="classvctr_1_1SplitComplexBase.html#aa1862d4ce91cbcb386ca3e59e2a6f222">isMutable</a></div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">constexpr void <a class="el" href="classvctr_1_1SplitComplexBase.html">vctr::SplitComplexBase</a>&lt; ContainerTypeParam &gt;::operator= </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="structvctr_1_1SplitComplexExpression.html">SplitComplexExpression</a>&lt; RealExpression, ImagExpression &gt; &amp;&#160;</td>
-          <td class="paramname"><em>expressions</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Assigns the result of a split-complex expression to this container. </p>
-<p>The underlying containers may resize if their size differs from the expression size. </p>
 
 </div>
 </div>

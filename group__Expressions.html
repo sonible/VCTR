@@ -103,7 +103,7 @@ $(document).ready(function(){initNavTree('group__Expressions.html',''); initResi
 <p>An overview of all expression chain builders. </p>
 <p>Expression chain builders are used to build of chains of vector expressions using the &lt;&lt; operator. Example: </p><div class="fragment"><div class="line"><span class="keyword">auto</span> expression = <a class="code hl_variable" href="group__Expressions.html#ga66fa77725b3684fd045c771c27b7dbac">vctr::ln</a> &lt;&lt; <a class="code hl_variable" href="group__Expressions.html#gac4fac892235effd8638c99018b7ab32f">vctr::abs</a> &lt;&lt; (src - 3);</div>
 <div class="ttc" id="agroup__Expressions_html_ga66fa77725b3684fd045c771c27b7dbac"><div class="ttname"><a href="group__Expressions.html#ga66fa77725b3684fd045c771c27b7dbac">vctr::ln</a></div><div class="ttdeci">constexpr ExpressionChainBuilder&lt; expressions::Ln &gt; ln</div><div class="ttdoc">Computes the natural logarithm of the source values.</div><div class="ttdef"><b>Definition:</b> Ln.h:106</div></div>
-<div class="ttc" id="agroup__Expressions_html_gac4fac892235effd8638c99018b7ab32f"><div class="ttname"><a href="group__Expressions.html#gac4fac892235effd8638c99018b7ab32f">vctr::abs</a></div><div class="ttdeci">constexpr ExpressionChainBuilder&lt; expressions::Abs &gt; abs</div><div class="ttdoc">Computes the absolute value of the source values.</div><div class="ttdef"><b>Definition:</b> Abs.h:147</div></div>
+<div class="ttc" id="agroup__Expressions_html_gac4fac892235effd8638c99018b7ab32f"><div class="ttname"><a href="group__Expressions.html#gac4fac892235effd8638c99018b7ab32f">vctr::abs</a></div><div class="ttdeci">constexpr ExpressionChainBuilder&lt; expressions::Abs &gt; abs</div><div class="ttdoc">Computes the absolute value of the source values.</div><div class="ttdef"><b>Definition:</b> Abs.h:148</div></div>
 </div><!-- fragment --><p> Will create an expression that evaluates the natural logarithm of the absolute value of the difference of the source vector src and the constant value 3. This expression can then be assigned to an existing Vector, Array or Span of a matching extent or be used to initialize a new Vector or Array. </p>
 <h2 class="groupheader">Variable Documentation</h2>
 <a id="gac4fac892235effd8638c99018b7ab32f" name="gac4fac892235effd8638c99018b7ab32f"></a>
@@ -1894,73 +1894,14 @@ template&lt;class T &gt; </div>
 
 </div>
 </div>
-<a id="ga17950fdb3b69637674e809405e51a577" name="ga17950fdb3b69637674e809405e51a577"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga17950fdb3b69637674e809405e51a577">&#9670;&#160;</a></span>magnitude()</h2>
+<a id="ga47d94122943e80c83545fafaa57fbac9" name="ga47d94122943e80c83545fafaa57fbac9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga47d94122943e80c83545fafaa57fbac9">&#9670;&#160;</a></span>makeSplitComplexExpression()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;is::anySplitComplexVectorOrExpression SrcType&gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">constexpr auto vctr::magnitude </td>
-          <td>(</td>
-          <td class="paramtype">SrcType &amp;&amp;&#160;</td>
-          <td class="paramname"><em>src</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Returns an expression containing the magnitude of each value in a split-complex source. </p>
-
-</div>
-</div>
-<a id="ga7479851d8257cec58931f82ba5b5a8bc" name="ga7479851d8257cec58931f82ba5b5a8bc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga7479851d8257cec58931f82ba5b5a8bc">&#9670;&#160;</a></span>magnitudeSquared()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;is::anySplitComplexVectorOrExpression SrcType&gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">constexpr auto vctr::magnitudeSquared </td>
-          <td>(</td>
-          <td class="paramtype">SrcType &amp;&amp;&#160;</td>
-          <td class="paramname"><em>src</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Returns an expression containing the squared magnitude of each value in a split-complex source. </p>
-
-</div>
-</div>
-<a id="ga16adfe0109034e0b0661024e9380fa54" name="ga16adfe0109034e0b0661024e9380fa54"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga16adfe0109034e0b0661024e9380fa54">&#9670;&#160;</a></span>makeSplitComplexExpression()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;is::expression RealExpression, is::expression ImagExpression&gt; </div>
+template&lt;is::anyVctrOrExpression RealType, is::anyVctrOrExpression ImagType&gt; <br />
+requires is::realFloatNumber&lt;<a class="el" href="namespacevctr.html#a83a43fd917a646b18b60be7e88becc33">ValueType</a>&lt;<a class="el" href="namespacevctr.html#abbf99aea4bbfba08d526a19614f28516">RealType</a>&gt;&gt; &amp;&amp; std::same_as&lt;<a class="el" href="namespacevctr.html#a83a43fd917a646b18b60be7e88becc33">ValueType</a>&lt;<a class="el" href="namespacevctr.html#abbf99aea4bbfba08d526a19614f28516">RealType</a>&gt;, <a class="el" href="namespacevctr.html#a83a43fd917a646b18b60be7e88becc33">ValueType</a>&lt;ImagType&gt;&gt;</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -1968,14 +1909,14 @@ template&lt;is::expression RealExpression, is::expression ImagExpression&gt; </d
         <tr>
           <td class="memname">constexpr auto vctr::makeSplitComplexExpression </td>
           <td>(</td>
-          <td class="paramtype">RealExpression &amp;&amp;&#160;</td>
-          <td class="paramname"><em>realExpression</em>, </td>
+          <td class="paramtype"><a class="el" href="namespacevctr.html#abbf99aea4bbfba08d526a19614f28516">RealType</a> &amp;&amp;&#160;</td>
+          <td class="paramname"><em>realParts</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">ImagExpression &amp;&amp;&#160;</td>
-          <td class="paramname"><em>imagExpression</em>&#160;</td>
+          <td class="paramtype">ImagType &amp;&amp;&#160;</td>
+          <td class="paramname"><em>imagParts</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -1990,9 +1931,13 @@ template&lt;is::expression RealExpression, is::expression ImagExpression&gt; </d
 </table>
 </div><div class="memdoc">
 
-<p>Combines real and imaginary expressions into a split-complex expression. </p>
-<p>The two expressions must have the same size. </p>
-
+<p>Combines a real valued expression or container holding the real parts and one holding the imaginary parts into a split-complex expression. </p>
+<p>The two sources must have the same size. This allows to use the result of real valued expressions as split-complex operands, e.g.</p>
+<div class="fragment"><div class="line">splitComplexVector = <a class="code hl_function" href="group__Expressions.html#ga47d94122943e80c83545fafaa57fbac9">vctr::makeSplitComplexExpression</a> (<a class="code hl_variable" href="group__Expressions.html#ga896371d63c7f50b8cf87211c4b07749e">vctr::cos</a> &lt;&lt; phase, <a class="code hl_variable" href="group__Expressions.html#ga179f04cf1507d218f7ed1dd4390af4a5">vctr::sin</a> &lt;&lt; phase) * otherSplitComplexVector;</div>
+<div class="ttc" id="agroup__Expressions_html_ga179f04cf1507d218f7ed1dd4390af4a5"><div class="ttname"><a href="group__Expressions.html#ga179f04cf1507d218f7ed1dd4390af4a5">vctr::sin</a></div><div class="ttdeci">constexpr ExpressionChainBuilder&lt; expressions::Sin &gt; sin</div><div class="ttdoc">Computes the sine of each source element.</div><div class="ttdef"><b>Definition:</b> Sin.h:96</div></div>
+<div class="ttc" id="agroup__Expressions_html_ga47d94122943e80c83545fafaa57fbac9"><div class="ttname"><a href="group__Expressions.html#ga47d94122943e80c83545fafaa57fbac9">vctr::makeSplitComplexExpression</a></div><div class="ttdeci">constexpr auto makeSplitComplexExpression(RealType &amp;&amp;realParts, ImagType &amp;&amp;imagParts)</div><div class="ttdoc">Combines a real valued expression or container holding the real parts and one holding the imaginary p...</div><div class="ttdef"><b>Definition:</b> RealImagToSplitComplex.h:96</div></div>
+<div class="ttc" id="agroup__Expressions_html_ga896371d63c7f50b8cf87211c4b07749e"><div class="ttname"><a href="group__Expressions.html#ga896371d63c7f50b8cf87211c4b07749e">vctr::cos</a></div><div class="ttdeci">constexpr ExpressionChainBuilder&lt; expressions::Cos &gt; cos</div><div class="ttdoc">Computes the cosine of each source element.</div><div class="ttdef"><b>Definition:</b> Cos.h:96</div></div>
+</div><!-- fragment --> 
 </div>
 </div>
 <a id="gacaebe8e635121b4a8a143abb74bf9fc1" name="gacaebe8e635121b4a8a143abb74bf9fc1"></a>
@@ -2233,13 +2178,14 @@ requires (is::anyVctrOrExpression&lt;std::remove_cvref_t&lt;SrcAType&gt;&gt; &am
 
 </div>
 </div>
-<a id="gab96e93f9900b3c6aca515ec0ee85743e" name="gab96e93f9900b3c6aca515ec0ee85743e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gab96e93f9900b3c6aca515ec0ee85743e">&#9670;&#160;</a></span>multiplyConjugate()</h2>
+<a id="gaf9b0606240bd54707245d2145c0c65b4" name="gaf9b0606240bd54707245d2145c0c65b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf9b0606240bd54707245d2145c0c65b4">&#9670;&#160;</a></span>multiplyConjugate()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;is::anySplitComplexVectorOrExpression SrcAType, is::anySplitComplexVectorOrExpression SrcBType&gt; </div>
+template&lt;is::anySplitComplexVectorOrExpression SrcAType, is::anySplitComplexVectorOrExpression SrcBType&gt; <br />
+requires std::same_as&lt;<a class="el" href="namespacevctr.html#a83a43fd917a646b18b60be7e88becc33">ValueType</a>&lt;SrcAType&gt;, <a class="el" href="namespacevctr.html#a83a43fd917a646b18b60be7e88becc33">ValueType</a>&lt;SrcBType&gt;&gt;</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -2248,13 +2194,13 @@ template&lt;is::anySplitComplexVectorOrExpression SrcAType, is::anySplitComplexV
           <td class="memname">constexpr auto vctr::multiplyConjugate </td>
           <td>(</td>
           <td class="paramtype">SrcAType &amp;&amp;&#160;</td>
-          <td class="paramname"><em>srcA</em>, </td>
+          <td class="paramname"><em>a</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">SrcBType &amp;&amp;&#160;</td>
-          <td class="paramname"><em>srcB</em>&#160;</td>
+          <td class="paramname"><em>b</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -2362,13 +2308,14 @@ requires is::anyVctrOrExpression&lt;Src&gt;</div>
 
 </div>
 </div>
-<a id="ga5ff710970dc79c4110152dac9393c323" name="ga5ff710970dc79c4110152dac9393c323"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga5ff710970dc79c4110152dac9393c323">&#9670;&#160;</a></span>operator*() <span class="overload">[2/5]</span></h2>
+<a id="gace45c99e6906fb1273db0cfb3ec4fd01" name="gace45c99e6906fb1273db0cfb3ec4fd01"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gace45c99e6906fb1273db0cfb3ec4fd01">&#9670;&#160;</a></span>operator*() <span class="overload">[2/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;is::anySplitComplexVectorOrExpression SrcAType, is::anySplitComplexVectorOrExpression SrcBType&gt; </div>
+template&lt;class SrcAType , class SrcBType &gt; <br />
+requires (is::anyVctrOrExpression&lt;std::remove_cvref_t&lt;SrcAType&gt;&gt; &amp;&amp; is::anyVctrOrExpression&lt;std::remove_cvref_t&lt;SrcBType&gt;&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -2377,13 +2324,13 @@ template&lt;is::anySplitComplexVectorOrExpression SrcAType, is::anySplitComplexV
           <td class="memname">constexpr auto vctr::operator* </td>
           <td>(</td>
           <td class="paramtype">SrcAType &amp;&amp;&#160;</td>
-          <td class="paramname"><em>srcA</em>, </td>
+          <td class="paramname"><em>a</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">SrcBType &amp;&amp;&#160;</td>
-          <td class="paramname"><em>srcB</em>&#160;</td>
+          <td class="paramname"><em>b</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -2398,7 +2345,7 @@ template&lt;is::anySplitComplexVectorOrExpression SrcAType, is::anySplitComplexV
 </table>
 </div><div class="memdoc">
 
-<p>Returns an expression that multiplies split-complex vector or expression a with split-complex vector or expression b. </p>
+<p>Returns an expression that multiplies vector or expression a with vector or expression b. </p>
 
 </div>
 </div>
@@ -2563,13 +2510,13 @@ template&lt;is::anyVctrOrExpression Src&gt; </div>
 
 </div>
 </div>
-<a id="gafcfb3fddd4dc3cea6549b7be8f8171f5" name="gafcfb3fddd4dc3cea6549b7be8f8171f5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gafcfb3fddd4dc3cea6549b7be8f8171f5">&#9670;&#160;</a></span>operator+() <span class="overload">[2/4]</span></h2>
+<a id="ga36f93431c14c872955baaaf0d2052381" name="ga36f93431c14c872955baaaf0d2052381"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga36f93431c14c872955baaaf0d2052381">&#9670;&#160;</a></span>operator+() <span class="overload">[2/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;is::anySplitComplexVectorOrExpression SrcAType, is::anySplitComplexVectorOrExpression SrcBType&gt; </div>
+template&lt;is::anyVctrOrExpression SrcAType, is::anyVctrOrExpression SrcBType&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -2578,13 +2525,13 @@ template&lt;is::anySplitComplexVectorOrExpression SrcAType, is::anySplitComplexV
           <td class="memname">constexpr auto vctr::operator+ </td>
           <td>(</td>
           <td class="paramtype">SrcAType &amp;&amp;&#160;</td>
-          <td class="paramname"><em>srcA</em>, </td>
+          <td class="paramname"><em>a</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">SrcBType &amp;&amp;&#160;</td>
-          <td class="paramname"><em>srcB</em>&#160;</td>
+          <td class="paramname"><em>b</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -2599,7 +2546,6 @@ template&lt;is::anySplitComplexVectorOrExpression SrcAType, is::anySplitComplexV
 </table>
 </div><div class="memdoc">
 
-<p>Returns an expression that adds two split-complex vector or expression sources. </p>
 <p>Returns an expression that adds two vector or expression sources. </p>
 
 </div>
@@ -2725,13 +2671,14 @@ requires is::anyVctrOrExpression&lt;Src&gt;</div>
 
 </div>
 </div>
-<a id="gac38f4875b200e5be611c5ff1bcf8f2b9" name="gac38f4875b200e5be611c5ff1bcf8f2b9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gac38f4875b200e5be611c5ff1bcf8f2b9">&#9670;&#160;</a></span>operator-() <span class="overload">[2/4]</span></h2>
+<a id="ga9174be97e2f8cdaa08c40b5b5f24628b" name="ga9174be97e2f8cdaa08c40b5b5f24628b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga9174be97e2f8cdaa08c40b5b5f24628b">&#9670;&#160;</a></span>operator-() <span class="overload">[2/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;is::anySplitComplexVectorOrExpression SrcAType, is::anySplitComplexVectorOrExpression SrcBType&gt; </div>
+template&lt;class SrcAType , class SrcBType &gt; <br />
+requires (is::anyVctrOrExpression&lt;std::remove_cvref_t&lt;SrcAType&gt;&gt; &amp;&amp; is::anyVctrOrExpression&lt;std::remove_cvref_t&lt;SrcBType&gt;&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -2740,13 +2687,13 @@ template&lt;is::anySplitComplexVectorOrExpression SrcAType, is::anySplitComplexV
           <td class="memname">constexpr auto vctr::operator- </td>
           <td>(</td>
           <td class="paramtype">SrcAType &amp;&amp;&#160;</td>
-          <td class="paramname"><em>srcA</em>, </td>
+          <td class="paramname"><em>a</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">SrcBType &amp;&amp;&#160;</td>
-          <td class="paramname"><em>srcB</em>&#160;</td>
+          <td class="paramname"><em>b</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -2761,7 +2708,7 @@ template&lt;is::anySplitComplexVectorOrExpression SrcAType, is::anySplitComplexV
 </table>
 </div><div class="memdoc">
 
-<p>Returns an expression that subtracts split-complex vector or expression b from split-complex vector or expression a. </p>
+<p>Returns an expression that subtracts vector or expression b from vector or expression a. </p>
 
 </div>
 </div>
@@ -2887,13 +2834,14 @@ requires is::anyVctrOrExpression&lt;Src&gt;</div>
 
 </div>
 </div>
-<a id="ga37e175da64217c44e718fbd4a28993a1" name="ga37e175da64217c44e718fbd4a28993a1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga37e175da64217c44e718fbd4a28993a1">&#9670;&#160;</a></span>operator/() <span class="overload">[2/5]</span></h2>
+<a id="ga7fa04c18dbf489b3dfccc7d15ea11c2e" name="ga7fa04c18dbf489b3dfccc7d15ea11c2e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga7fa04c18dbf489b3dfccc7d15ea11c2e">&#9670;&#160;</a></span>operator/() <span class="overload">[2/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;is::anySplitComplexVectorOrExpression SrcAType, is::anySplitComplexVectorOrExpression SrcBType&gt; </div>
+template&lt;class SrcAType , class SrcBType &gt; <br />
+requires (is::anyVctrOrExpression&lt;std::remove_cvref_t&lt;SrcAType&gt;&gt; &amp;&amp; is::anyVctrOrExpression&lt;std::remove_cvref_t&lt;SrcBType&gt;&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -2902,13 +2850,13 @@ template&lt;is::anySplitComplexVectorOrExpression SrcAType, is::anySplitComplexV
           <td class="memname">constexpr auto vctr::operator/ </td>
           <td>(</td>
           <td class="paramtype">SrcAType &amp;&amp;&#160;</td>
-          <td class="paramname"><em>srcA</em>, </td>
+          <td class="paramname"><em>a</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">SrcBType &amp;&amp;&#160;</td>
-          <td class="paramname"><em>srcB</em>&#160;</td>
+          <td class="paramname"><em>b</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -2923,7 +2871,7 @@ template&lt;is::anySplitComplexVectorOrExpression SrcAType, is::anySplitComplexV
 </table>
 </div><div class="memdoc">
 
-<p>Returns an expression that divides split-complex source a by split-complex source b. </p>
+<p>Returns an expression that divides vector or expression a by vector or expression b. </p>
 
 </div>
 </div>
@@ -2964,7 +2912,7 @@ template&lt;is::anySplitComplexVectorOrExpression SrcType&gt; </div>
 </div><div class="memdoc">
 
 <p>Returns an expression that divides each value in a split-complex source by a complex scalar. </p>
-<p>The reciprocal of the scalar is computed once, so this is evaluated as a multiplication by a complex scalar. </p>
+<p>The reciprocal of the scalar is computed once, so this is evaluated as a multiplication by a complex scalar. To compute the reciprocal, the scalar is scaled by its larger part first, so that its squared magnitude neither underflows nor overflows. The reciprocal is therefore accurate as long as 1 / |single| is representable. </p>
 
 </div>
 </div>
@@ -3243,41 +3191,11 @@ template&lt;is::anySplitComplexVectorOrExpression SrcType&gt; </div>
 
 <p>Returns an expression that converts a split-complex source into interleaved std::complex values. </p>
 <p>This is the counterpart of constructing a split-complex container from an interleaved container. Assigning a split-complex expression evaluates it directly into the interleaved destination, without a split-complex intermediate buffer, e.g.</p>
-<div class="fragment"><div class="line"><a class="code hl_class" href="classvctr_1_1Vector.html">vctr::Vector&lt;std::complex&lt;float&gt;</a>&gt; <a class="code hl_variable" href="group__Expressions.html#gadf6fcf508e6ecb24be32e479ae6660a7">product</a> = <a class="code hl_function" href="group__Expressions.html#ga72bc177ce449e47d56cdd067aa6887ad">vctr::realImagToComplex</a> (a * b);</div>
+<div class="fragment"><div class="line"><a class="code hl_class" href="classvctr_1_1Vector.html">vctr::Vector&lt;std::complex&lt;float&gt;</a>&gt; <a class="code hl_variable" href="group__Expressions.html#gadf6fcf508e6ecb24be32e479ae6660a7">product</a> = <a class="code hl_function" href="group__Expressions.html#gab30ac4ae0e824c09df5f9a9ac5d0cb8b">vctr::realImagToComplex</a> (a * b);</div>
 <div class="ttc" id="aclassvctr_1_1Vector_html"><div class="ttname"><a href="classvctr_1_1Vector.html">vctr::Vector</a></div><div class="ttdoc">The heap-allocated container type.</div><div class="ttdef"><b>Definition:</b> Vector.h:99</div></div>
-<div class="ttc" id="agroup__Expressions_html_ga72bc177ce449e47d56cdd067aa6887ad"><div class="ttname"><a href="group__Expressions.html#ga72bc177ce449e47d56cdd067aa6887ad">vctr::realImagToComplex</a></div><div class="ttdeci">constexpr auto realImagToComplex(SrcType &amp;&amp;src)</div><div class="ttdoc">Returns an expression that converts a split-complex source into interleaved std::complex values.</div><div class="ttdef"><b>Definition:</b> SplitComplexMath.h:206</div></div>
+<div class="ttc" id="agroup__Expressions_html_gab30ac4ae0e824c09df5f9a9ac5d0cb8b"><div class="ttname"><a href="group__Expressions.html#gab30ac4ae0e824c09df5f9a9ac5d0cb8b">vctr::realImagToComplex</a></div><div class="ttdeci">constexpr auto realImagToComplex(RealType &amp;&amp;real, ImagType &amp;&amp;imag)</div><div class="ttdoc">Combines a sequence of real parts and a sequence of imaginary parts into a sequence of complex number...</div><div class="ttdef"><b>Definition:</b> RealImagToComplex.h:74</div></div>
 <div class="ttc" id="agroup__Expressions_html_gadf6fcf508e6ecb24be32e479ae6660a7"><div class="ttname"><a href="group__Expressions.html#gadf6fcf508e6ecb24be32e479ae6660a7">vctr::product</a></div><div class="ttdeci">constexpr ExpressionChainBuilder&lt; expressions::Product &gt; product</div><div class="ttdoc">Computes the product of the source values.</div><div class="ttdef"><b>Definition:</b> Product.h:108</div></div>
 </div><!-- fragment --><p>If the source is a split-complex container, its real and imaginary parts are passed on to realImagToComplex (RealType&amp;&amp;, ImagType&amp;&amp;) as spans, so Apple Accelerate or Intel IPP is used if available. </p>
-
-</div>
-</div>
-<a id="gabb50d401dbd423eb0b950b7c98389172" name="gabb50d401dbd423eb0b950b7c98389172"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gabb50d401dbd423eb0b950b7c98389172">&#9670;&#160;</a></span>splitComplexConjugate()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;is::anySplitComplexVectorOrExpression SrcType&gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">constexpr auto vctr::splitComplexConjugate </td>
-          <td>(</td>
-          <td class="paramtype">SrcType &amp;&amp;&#160;</td>
-          <td class="paramname"><em>src</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Returns an expression containing the complex conjugate of each value in a split-complex source. </p>
 
 </div>
 </div>
@@ -3316,9 +3234,6 @@ template&lt;class Fn &gt; </div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structvctr_1_1SplitComplexExpression.html">vctr::SplitComplexExpression&lt; RealExpression, ImagExpression &gt;</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">An expression combining separate real and imaginary component expressions.  <a href="structvctr_1_1SplitComplexExpression.html#details">More...</a><br /></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structvctr_1_1dBFS.html">vctr::dBFS</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decibel constant dbFS to be passed to dbToMag or magToDb.  <a href="structvctr_1_1dBFS.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>

@@ -25,28 +25,28 @@
 var NAVTREE =
 [
   [ "VCTR", "index.html", [
-    [ "What it is all about?", "index.html#autotoc_md22", [
-      [ "Containers and views", "index.html#autotoc_md23", null ],
-      [ "(Math) Expressions", "index.html#autotoc_md24", null ],
-      [ "Member functions", "index.html#autotoc_md25", null ],
-      [ "Passing VCTR types as function arguments", "index.html#autotoc_md26", null ]
+    [ "What it is all about?", "index.html#autotoc_md23", [
+      [ "Containers and views", "index.html#autotoc_md24", null ],
+      [ "(Math) Expressions", "index.html#autotoc_md25", null ],
+      [ "Member functions", "index.html#autotoc_md26", null ],
+      [ "Passing VCTR types as function arguments", "index.html#autotoc_md27", null ]
     ] ],
-    [ "Integrating VCTR into your project", "index.html#autotoc_md27", [
-      [ "Integration into CMake based projects", "index.html#autotoc_md28", null ],
-      [ "Dependencies and Requirements", "index.html#autotoc_md29", [
-        [ "Apple Accelerate", "index.html#autotoc_md30", null ],
-        [ "Intel IPP", "index.html#autotoc_md31", null ],
-        [ "GCE-Math", "index.html#autotoc_md32", null ]
+    [ "Integrating VCTR into your project", "index.html#autotoc_md28", [
+      [ "Integration into CMake based projects", "index.html#autotoc_md29", null ],
+      [ "Dependencies and Requirements", "index.html#autotoc_md30", [
+        [ "Apple Accelerate", "index.html#autotoc_md31", null ],
+        [ "Intel IPP", "index.html#autotoc_md32", null ],
+        [ "GCE-Math", "index.html#autotoc_md33", null ]
       ] ],
-      [ "Manual Setup", "index.html#autotoc_md33", null ]
+      [ "Manual Setup", "index.html#autotoc_md34", null ]
     ] ],
-    [ "Building unit tests and demo project", "index.html#autotoc_md34", null ],
-    [ "Contributing", "index.html#autotoc_md35", [
-      [ "Project structure", "index.html#autotoc_md36", null ],
-      [ "Naming conventions", "index.html#autotoc_md37", null ],
-      [ "extent", "index.html#autotoc_md38", null ]
+    [ "Building unit tests and demo project", "index.html#autotoc_md35", null ],
+    [ "Contributing", "index.html#autotoc_md36", [
+      [ "Project structure", "index.html#autotoc_md37", null ],
+      [ "Naming conventions", "index.html#autotoc_md38", null ],
+      [ "extent", "index.html#autotoc_md39", null ]
     ] ],
-    [ "License information", "index.html#autotoc_md39", null ],
+    [ "License information", "index.html#autotoc_md40", null ],
     [ "Core Types", "group__Core.html", null ],
     [ "Vector Expressions", "group__Expressions.html", null ],
     [ "audioBufferChannelAsSpan", "namespacevctr_1_1juce__helpers.html#ab8c17b88cbbe69c92e848c0ea483e960", null ],
@@ -63,7 +63,10 @@ var NAVTREE =
     [ "RealType", "namespacevctr.html#abbf99aea4bbfba08d526a19614f28516", null ],
     [ "SpanStorageInfo", "namespacevctr.html#ad74ae35c2844e5e4e79889b55a82f21f", null ],
     [ "SplitComplexArray", "namespacevctr.html#ab03a33ce529fabe38a182b11f0259dbe", null ],
+    [ "SplitComplexAVXRegister", "namespacevctr.html#a3e4ff701712b1ccf6046e92accad511f", null ],
+    [ "SplitComplexNeonRegister", "namespacevctr.html#a49413702914bee5348e261d8ace595a5", null ],
     [ "SplitComplexSpan", "namespacevctr.html#a33ff41e6df058213d0b6f90f1beb5012", null ],
+    [ "SplitComplexSSERegister", "namespacevctr.html#a3f64c7ed324c0e438fe7078caf6c7372", null ],
     [ "SplitComplexVector", "namespacevctr.html#aea3c4a9433e1e3caaa92c6478aafdead", null ],
     [ "StorageInfoType", "namespacevctr.html#a222cc9e4338c24b2f0751c132503ce3a", null ],
     [ "ValueType", "namespacevctr.html#a83a43fd917a646b18b60be7e88becc33", null ],
@@ -87,12 +90,10 @@ var NAVTREE =
     [ "functionName", "namespacevctr.html#acd3bde90036f67b89e469aea181516e8", null ],
     [ "getCommonExtent", "namespacevctr.html#a50b3b641de5cbcac59ad5c852df70929", null ],
     [ "isPtrAligned", "namespacevctr.html#a47672a92dc631509f9b7cf1e5d01d9aa", null ],
-    [ "magnitude", "group__Expressions.html#ga17950fdb3b69637674e809405e51a577", null ],
-    [ "magnitudeSquared", "group__Expressions.html#ga7479851d8257cec58931f82ba5b5a8bc", null ],
     [ "makeExpressionChainBuilderWithRuntimeArgs", "namespacevctr.html#afc1a63f35218dca5e5e92802c49b2793", null ],
     [ "makeSimdAlignedSpan", "namespacevctr.html#a946767da5d097bc029825bba6c2a2595", null ],
     [ "makeSimdAlignedSpan", "namespacevctr.html#a5e7c9ccef500aff1ca7881f2e1904408", null ],
-    [ "makeSplitComplexExpression", "group__Expressions.html#ga16adfe0109034e0b0661024e9380fa54", null ],
+    [ "makeSplitComplexExpression", "group__Expressions.html#ga47d94122943e80c83545fafaa57fbac9", null ],
     [ "makeTemplateExpressionChainBuilderWithRuntimeArgs", "namespacevctr.html#a340fb7574b2f7707e6f86ca65fd2ccbb", null ],
     [ "map", "group__Expressions.html#gacaebe8e635121b4a8a143abb74bf9fc1", null ],
     [ "map", "group__Expressions.html#ga1bb32794f6c515e3ea8043483bf1dcc9", null ],
@@ -101,26 +102,29 @@ var NAVTREE =
     [ "mapTo0To1", "group__Expressions.html#gab4384c06fb1d554d76f83643447159e5", null ],
     [ "mapTo0To1", "group__Expressions.html#ga039f6eeff0c66a878832646d69ee05c8", null ],
     [ "multiplyAccumulate", "group__Expressions.html#ga820b75d2fcb9c18915ce358c4029af93", null ],
-    [ "multiplyConjugate", "group__Expressions.html#gab96e93f9900b3c6aca515ec0ee85743e", null ],
+    [ "multiplyAccumulate", "namespacevctr.html#ga820b75d2fcb9c18915ce358c4029af93", null ],
+    [ "multiplyConjugate", "group__Expressions.html#gaf9b0606240bd54707245d2145c0c65b4", null ],
     [ "multiplySubtract", "group__Expressions.html#ga8af8d6a5ae5a924f83ddea9f4e9815f2", null ],
+    [ "multiplySubtract", "namespacevctr.html#ga8af8d6a5ae5a924f83ddea9f4e9815f2", null ],
     [ "operator*", "group__Expressions.html#ga381264b52d81641d1e0e7fba44b95b33", null ],
-    [ "operator*", "namespacevctr.html#ga5ff710970dc79c4110152dac9393c323", null ],
-    [ "operator*", "group__Expressions.html#ga5ff710970dc79c4110152dac9393c323", null ],
+    [ "operator*", "group__Expressions.html#gace45c99e6906fb1273db0cfb3ec4fd01", null ],
+    [ "operator*", "namespacevctr.html#gace45c99e6906fb1273db0cfb3ec4fd01", null ],
     [ "operator*", "group__Expressions.html#ga4abcd2eb8bd1465f6ccd7f164e4177d3", null ],
     [ "operator*", "group__Expressions.html#gae0ff12ebc5a4ce94ff58e5f3d1a8deb0", null ],
     [ "operator*", "group__Expressions.html#ga5c66069ba0f2ac2876104893c73a4521", null ],
     [ "operator+", "group__Expressions.html#gad0aa5a68cba8ed5ab033240d238b6002", null ],
-    [ "operator+", "group__Expressions.html#gafcfb3fddd4dc3cea6549b7be8f8171f5", null ],
+    [ "operator+", "group__Expressions.html#ga36f93431c14c872955baaaf0d2052381", null ],
+    [ "operator+", "namespacevctr.html#ga36f93431c14c872955baaaf0d2052381", null ],
     [ "operator+", "group__Expressions.html#ga318687f32a61038beab1e57d2805e158", null ],
     [ "operator+", "group__Expressions.html#ga24470bf226cfd8eccac84baacc1988be", null ],
     [ "operator-", "group__Expressions.html#ga396d48225010859e9c01a718afd0f922", null ],
-    [ "operator-", "namespacevctr.html#gac38f4875b200e5be611c5ff1bcf8f2b9", null ],
-    [ "operator-", "group__Expressions.html#gac38f4875b200e5be611c5ff1bcf8f2b9", null ],
+    [ "operator-", "group__Expressions.html#ga9174be97e2f8cdaa08c40b5b5f24628b", null ],
+    [ "operator-", "namespacevctr.html#ga9174be97e2f8cdaa08c40b5b5f24628b", null ],
     [ "operator-", "group__Expressions.html#gabb7a621c179e5208fb5d993bfc75c554", null ],
     [ "operator-", "group__Expressions.html#gaeaa9cb36a35a3e2be8103e71e6642153", null ],
     [ "operator/", "group__Expressions.html#ga7ca2de641883cfdd1d28b122424864eb", null ],
-    [ "operator/", "namespacevctr.html#ga37e175da64217c44e718fbd4a28993a1", null ],
-    [ "operator/", "group__Expressions.html#ga37e175da64217c44e718fbd4a28993a1", null ],
+    [ "operator/", "group__Expressions.html#ga7fa04c18dbf489b3dfccc7d15ea11c2e", null ],
+    [ "operator/", "namespacevctr.html#ga7fa04c18dbf489b3dfccc7d15ea11c2e", null ],
     [ "operator/", "group__Expressions.html#gac73ce60a599e53eecbc966f7a2ca1adf", null ],
     [ "operator/", "group__Expressions.html#gaa0b0adffbfd5125b5d34459c0fea4e74", null ],
     [ "operator/", "group__Expressions.html#ga33e144c46ba685bf55b8b06fc85e912a", null ],
@@ -134,9 +138,8 @@ var NAVTREE =
     [ "scalarCompare", "namespacevctr.html#a8966294740ae409c8e6ffcb15c1aba1a", null ],
     [ "simdAlignedSpanStorageInfo", "namespacevctr.html#abb0c57eb1dc57e153788f2a8631ed6a6", null ],
     [ "sizeToInt", "namespacevctr.html#aecbd148207a93e819482375969ad3db9", null ],
+    [ "SplitComplexBase", "namespacevctr.html#a53ea77038f14746962b346924a601c4a", null ],
     [ "SplitComplexBase", "namespacevctr.html#ad96e9e7c773b05cfbd6d5a0acbdc4d52", null ],
-    [ "SplitComplexBase", "namespacevctr.html#a2b5c34d3de80a5076f4d01bcef4d3a0b", null ],
-    [ "splitComplexConjugate", "group__Expressions.html#gabb50d401dbd423eb0b950b7c98389172", null ],
     [ "transformedBy", "group__Expressions.html#gaea7f8d380f1eadb6615c56b8246544d9", null ],
     [ "typeName", "namespacevctr.html#a49c06d6ad88e0ec58063d553c7f15bca", null ],
     [ "abs", "group__Expressions.html#gac4fac892235effd8638c99018b7ab32f", null ],
@@ -230,18 +233,19 @@ var NAVTREE =
       [ "Skeleton (unary)", "md_include_vctr_Expressions_AGENTS.html#autotoc_md7", null ],
       [ "Rules that cause most compile errors", "md_include_vctr_Expressions_AGENTS.html#autotoc_md8", null ],
       [ "Accelerated paths (all optional, <tt>operator[]</tt> is the always-available fallback)", "md_include_vctr_Expressions_AGENTS.html#autotoc_md9", null ],
-      [ "Variants", "md_include_vctr_Expressions_AGENTS.html#autotoc_md10", null ]
+      [ "Variants", "md_include_vctr_Expressions_AGENTS.html#autotoc_md10", null ],
+      [ "Split-complex expressions", "md_include_vctr_Expressions_AGENTS.html#autotoc_md11", null ]
     ] ],
     [ "How Expression templates work", "md_include_vctr_Expressions_Readme.html", [
-      [ "Creating an <tt>ExpressionChainBuilder</tt> instance", "md_include_vctr_Expressions_Readme.html#autotoc_md12", null ],
-      [ "Binary expressions", "md_include_vctr_Expressions_Readme.html#autotoc_md13", null ],
-      [ "Using alternative approaches to evaluate the expression", "md_include_vctr_Expressions_Readme.html#autotoc_md14", null ],
-      [ "Platform Specific Vector Operations", "md_include_vctr_Expressions_Readme.html#autotoc_md15", null ],
-      [ "Reduction expressions", "md_include_vctr_Expressions_Readme.html#autotoc_md16", null ]
+      [ "Creating an <tt>ExpressionChainBuilder</tt> instance", "md_include_vctr_Expressions_Readme.html#autotoc_md13", null ],
+      [ "Binary expressions", "md_include_vctr_Expressions_Readme.html#autotoc_md14", null ],
+      [ "Using alternative approaches to evaluate the expression", "md_include_vctr_Expressions_Readme.html#autotoc_md15", null ],
+      [ "Platform Specific Vector Operations", "md_include_vctr_Expressions_Readme.html#autotoc_md16", null ],
+      [ "Reduction expressions", "md_include_vctr_Expressions_Readme.html#autotoc_md17", null ]
     ] ],
     [ "platform_vec_ops", "md_include_vctr_PlatformVectorOps_Readme.html", [
-      [ "Using them in expressions", "md_include_vctr_PlatformVectorOps_Readme.html#autotoc_md18", null ],
-      [ "Safe int casting", "md_include_vctr_PlatformVectorOps_Readme.html#autotoc_md19", null ]
+      [ "Using them in expressions", "md_include_vctr_PlatformVectorOps_Readme.html#autotoc_md19", null ],
+      [ "Safe int casting", "md_include_vctr_PlatformVectorOps_Readme.html#autotoc_md20", null ]
     ] ],
     [ "vctr_utils", "md_include_vctr_utils_Readme.html", null ]
   ] ]
@@ -251,7 +255,8 @@ var NAVTREEINDEX =
 [
 "annotated.html",
 "classvctr_1_1OwnedVector.html#ae86b97eadfbd8d9001b242badb20dbbd",
-"conceptvctr_1_1has_1_1sizeAndData.html"
+"conceptvctr_1_1has_1_1getEnd.html",
+"structvctr_1_1StaticStorageInfo.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

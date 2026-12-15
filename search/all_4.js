@@ -23,6 +23,6 @@ var searchData=
   ['expressions_20',['Expressions',['../group__Expressions.html',1,'']]],
   ['expressiontemplatebase_21',['ExpressionTemplateBase',['../structvctr_1_1ExpressionTemplateBase.html',1,'vctr']]],
   ['expressiontypeforsourcetype_22',['ExpressionTypeForSourceType',['../namespacevctr.html#aa5eb92e3f347e94403dce599e7e1f8ec',1,'vctr']]],
-  ['expressiontypes_23',['ExpressionTypes',['../structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes.html',1,'vctr::ExpressionTemplateBase']]],
+  ['expressiontypes_23',['ExpressionTypes',['../structvctr_1_1SplitComplexExpressionTemplateBase.html#a9a80848c159131d371e1794e84cfe387',1,'vctr::SplitComplexExpressionTemplateBase::ExpressionTypes()'],['../structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes.html',1,'vctr::ExpressionTemplateBase::ExpressionTypes&lt; ReturnElementType, SrcTypes &gt;']]],
   ['extentof_24',['extentOf',['../namespacevctr.html#a0e2879d4e781cb85ff0ae8cf4f1deefd',1,'vctr']]]
 ];

@@ -12,10 +12,11 @@ var searchData=
   ['powconstantexponentref_9',['powConstantExponentRef',['../group__Expressions.html#gae1547451911fafc76caf7cbcdab5fed4',1,'vctr']]],
   ['powerspectrum_10',['powerSpectrum',['../group__Expressions.html#gaf5ec582bc24648aa5087f73f8eaeb651',1,'vctr']]],
   ['powerspectrum_11',['PowerSpectrum',['../classvctr_1_1expressions_1_1PowerSpectrum.html',1,'vctr::expressions']]],
-  ['powsinglebase_12',['PowSingleBase',['../classvctr_1_1expressions_1_1PowSingleBase.html',1,'vctr::expressions']]],
-  ['powsingleexponent_13',['PowSingleExponent',['../classvctr_1_1expressions_1_1PowSingleExponent.html',1,'vctr::expressions']]],
-  ['powvectors_14',['PowVectors',['../classvctr_1_1expressions_1_1PowVectors.html',1,'vctr::expressions']]],
-  ['product_15',['product',['../group__Expressions.html#gadf6fcf508e6ecb24be32e479ae6660a7',1,'vctr']]],
-  ['product_16',['Product',['../classvctr_1_1expressions_1_1Product.html',1,'vctr::expressions']]],
-  ['push_5fback_17',['push_back',['../classvctr_1_1Vector.html#aabb17ac821b61441fa7fe5627a020abd',1,'vctr::Vector::push_back(ElementType &amp;&amp;newElement)'],['../classvctr_1_1Vector.html#ac934d9b8ecf1bf26c9b56c27227bcd67',1,'vctr::Vector::push_back(const ElementType &amp;newElement)']]]
+  ['powerspectrum_3c_20extent_2c_20srctype_20_3e_12',['PowerSpectrum&lt; extent, SrcType &gt;',['../classvctr_1_1expressions_1_1PowerSpectrum_3_01extent_00_01SrcType_01_4.html',1,'vctr::expressions']]],
+  ['powsinglebase_13',['PowSingleBase',['../classvctr_1_1expressions_1_1PowSingleBase.html',1,'vctr::expressions']]],
+  ['powsingleexponent_14',['PowSingleExponent',['../classvctr_1_1expressions_1_1PowSingleExponent.html',1,'vctr::expressions']]],
+  ['powvectors_15',['PowVectors',['../classvctr_1_1expressions_1_1PowVectors.html',1,'vctr::expressions']]],
+  ['product_16',['product',['../group__Expressions.html#gadf6fcf508e6ecb24be32e479ae6660a7',1,'vctr']]],
+  ['product_17',['Product',['../classvctr_1_1expressions_1_1Product.html',1,'vctr::expressions']]],
+  ['push_5fback_18',['push_back',['../classvctr_1_1Vector.html#aabb17ac821b61441fa7fe5627a020abd',1,'vctr::Vector::push_back(ElementType &amp;&amp;newElement)'],['../classvctr_1_1Vector.html#ac934d9b8ecf1bf26c9b56c27227bcd67',1,'vctr::Vector::push_back(const ElementType &amp;newElement)']]]
 ];

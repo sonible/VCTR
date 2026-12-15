@@ -13,6 +13,7 @@ var hierarchy =
       [ "vctr::ExpressionTemplateBase", "structvctr_1_1ExpressionTemplateBase.html", [
         [ "vctr::expressions::AVXFilter< extent, SrcType >", "classvctr_1_1expressions_1_1AVXFilter.html", null ],
         [ "vctr::expressions::Abs< extent, SrcType >", "classvctr_1_1expressions_1_1Abs.html", null ],
+        [ "vctr::expressions::Abs< extent, SrcType >", "classvctr_1_1expressions_1_1Abs_3_01extent_00_01SrcType_01_4.html", null ],
         [ "vctr::expressions::Acos< extent, SrcType >", "classvctr_1_1expressions_1_1Acos.html", null ],
         [ "vctr::expressions::Acosh< extent, SrcType >", "classvctr_1_1expressions_1_1Acosh.html", null ],
         [ "vctr::expressions::AddConstantToVec< extent, SrcType, ConstantType >", "classvctr_1_1expressions_1_1AddConstantToVec.html", null ],
@@ -71,6 +72,7 @@ var hierarchy =
         [ "vctr::expressions::PowSingleExponent< extent, SrcType >", "classvctr_1_1expressions_1_1PowSingleExponent.html", null ],
         [ "vctr::expressions::PowVectors< extent, SrcAType, SrcBType >", "classvctr_1_1expressions_1_1PowVectors.html", null ],
         [ "vctr::expressions::PowerSpectrum< extent, SrcType >", "classvctr_1_1expressions_1_1PowerSpectrum.html", null ],
+        [ "vctr::expressions::PowerSpectrum< extent, SrcType >", "classvctr_1_1expressions_1_1PowerSpectrum_3_01extent_00_01SrcType_01_4.html", null ],
         [ "vctr::expressions::Product< extent, SrcType >", "classvctr_1_1expressions_1_1Product.html", null ],
         [ "vctr::expressions::Real< extent, SrcType >", "classvctr_1_1expressions_1_1Real.html", null ],
         [ "vctr::expressions::RealImagToComplex< extent, SrcAType, SrcBType >", "classvctr_1_1expressions_1_1RealImagToComplex.html", null ],
@@ -80,6 +82,7 @@ var hierarchy =
         [ "vctr::expressions::SignedSqrt< extent, SrcType >", "classvctr_1_1expressions_1_1SignedSqrt.html", null ],
         [ "vctr::expressions::Sin< extent, SrcType >", "classvctr_1_1expressions_1_1Sin.html", null ],
         [ "vctr::expressions::Sinh< extent, SrcType >", "classvctr_1_1expressions_1_1Sinh.html", null ],
+        [ "vctr::expressions::SplitComplexToInterleaved< extent, SrcType >", "classvctr_1_1expressions_1_1SplitComplexToInterleaved.html", null ],
         [ "vctr::expressions::Sqrt< extent, SrcType >", "classvctr_1_1expressions_1_1Sqrt.html", null ],
         [ "vctr::expressions::Square< extent, SrcType >", "classvctr_1_1expressions_1_1Square.html", null ],
         [ "vctr::expressions::SubtractSingleFromVec< extent, SrcType >", "classvctr_1_1expressions_1_1SubtractSingleFromVec.html", null ],
@@ -91,6 +94,23 @@ var hierarchy =
         [ "vctr::expressions::TransformedBy< extent, SrcType, FunctionType >", "classvctr_1_1expressions_1_1TransformedBy.html", null ],
         [ "vctr::expressions::TransformedByDynamicCast< extent, SrcType, DstValueType, ExpectCastToSucceed >", "classvctr_1_1expressions_1_1TransformedByDynamicCast.html", null ],
         [ "vctr::expressions::TransformedByStaticCast< extent, SrcType, DstValueType >", "classvctr_1_1expressions_1_1TransformedByStaticCast.html", null ]
+      ] ],
+      [ "vctr::SplitComplexExpressionTemplateBase", "structvctr_1_1SplitComplexExpressionTemplateBase.html", [
+        [ "vctr::expressions::Conjugate< extent, SrcType >", "classvctr_1_1expressions_1_1Conjugate_3_01extent_00_01SrcType_01_4.html", null ],
+        [ "vctr::expressions::SplitComplexAdd< extent, SrcAType, SrcBType >", "classvctr_1_1expressions_1_1SplitComplexAdd.html", null ],
+        [ "vctr::expressions::SplitComplexAddSingle< extent, SrcType >", "classvctr_1_1expressions_1_1SplitComplexAddSingle.html", null ],
+        [ "vctr::expressions::SplitComplexDivide< extent, SrcAType, SrcBType >", "classvctr_1_1expressions_1_1SplitComplexDivide.html", null ],
+        [ "vctr::expressions::SplitComplexDivideByReal< extent, SrcType >", "classvctr_1_1expressions_1_1SplitComplexDivideByReal.html", null ],
+        [ "vctr::expressions::SplitComplexFromRealImag< extent, SrcAType, SrcBType >", "classvctr_1_1expressions_1_1SplitComplexFromRealImag.html", null ],
+        [ "vctr::expressions::SplitComplexMultiply< extent, SrcAType, SrcBType >", "classvctr_1_1expressions_1_1SplitComplexMultiply.html", null ],
+        [ "vctr::expressions::SplitComplexMultiplyAccumulate< extent, SrcAccType, SrcAType, SrcBType >", "classvctr_1_1expressions_1_1SplitComplexMultiplyAccumulate.html", null ],
+        [ "vctr::expressions::SplitComplexMultiplyByComplex< extent, SrcType >", "classvctr_1_1expressions_1_1SplitComplexMultiplyByComplex.html", null ],
+        [ "vctr::expressions::SplitComplexMultiplyByReal< extent, SrcType >", "classvctr_1_1expressions_1_1SplitComplexMultiplyByReal.html", null ],
+        [ "vctr::expressions::SplitComplexMultiplyConjugate< extent, SrcAType, SrcBType >", "classvctr_1_1expressions_1_1SplitComplexMultiplyConjugate.html", null ],
+        [ "vctr::expressions::SplitComplexMultiplySubtract< extent, SrcAccType, SrcAType, SrcBType >", "classvctr_1_1expressions_1_1SplitComplexMultiplySubtract.html", null ],
+        [ "vctr::expressions::SplitComplexOwningSource< extent, Container >", "classvctr_1_1expressions_1_1SplitComplexOwningSource.html", null ],
+        [ "vctr::expressions::SplitComplexSource< extent, ElementType >", "classvctr_1_1expressions_1_1SplitComplexSource.html", null ],
+        [ "vctr::expressions::SplitComplexSubtract< extent, SrcAType, SrcBType >", "classvctr_1_1expressions_1_1SplitComplexSubtract.html", null ]
       ] ],
       [ "vctr::VctrBase< ElementType, StorageType, extent, StorageInfoType >", "classvctr_1_1VctrBase.html", [
         [ "vctr::Array< std::unique_ptr< OwnedElementType >, extent >", "classvctr_1_1Array.html", [
@@ -138,7 +158,7 @@ var hierarchy =
     [ "vctr::ScalarCompareOp< CompareOp::notEqual >", "structvctr_1_1ScalarCompareOp_3_01CompareOp_1_1notEqual_01_4.html", null ],
     [ "vctr::ExpressionTemplateBase::SIMDRegisterUnion< ExpressionTypes >", "unionvctr_1_1ExpressionTemplateBase_1_1SIMDRegisterUnion.html", null ],
     [ "vctr::SplitComplexBase< ContainerTypeParam >", "classvctr_1_1SplitComplexBase.html", null ],
-    [ "vctr::SplitComplexExpression< RealExpression, ImagExpression >", "structvctr_1_1SplitComplexExpression.html", null ],
+    [ "vctr::SplitComplexRegister< Register >", "structvctr_1_1SplitComplexRegister.html", null ],
     [ "vctr::SSERegister< T >", "structvctr_1_1SSERegister.html", null ],
     [ "vctr::SSERegister< typename CommonSrcElement::Type >", "structvctr_1_1SSERegister.html", null ],
     [ "vctr::StaticStorageInfo< isDataSIMDAligned, isStorageSIMDExtended, customMemberAlignment >", "structvctr_1_1StaticStorageInfo.html", null ],

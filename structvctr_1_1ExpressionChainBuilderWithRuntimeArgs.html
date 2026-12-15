@@ -131,6 +131,19 @@ constexpr&#160;</td><td class="memItemRight" valign="bottom"><b>ExpressionChainB
 <tr class="memitem:a1feb6885267d674917f2975f34ccee97"><td class="memTemplItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structvctr_1_1ExpressionChainBuilderWithRuntimeArgs.html#a1feb6885267d674917f2975f34ccee97">operator&lt;&lt;</a> (SrcExpression &amp;&amp;e) const</td></tr>
 <tr class="memdesc:a1feb6885267d674917f2975f34ccee97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns an expression which owns another Expression passed in as source.  <br /></td></tr>
 <tr class="separator:a1feb6885267d674917f2975f34ccee97"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a62054b13b7d35a054d2b95f4b2d8c8bd"><td class="memTemplParams" colspan="2">template&lt;is::derivedFromSplitComplexBase Src&gt; </td></tr>
+<tr class="memitem:a62054b13b7d35a054d2b95f4b2d8c8bd"><td class="memTemplItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structvctr_1_1ExpressionChainBuilderWithRuntimeArgs.html#a62054b13b7d35a054d2b95f4b2d8c8bd">operator&lt;&lt;</a> (const Src &amp;src) const</td></tr>
+<tr class="memdesc:a62054b13b7d35a054d2b95f4b2d8c8bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns an expression which views the split-complex container passed in as source.  <br /></td></tr>
+<tr class="separator:a62054b13b7d35a054d2b95f4b2d8c8bd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a90ba3315a228b22603b9056f458e76a3"><td class="memTemplParams" colspan="2">template&lt;is::derivedFromSplitComplexBase Src&gt; <br />
+requires (! std::is_lvalue_reference_v&lt;Src&gt;)</td></tr>
+<tr class="memitem:a90ba3315a228b22603b9056f458e76a3"><td class="memTemplItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structvctr_1_1ExpressionChainBuilderWithRuntimeArgs.html#a90ba3315a228b22603b9056f458e76a3">operator&lt;&lt;</a> (Src &amp;&amp;src) const</td></tr>
+<tr class="memdesc:a90ba3315a228b22603b9056f458e76a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns an expression which owns the split-complex container passed in as source.  <br /></td></tr>
+<tr class="separator:a90ba3315a228b22603b9056f458e76a3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1feb6885267d674917f2975f34ccee97"><td class="memTemplParams" colspan="2">template&lt;is::splitComplexExpression SrcExpression&gt; </td></tr>
+<tr class="memitem:a1feb6885267d674917f2975f34ccee97"><td class="memTemplItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structvctr_1_1ExpressionChainBuilderWithRuntimeArgs.html#a1feb6885267d674917f2975f34ccee97">operator&lt;&lt;</a> (SrcExpression &amp;&amp;e) const</td></tr>
+<tr class="memdesc:a1feb6885267d674917f2975f34ccee97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns an expression which holds a copy of the split-complex expression passed in as source.  <br /></td></tr>
+<tr class="separator:a1feb6885267d674917f2975f34ccee97"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:adb9a3aecc0fa2d380ab9a8b9c23fef12"><td class="memTemplParams" colspan="2">template&lt;is::expressionChainBuilder SrcExpressionChainBuilder&gt; </td></tr>
 <tr class="memitem:adb9a3aecc0fa2d380ab9a8b9c23fef12"><td class="memTemplItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structvctr_1_1ExpressionChainBuilderWithRuntimeArgs.html#adb9a3aecc0fa2d380ab9a8b9c23fef12">operator&lt;&lt;</a> (SrcExpressionChainBuilder srcExpressionChainBuilder) const</td></tr>
 <tr class="memdesc:adb9a3aecc0fa2d380ab9a8b9c23fef12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns an ExpressionChainBuilder instance which is the combination of the builder instance passed in, prepended by the expression represented by this builder.  <br /></td></tr>
@@ -149,7 +162,7 @@ struct vctr::ExpressionChainBuilderWithRuntimeArgs&lt; ExpressionType, RuntimeAr
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="namespacevctr.html#a40c9f56937ddfca3c1b85f5f52627deb" title="Convenient typedef to create a simple expression chain builder instance for an expression template.">ExpressionChainBuilder</a>, <a class="el" href="namespacevctr.html#afc1a63f35218dca5e5e92802c49b2793" title="Helper function to build factory functions for expressions that rely on runtime argument values.">makeExpressionChainBuilderWithRuntimeArgs</a> </dd></dl>
 </div><h2 class="groupheader">Member Function Documentation</h2>
 <a id="a62054b13b7d35a054d2b95f4b2d8c8bd" name="a62054b13b7d35a054d2b95f4b2d8c8bd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a62054b13b7d35a054d2b95f4b2d8c8bd">&#9670;&#160;</a></span>operator&lt;&lt;() <span class="overload">[1/5]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a62054b13b7d35a054d2b95f4b2d8c8bd">&#9670;&#160;</a></span>operator&lt;&lt;() <span class="overload">[1/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -180,8 +193,41 @@ template&lt;is::anyVctr Src&gt; </div>
 
 </div>
 </div>
+<a id="a62054b13b7d35a054d2b95f4b2d8c8bd" name="a62054b13b7d35a054d2b95f4b2d8c8bd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a62054b13b7d35a054d2b95f4b2d8c8bd">&#9670;&#160;</a></span>operator&lt;&lt;() <span class="overload">[2/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;template&lt; size_t, class... &gt; class ExpressionType, class RuntimeArgs , class... AdditionalCompileTimeParameters&gt; </div>
+<div class="memtemplate">
+template&lt;is::derivedFromSplitComplexBase Src&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr auto <a class="el" href="structvctr_1_1ExpressionChainBuilderWithRuntimeArgs.html">vctr::ExpressionChainBuilderWithRuntimeArgs</a>&lt; ExpressionType, RuntimeArgs, AdditionalCompileTimeParameters &gt;::operator&lt;&lt; </td>
+          <td>(</td>
+          <td class="paramtype">const Src &amp;&#160;</td>
+          <td class="paramname"><em>src</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns an expression which views the split-complex container passed in as source. </p>
+<p>Like any split-complex expression, it captures the data pointers of the container by value. The container must therefore outlive the expression and must not reallocate before the expression is evaluated. </p>
+
+</div>
+</div>
 <a id="ae756270925e60e5f2327e592c059a9e7" name="ae756270925e60e5f2327e592c059a9e7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae756270925e60e5f2327e592c059a9e7">&#9670;&#160;</a></span>operator&lt;&lt;() <span class="overload">[2/5]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae756270925e60e5f2327e592c059a9e7">&#9670;&#160;</a></span>operator&lt;&lt;() <span class="overload">[3/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -212,8 +258,41 @@ template&lt;is::anyVctr Src&gt; </div>
 
 </div>
 </div>
+<a id="a90ba3315a228b22603b9056f458e76a3" name="a90ba3315a228b22603b9056f458e76a3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a90ba3315a228b22603b9056f458e76a3">&#9670;&#160;</a></span>operator&lt;&lt;() <span class="overload">[4/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;template&lt; size_t, class... &gt; class ExpressionType, class RuntimeArgs , class... AdditionalCompileTimeParameters&gt; </div>
+<div class="memtemplate">
+template&lt;is::derivedFromSplitComplexBase Src&gt; <br />
+requires (! std::is_lvalue_reference_v&lt;Src&gt;)</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr auto <a class="el" href="structvctr_1_1ExpressionChainBuilderWithRuntimeArgs.html">vctr::ExpressionChainBuilderWithRuntimeArgs</a>&lt; ExpressionType, RuntimeArgs, AdditionalCompileTimeParameters &gt;::operator&lt;&lt; </td>
+          <td>(</td>
+          <td class="paramtype">Src &amp;&amp;&#160;</td>
+          <td class="paramname"><em>src</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns an expression which owns the split-complex container passed in as source. </p>
+
+</div>
+</div>
 <a id="a2ba23ad059427432ce8c9016df5e3d43" name="a2ba23ad059427432ce8c9016df5e3d43"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2ba23ad059427432ce8c9016df5e3d43">&#9670;&#160;</a></span>operator&lt;&lt;() <span class="overload">[3/5]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2ba23ad059427432ce8c9016df5e3d43">&#9670;&#160;</a></span>operator&lt;&lt;() <span class="overload">[5/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -245,7 +324,7 @@ template&lt;is::anyVctr Src&gt; </div>
 </div>
 </div>
 <a id="a1feb6885267d674917f2975f34ccee97" name="a1feb6885267d674917f2975f34ccee97"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1feb6885267d674917f2975f34ccee97">&#9670;&#160;</a></span>operator&lt;&lt;() <span class="overload">[4/5]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1feb6885267d674917f2975f34ccee97">&#9670;&#160;</a></span>operator&lt;&lt;() <span class="overload">[6/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -276,8 +355,40 @@ template&lt;is::expression SrcExpression&gt; </div>
 
 </div>
 </div>
+<a id="a1feb6885267d674917f2975f34ccee97" name="a1feb6885267d674917f2975f34ccee97"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1feb6885267d674917f2975f34ccee97">&#9670;&#160;</a></span>operator&lt;&lt;() <span class="overload">[7/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;template&lt; size_t, class... &gt; class ExpressionType, class RuntimeArgs , class... AdditionalCompileTimeParameters&gt; </div>
+<div class="memtemplate">
+template&lt;is::splitComplexExpression SrcExpression&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr auto <a class="el" href="structvctr_1_1ExpressionChainBuilderWithRuntimeArgs.html">vctr::ExpressionChainBuilderWithRuntimeArgs</a>&lt; ExpressionType, RuntimeArgs, AdditionalCompileTimeParameters &gt;::operator&lt;&lt; </td>
+          <td>(</td>
+          <td class="paramtype">SrcExpression &amp;&amp;&#160;</td>
+          <td class="paramname"><em>e</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns an expression which holds a copy of the split-complex expression passed in as source. </p>
+
+</div>
+</div>
 <a id="adb9a3aecc0fa2d380ab9a8b9c23fef12" name="adb9a3aecc0fa2d380ab9a8b9c23fef12"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adb9a3aecc0fa2d380ab9a8b9c23fef12">&#9670;&#160;</a></span>operator&lt;&lt;() <span class="overload">[5/5]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#adb9a3aecc0fa2d380ab9a8b9c23fef12">&#9670;&#160;</a></span>operator&lt;&lt;() <span class="overload">[8/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">

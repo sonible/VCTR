@@ -111,12 +111,12 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:a05b56a9b2218f7cd74d30d039287bc1f"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes.html#a05b56a9b2218f7cd74d30d039287bc1f">CommonSrcElement</a> = <a class="el" href="structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes_1_1ElementTraits.html">ElementTraits</a>&lt; std::common_type_t&lt; std::remove_const_t&lt; <a class="el" href="namespacevctr.html#a83a43fd917a646b18b60be7e88becc33">ValueType</a>&lt; SrcTypes &gt; &gt;... &gt; &gt;</td></tr>
-<tr class="memdesc:a05b56a9b2218f7cd74d30d039287bc1f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The common type for all source element types along with its traits.  <br /></td></tr>
-<tr class="separator:a05b56a9b2218f7cd74d30d039287bc1f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6925dd49a442e97b72557da2a530ee8a"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes.html#a6925dd49a442e97b72557da2a530ee8a">CommonElement</a> = <a class="el" href="structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes_1_1ElementTraits.html">ElementTraits</a>&lt; std::common_type_t&lt; ReturnElementType, typename CommonSrcElement::Type &gt; &gt;</td></tr>
-<tr class="memdesc:a6925dd49a442e97b72557da2a530ee8a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The common type for all source element types and the return type along with its traits.  <br /></td></tr>
-<tr class="separator:a6925dd49a442e97b72557da2a530ee8a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad9ea549d9242c614ced45d7baa422f50"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes.html#ad9ea549d9242c614ced45d7baa422f50">CommonSrcElement</a> = <a class="el" href="structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes_1_1ElementTraits.html">ElementTraits</a>&lt; typename detail::CommonTypeOrFirst&lt; std::remove_const_t&lt; <a class="el" href="namespacevctr.html#a83a43fd917a646b18b60be7e88becc33">ValueType</a>&lt; SrcTypes &gt; &gt;... &gt;::type &gt;</td></tr>
+<tr class="memdesc:ad9ea549d9242c614ced45d7baa422f50"><td class="mdescLeft">&#160;</td><td class="mdescRight">The common type for all source element types along with its traits.  <br /></td></tr>
+<tr class="separator:ad9ea549d9242c614ced45d7baa422f50"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adf4937a6962da4f65f7d641f45c5350b"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes.html#adf4937a6962da4f65f7d641f45c5350b">CommonElement</a> = <a class="el" href="structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes_1_1ElementTraits.html">ElementTraits</a>&lt; typename detail::CommonTypeOrFirst&lt; ReturnElementType, typename CommonSrcElement::Type &gt;::type &gt;</td></tr>
+<tr class="memdesc:adf4937a6962da4f65f7d641f45c5350b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The common type for all source element types and the return type along with its traits.  <br /></td></tr>
+<tr class="separator:adf4937a6962da4f65f7d641f45c5350b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2b243e10698d90bdbb6545b702a0080c"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes.html#a2b243e10698d90bdbb6545b702a0080c">Neon</a> = <a class="el" href="structvctr_1_1NeonRegister.html">NeonRegister</a>&lt; typename CommonElement::Type &gt;</td></tr>
 <tr class="memdesc:a2b243e10698d90bdbb6545b702a0080c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The <a class="el" href="structvctr_1_1NeonRegister.html">NeonRegister</a> type for the common element type.  <br /></td></tr>
 <tr class="separator:a2b243e10698d90bdbb6545b702a0080c"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -233,8 +233,8 @@ template&lt;class ReturnElementType , class... SrcTypes&gt; </div>
 
 </div>
 </div>
-<a id="a6925dd49a442e97b72557da2a530ee8a" name="a6925dd49a442e97b72557da2a530ee8a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6925dd49a442e97b72557da2a530ee8a">&#9670;&#160;</a></span>CommonElement</h2>
+<a id="adf4937a6962da4f65f7d641f45c5350b" name="adf4937a6962da4f65f7d641f45c5350b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adf4937a6962da4f65f7d641f45c5350b">&#9670;&#160;</a></span>CommonElement</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -242,17 +242,18 @@ template&lt;class ReturnElementType , class... SrcTypes&gt; </div>
 template&lt;class ReturnElementType , class... SrcTypes&gt; </div>
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes.html">vctr::ExpressionTemplateBase::ExpressionTypes</a>&lt; ReturnElementType, SrcTypes &gt;::CommonElement =  <a class="el" href="structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes_1_1ElementTraits.html">ElementTraits</a>&lt;std::common_type_t&lt;ReturnElementType, typename CommonSrcElement::Type&gt; &gt;</td>
+          <td class="memname">using <a class="el" href="structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes.html">vctr::ExpressionTemplateBase::ExpressionTypes</a>&lt; ReturnElementType, SrcTypes &gt;::CommonElement =  <a class="el" href="structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes_1_1ElementTraits.html">ElementTraits</a>&lt;typename detail::CommonTypeOrFirst&lt;ReturnElementType, typename CommonSrcElement::Type&gt;::type&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>The common type for all source element types and the return type along with its traits. </p>
+<p>If they have no common type, this is the return type, e.g. for <a class="el" href="group__Expressions.html#ga4afc0df5c9d66209b0dec9f4db0515da" title="Transforms all source elements to DstValueType by applying a static_cast&lt;DstValueType&gt; to them.">transformedByStaticCastTo&lt;juce::var&gt;</a>. </p>
 
 </div>
 </div>
-<a id="a05b56a9b2218f7cd74d30d039287bc1f" name="a05b56a9b2218f7cd74d30d039287bc1f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a05b56a9b2218f7cd74d30d039287bc1f">&#9670;&#160;</a></span>CommonSrcElement</h2>
+<a id="ad9ea549d9242c614ced45d7baa422f50" name="ad9ea549d9242c614ced45d7baa422f50"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9ea549d9242c614ced45d7baa422f50">&#9670;&#160;</a></span>CommonSrcElement</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -260,12 +261,13 @@ template&lt;class ReturnElementType , class... SrcTypes&gt; </div>
 template&lt;class ReturnElementType , class... SrcTypes&gt; </div>
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes.html">vctr::ExpressionTemplateBase::ExpressionTypes</a>&lt; ReturnElementType, SrcTypes &gt;::CommonSrcElement =  <a class="el" href="structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes_1_1ElementTraits.html">ElementTraits</a>&lt;std::common_type_t&lt;std::remove_const_t&lt;<a class="el" href="namespacevctr.html#a83a43fd917a646b18b60be7e88becc33">ValueType</a>&lt;SrcTypes&gt; &gt;...&gt; &gt;</td>
+          <td class="memname">using <a class="el" href="structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes.html">vctr::ExpressionTemplateBase::ExpressionTypes</a>&lt; ReturnElementType, SrcTypes &gt;::CommonSrcElement =  <a class="el" href="structvctr_1_1ExpressionTemplateBase_1_1ExpressionTypes_1_1ElementTraits.html">ElementTraits</a>&lt;typename detail::CommonTypeOrFirst&lt;std::remove_const_t&lt;<a class="el" href="namespacevctr.html#a83a43fd917a646b18b60be7e88becc33">ValueType</a>&lt;SrcTypes&gt; &gt;...&gt;::type&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>The common type for all source element types along with its traits. </p>
+<p>If the source element types have no common type, this is the first source element type. </p>
 
 </div>
 </div>

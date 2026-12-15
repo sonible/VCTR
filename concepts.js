@@ -45,8 +45,6 @@ var concepts =
         [ "getEndWithValueType", "conceptvctr_1_1has_1_1getEndWithValueType.html", null ]
       ] ],
       [ "is", null, [
-        [ "derivedFromSplitComplexExpression", "conceptvctr_1_1is_1_1derivedFromSplitComplexExpression.html", null ],
-        [ "anySplitComplexVectorOrExpression", "conceptvctr_1_1is_1_1anySplitComplexVectorOrExpression.html", null ],
         [ "binaryCaseDistinctionConfig", "conceptvctr_1_1is_1_1binaryCaseDistinctionConfig.html", null ],
         [ "reductionExpressionChainBuilderForSource", "conceptvctr_1_1is_1_1reductionExpressionChainBuilderForSource.html", null ],
         [ "comparableByWith", "conceptvctr_1_1is_1_1comparableByWith.html", null ],
@@ -99,6 +97,9 @@ var concepts =
         [ "storageInfo", "conceptvctr_1_1is_1_1storageInfo.html", null ],
         [ "reductionExpression", "conceptvctr_1_1is_1_1reductionExpression.html", null ],
         [ "derivedFromSplitComplexBase", "conceptvctr_1_1is_1_1derivedFromSplitComplexBase.html", null ],
+        [ "splitComplexExpression", "conceptvctr_1_1is_1_1splitComplexExpression.html", null ],
+        [ "anySplitComplexVectorOrExpression", "conceptvctr_1_1is_1_1anySplitComplexVectorOrExpression.html", null ],
+        [ "splitComplexWithValueType", "conceptvctr_1_1is_1_1splitComplexWithValueType.html", null ],
         [ "functionWithSignature", "conceptvctr_1_1is_1_1functionWithSignature.html", null ],
         [ "functionWithSignatureOrImplicitlyConvertible", "conceptvctr_1_1is_1_1functionWithSignatureOrImplicitlyConvertible.html", null ],
         [ "triviallyCopyable", "conceptvctr_1_1is_1_1triviallyCopyable.html", null ],
