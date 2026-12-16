@@ -1,5 +1,7 @@
 var NAVTREEINDEX3 =
 {
+"structvctr_1_1SplitComplexRegister.html#a8db2a8a33d706b1e54cfafcfc32807da":[159,0,0,38,1],
+"structvctr_1_1SplitComplexRegister.html#a952d132caad2180cf7dfd61a6ce67000":[159,0,0,38,0],
 "structvctr_1_1StaticStorageInfo.html":[159,0,0,40],
 "structvctr_1_1StorageInfo.html":[159,0,0,41],
 "structvctr_1_1StorageInfoWithMemberAlignment.html":[159,0,0,45],

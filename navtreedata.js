@@ -256,7 +256,7 @@ var NAVTREEINDEX =
 "annotated.html",
 "classvctr_1_1OwnedVector.html#ae86b97eadfbd8d9001b242badb20dbbd",
 "conceptvctr_1_1has_1_1getEnd.html",
-"structvctr_1_1StaticStorageInfo.html"
+"structvctr_1_1SplitComplexRegister.html#a8db2a8a33d706b1e54cfafcfc32807da"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';
